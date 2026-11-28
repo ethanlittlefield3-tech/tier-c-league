@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 361 of 361 passing.
+- **Tests:** 366 of 366 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 
@@ -246,13 +246,21 @@ Every commish change has to arrive with an audit entry, or it is refused.
 
 ## Goals
 
-Everyone in the league can read every player's goals.
+Everyone in the league can read every player's goals. During the season only the commish can change them, with an entry in the league log.
 
 **Goals for the season**
 
 - Everyone in the league can see every player's goals
 - Someone outside the league cannot see anyone's goals
 - Before the draft opens, nobody can set or change goals from a phone, the commish included
+
+**The commish changing goals during the season**
+
+- The commish changes a player's goals during the season, with an entry in the league log
+- Only the commish, and only with the league log entry naming the player
+- Changed words get a new version, as in the draft; words kept keep theirs; a goal is 1 to 60 characters; nothing else changes
+- Only while the season is on: not before it starts, and not once it is over
+- The commish can also give goals to a player who has none yet
 
 ## The draft
 

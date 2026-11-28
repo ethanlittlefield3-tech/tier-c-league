@@ -377,3 +377,24 @@ export const requestReset = (me: Me, season: string, name: string) =>
 
 /** Calls a season reset off before it starts, or dismisses one that couldn't run. */
 export const cancelReset = (me: Me) => attempt((db) => deleteDoc(doc(db, 'leagues', me.league, 'reset', 'request')));
+
+/**
+ * Changes a player's goals during the season (the commish's request,
+ * 2026-11-28): the way a mid-season swap is made. Changed words get a new
+ * version, as in the draft. It goes in the league log, with what changed.
+ */
+export const editGoals = (me: Me, season: string, player: string, goals: Record<Lane, string>, before: Partial<Record<Lane, { text?: string; version?: number }>> | null, reason: string) =>
+  attempt(async (db) => {
+    const league = doc(db, 'leagues', me.league);
+    const audit = doc(collection(league, 'audit')).id;
+    const lane = (key: Lane) => {
+      const old = before?.[key];
+      const text = goals[key].trim();
+      const version = old?.version ?? 1;
+      return { text, version: !old ? 1 : old.text === text ? version : version + 1 };
+    };
+    const save = writeBatch(db);
+    save.set(doc(league, 'seasons', season, 'roster', player), { goals: { mind: lane('mind'), body: lane('body'), wildcard: lane('wildcard') }, audit });
+    save.set(doc(league, 'audit', audit), auditEntry(me, 'goals.edit', `roster/${player}`, reason));
+    await save.commit();
+  });

@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { enterAsCommish, joinAs, tapToEnter } from './helpers.ts';
-import { createLeague, readDoc, startSeason, type TestLeague } from './league.ts';
+import { createLeague, readDoc, startSeason, writeDoc, type TestLeague } from './league.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
@@ -124,6 +124,39 @@ test.describe('Commish tools', () => {
     await button(riley.phone, 'Open the league log').click();
     await expect(riley.phone.locator('.log-entry').first()).toContainText('Alex changed a score');
     await expect(riley.phone.locator('.log-entry').first()).toContainText('Fake proof on screen time');
+    await riley.phone.context().close();
+  });
+
+  test("Once the group agrees, the commish changes a player's goals mid-season: the new words get a new version, the player's Game Day shows them, and the league log says what changed and why", async ({ page, request, browser }) => {
+    const league = await createLeague(request, { name: 'Sunday Squad' });
+    const season = await startSeason(request, league);
+    const riley = await rileyJoins(browser, league);
+    const me = String((await readDoc(request, `leagues/${league.id}/lookup/${riley.key}`))?.player);
+    const goal = (text: string) => ({ text, version: 1 });
+    await writeDoc(request, `${season.path}/roster/${me}`, { goals: { mind: goal('Read 20 pages'), body: goal('10k steps'), wildcard: goal('No vaping') } });
+    await enterAsCommish(page, league);
+    await openTools(page);
+
+    await page.getByLabel('Whose goals').selectOption({ label: 'Riley' });
+    await expect(page.locator('#goals-body')).toHaveValue('10k steps');
+    // Nothing changed yet, so nothing to save.
+    await expect(button(page, 'Save goals')).toBeDisabled();
+    await page.locator('#goals-body').fill('A swim');
+    await button(page, 'Save goals').click();
+    await expect(page.getByRole('status').filter({ hasText: 'A reason is required' })).toBeVisible();
+    await page.locator('#goals-why').fill('The group voted 4 to 1');
+    await button(page, 'Save goals').click();
+    await expect(page.getByText('Saved, and in the league log.')).toBeVisible();
+
+    await expect.poll(async () => ((await readDoc(request, `${season.path}/roster/${me}`))?.goals as { body?: unknown } | undefined)?.body).toEqual({ text: 'A swim', version: 2 });
+    expect((await readDoc(request, `${season.path}/roster/${me}`))?.goals).toMatchObject({ mind: { text: 'Read 20 pages', version: 1 }, wildcard: { text: 'No vaping', version: 1 } });
+    await expect(riley.phone.locator('.check-goal[data-lane="body"]')).toContainText('A swim');
+
+    await button(riley.phone, 'Your profile, Riley').click();
+    await button(riley.phone, 'Open the league log').click();
+    const entry = riley.phone.locator('.log-entry').first();
+    await expect(entry).toContainText("Alex changed a player's goals");
+    await expect(entry).toContainText('Changed Riley\'s goals: Body "10k steps" → "A swim". Why: The group voted 4 to 1');
     await riley.phone.context().close();
   });
 });

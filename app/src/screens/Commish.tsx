@@ -7,6 +7,7 @@ import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
 import { Back, Field, Heading } from '../ui/parts.tsx';
 import { CommishGroupPlay } from './CommishGroupPlay.tsx';
+import { CommishGoals } from './CommishGoals.tsx';
 import { CommishHolidays } from './CommishHolidays.tsx';
 import { CommishPractice } from './CommishPractice.tsx';
 import { CommishOffseason } from './CommishOffseason.tsx';
@@ -355,6 +356,7 @@ export function Commish(props: { me: Me; onBack: () => void }) {
         {league.data && seasonId && season.data?.status === 'active' && <CommishGroupPlay me={props.me} seasonId={seasonId} />}
         {league.data && seasonId && season.data?.status === 'active' && season.data.playoffs !== 'none' && <CommishSeasonDare me={props.me} seasonId={seasonId} />}
         {league.data && seasonId && season.data?.status === 'active' && season.data.holidayEvents && <CommishHolidays me={props.me} seasonId={seasonId} />}
+        {league.data && seasonId && season.data?.status === 'active' && <CommishGoals me={props.me} seasonId={seasonId} members={Object.keys(league.data.members ?? {})} />}
 
 
         {league.data && seasonId && season.data && <p class="commish-section">Scores and weeks</p>}

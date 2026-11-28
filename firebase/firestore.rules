@@ -748,6 +748,32 @@ service cloud.firestore {
             && validWords(request.resource.data.goals.mind, resource == null ? null : resource.data.goals.mind, 60)
             && validWords(request.resource.data.goals.body, resource == null ? null : resource.data.goals.body, 60)
             && validWords(request.resource.data.goals.wildcard, resource == null ? null : resource.data.goals.wildcard, 60);
+          // During the season the commish changes a player's goals (the
+          // commish's request, 2026-11-28: the way a mid-season swap is
+          // made), with an entry in the league log.
+          allow create, update: if isCommish(L)
+            && S != 'practice'
+            && get(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)).data.status == 'active'
+            && request.resource.data.keys().hasOnly(['goals', 'audit'])
+            && request.resource.data.goals.keys().hasOnly(['mind', 'body', 'wildcard'])
+            && request.resource.data.goals.keys().hasAll(['mind', 'body', 'wildcard'])
+            && editedWords(request.resource.data.goals.mind, resource == null ? null : resource.data.goals.mind, 60)
+            && editedWords(request.resource.data.goals.body, resource == null ? null : resource.data.goals.body, 60)
+            && editedWords(request.resource.data.goals.wildcard, resource == null ? null : resource.data.goals.wildcard, 60)
+            && audited(L, request.resource.data.audit, 'goals.edit', 'roster/' + P);
+        }
+
+        // As validWords, for goals the commish changes: goals set before
+        // versions were kept count as version 1.
+        function editedWords(after, before, most) {
+          return after.keys().hasOnly(['text', 'version'])
+            && after.text is string && after.text.size() >= 1 && after.text.size() <= most
+            && after.version is int
+            && (before == null
+                  ? after.version == 1
+                  : (after.text == before.text
+                      ? after.version == before.get('version', 1)
+                      : after.version == before.get('version', 1) + 1));
         }
 
         // A goal or a dare: 1 to `most` characters, with a version. New words

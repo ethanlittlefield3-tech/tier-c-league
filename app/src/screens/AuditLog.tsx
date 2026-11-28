@@ -20,6 +20,7 @@ const ACTIONS: Record<string, string> = {
   'idea.delete': 'took down an idea from the suggestion box',
   'practice.schedule': 'scheduled a practice week',
   'season.reset': 'asked for the season to be reset',
+  'goals.edit': "changed a player's goals",
   'practice.ending': 'ended the practice week early',
   'practice.clearing': 'cleared the practice week',
 };
