@@ -5,7 +5,7 @@ import { useDoc } from '../data/hooks.ts';
 import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
-import { Back, Field, Heading } from '../ui/parts.tsx';
+import { Back, Field, Heading, Loading } from '../ui/parts.tsx';
 import { CommishGroupPlay } from './CommishGroupPlay.tsx';
 import { CommishGoals } from './CommishGoals.tsx';
 import { CommishJobs } from './CommishJobs.tsx';
@@ -349,9 +349,7 @@ export function Commish(props: { me: Me; onBack: () => void }) {
           Season
         </p>
         {loading ? (
-          <div class="waiting commish-waiting" aria-busy="true">
-            <div class="waiting-ring" />
-          </div>
+          <Loading compact class="commish-waiting" />
         ) : (
           (!finished || off.ready) && (
             <SeasonSetup

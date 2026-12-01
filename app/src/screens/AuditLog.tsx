@@ -1,6 +1,6 @@
 import { useAll } from '../data/hooks.ts';
 import type { Me } from '../data/identity.ts';
-import { Back, Heading } from '../ui/parts.tsx';
+import { Back, Heading, Loading } from '../ui/parts.tsx';
 import './commish.css';
 import './profile.css';
 
@@ -47,9 +47,7 @@ export function AuditLog(props: { me: Me; onBack: () => void }) {
         <Heading>League log</Heading>
         <p class="lead">Everything the commish has done, with the reason. Nothing here can be changed or deleted.</p>
         {entries.loading ? (
-          <div class="waiting commish-waiting" aria-busy="true">
-            <div class="waiting-ring" />
-          </div>
+          <Loading compact class="commish-waiting" />
         ) : sorted.length === 0 ? (
           <p class="fine-print">Nothing yet.</p>
         ) : (

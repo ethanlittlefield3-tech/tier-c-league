@@ -115,6 +115,29 @@ describe('The live feed', () => {
     ]);
   });
 
+  it('A score below zero reads "24 to −5", with a true minus, so the dash and the minus don\'t run together', () => {
+    const events = feedEvents({
+      ...none,
+      name,
+      weeks: [
+        {
+          id: 'w02',
+          data: {
+            week: 2,
+            settledAt: 10,
+            results: {
+              sam: { opponent: 'me', points: 24, opponentPoints: -5, outcome: 'win' },
+              me: { opponent: 'sam', points: -5, opponentPoints: 24, outcome: 'loss' },
+              maya: { opponent: 'jordan', points: 23.5, opponentPoints: 22, outcome: 'win' },
+              jordan: { opponent: 'maya', points: 22, opponentPoints: 23.5, outcome: 'loss' },
+            },
+          },
+        },
+      ],
+    });
+    expect(events[0]?.detail).toBe('Sam beat You 24 to −5\nMaya beat Jordan 23.5–22');
+  });
+
   it("A week's results carry its storylines, the biggest news first", () => {
     const events = feedEvents({
       ...none,

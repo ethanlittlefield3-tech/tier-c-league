@@ -60,6 +60,8 @@ export interface TelemetryModel {
   screen: { perDay: number | null; weeks: { week: number; perDay: number | null }[] };
   shape: ReturnType<typeof weekdayShape>;
   streak: { current: number; best: number };
+  /** The lane radar: this window's shape, and the window before's behind it. Null with nothing logged. */
+  radar: { now: RadarShape; before: RadarShape | null } | null;
   league: { form: number | null; formPlace: number | null; formOf: number; rows: CompareRow[] };
 }
 
@@ -73,6 +75,38 @@ export function loggedStreak(days: readonly HabitDay[]): { current: number; best
     best = Math.max(best, current);
   }
   return { current, best };
+}
+
+/** The radar's five corners, each 0 (nothing kept) to 1 (all of it). */
+export interface RadarShape {
+  mind: number;
+  body: number;
+  wildcard: number;
+  screen: number;
+  beers: number;
+}
+
+/** Beers a day at which the radar's beer corner is empty. A picture's scale, not a scoring rule. */
+export const RADAR_BEERS = 2;
+
+const unit = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * A window's radar shape: the lanes are hit rates out of the goal days
+ * logged; screen time is how much of the gap between its best (the par's
+ * points) and its worst (not logged, -3) was kept; beers run from none a
+ * day to RADAR_BEERS or more. Null with nothing logged.
+ */
+export function radarShape(stats: HabitStats, par: number): RadarShape | null {
+  if (stats.logged === 0) return null;
+  const lane = (key: Lane) => unit(rate(stats.hits[key], stats.goalDays - stats.noShows) ?? 0);
+  return {
+    mind: lane('mind'),
+    body: lane('body'),
+    wildcard: lane('wildcard'),
+    screen: unit(1 - stats.leaks.screen / (stats.logged * (par + 3))),
+    beers: unit(1 - stats.beers / stats.logged / RADAR_BEERS),
+  };
 }
 
 const rate = (hits: number, days: number) => (days > 0 ? hits / days : null);
@@ -143,6 +177,7 @@ export function telemetryModel(input: TelemetryInput): TelemetryModel {
     screen: { perDay: stats.screenDays ? stats.screenMinutes / stats.screenDays : null, weeks: screenWeeks },
     shape: weekdayShape(recent),
     streak: loggedStreak(days),
+    radar: radarShape(stats, par) && { now: radarShape(stats, par)!, before: radarShape(previous, par) },
     league: {
       form: forms.length ? Math.round(forms.reduce((sum, each) => sum + each.form, 0) / forms.length) : null,
       formPlace: mine ? forms.filter((each) => each.form > mine.form).length + 1 : null,

@@ -20,7 +20,7 @@ export interface PracticeMark {
   clearAt: number | null;
 }
 
-type LeagueSeason = { season?: string | null; practice?: Partial<PracticeMark> | null } | null | undefined;
+export type LeagueSeason = { season?: string | null; practice?: Partial<PracticeMark> | null } | null | undefined;
 
 /** The practice week on in this league, if there is one. */
 export function practiceOf(league: LeagueSeason): PracticeMark | null {

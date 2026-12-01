@@ -100,6 +100,19 @@ function Tabs(props: { me: Me; tab: Tab; onTab: (tab: Tab) => void; newestBadge:
   };
   return (
     <nav class="frame-tabs" aria-label="Main">
+      {/* One highlight that slides to the tab you are on (the commish's request, 2026-12-01). */}
+      <span
+        class="frame-slide"
+        aria-hidden="true"
+        style={{
+          transform: `translateX(${
+            Math.max(
+              0,
+              TABS.findIndex((info) => info.id === props.tab),
+            ) * 100
+          }%)`,
+        }}
+      />
       {TABS.map((info) => {
         const Icon = TAB_ICONS[info.id];
         const dot = dotted(info.id);

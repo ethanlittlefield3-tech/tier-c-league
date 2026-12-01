@@ -480,6 +480,12 @@
   padding: 12px;
 }
 
+/* Its padding is too tight for the panels' corner brackets: they would sit on its buttons or its rounded corners. */
+.feed-compose::before,
+.feed-compose::after {
+  content: none;
+}
+
 .feed-compose .feed-switch {
   margin-bottom: 10px;
 }
@@ -584,4 +590,69 @@
 
 .feed-car {
   width: 30px;
+}
+
+/* ---- Colour by what happened (the commish's request, 2026-12-01) --------
+   Gold for wins, badges and trophies; cyan for ranks and holidays; red for
+   Demolitions; orange for the Wheel and rematches; blue for power-ups and
+   picks. Something new since you last looked pulses once as it shows. */
+.feed-event[data-kind='badge'],
+.feed-event[data-kind='champion'] {
+  border-left-color: var(--gold);
+}
+
+.feed-event[data-kind='rank'],
+.feed-event[data-kind='holiday'] {
+  border-left-color: var(--hud-cyan);
+}
+
+.feed-event[data-kind='wheel'],
+.feed-event[data-kind='rematch'] {
+  border-left-color: var(--orange);
+}
+
+.feed-event[data-kind='power'],
+.feed-event[data-kind='picks'] {
+  border-left-color: var(--blue);
+}
+
+.feed-event[data-kind='checkIn'] {
+  border-left-color: rgba(74, 222, 128, 0.65);
+}
+
+.feed-event[data-kind='left'] {
+  border-left-color: rgba(167, 181, 217, 0.4);
+}
+
+.feed-event,
+.feed-post {
+  position: relative;
+}
+
+.feed-event[data-new]::after,
+.feed-post[data-new]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(94, 224, 255, 0.16), transparent 70%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feed-event[data-new]::after,
+  .feed-post[data-new]::after {
+    animation: feed-new 1.6s ease-out 1;
+  }
+}
+
+@keyframes feed-new {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }

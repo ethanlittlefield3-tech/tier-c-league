@@ -12,6 +12,7 @@ import { drawReel, reelCard } from '../reel/card.ts';
 import { Reel } from './Reel.tsx';
 import { POST_MAX, QUICK_CHAT, SAVED_TAUNTS_MAX, TAUNT_MAX, fillName } from '../feed/words.ts';
 import { Field } from '../ui/parts.tsx';
+import { lastSeen } from '../ui/seen.ts';
 import { ago } from '../ui/when.ts';
 import { useOpponent } from './useOpponent.ts';
 import { latestWheel, type Draw, type ProofVote, type Spin } from './Wheel.tsx';
@@ -61,6 +62,8 @@ type Names = (player: string) => string;
  */
 export function Feed(props: { me: Me; onWheel?: () => void }) {
   const now = useNow();
+  // What came in since you last looked pulses once as it shows (the commish's request, 2026-12-01).
+  const [seenBefore] = useState(() => lastSeen(props.me, 'feed'));
   const leaguePath = `leagues/${props.me.league}`;
   const league = useDoc<{ season?: string | null; commish?: string; coCommish?: string | null; members?: Record<string, boolean> }>(leaguePath);
   // The practice week while one is on (the commish's request, 2026-11-28).
@@ -153,13 +156,14 @@ export function Feed(props: { me: Me; onWheel?: () => void }) {
           // A heading each time the day changes: Today, Yesterday, then the day.
           const day = dayLabel(item.at, now);
           const heading = at === 0 || dayLabel(timeline[at - 1]!.at, now) !== day ? <h3 class="feed-day">{day}</h3> : null;
+          const fresh = seenBefore !== null && item.at > seenBefore;
           return (
             <Fragment key={'post' in item ? item.post.id : item.event.id}>
               {heading}
               {'post' in item ? (
-                <PostCard me={props.me} id={item.post.id} post={item.post.data} now={now} name={name} realName={realName} carOf={carOf} isCommish={isCommish} />
+                <PostCard me={props.me} id={item.post.id} post={item.post.data} now={now} name={name} realName={realName} carOf={carOf} isCommish={isCommish} fresh={fresh} />
               ) : (
-                <EventRow event={item.event} now={now} name={name} carOf={carOf} onReel={setReelWeek} />
+                <EventRow event={item.event} now={now} name={name} carOf={carOf} onReel={setReelWeek} fresh={fresh} />
               )}
             </Fragment>
           );
@@ -174,10 +178,10 @@ export function Feed(props: { me: Me; onWheel?: () => void }) {
 type Cars = (player: string) => { car?: Partial<CarParts>; stickers?: Partial<Record<string, { until?: unknown }>> } | null;
 
 /** A game event in the feed: who did what, and when. A week's results put its MVP and Bust in the spotlight. */
-function EventRow(props: { event: FeedEvent; now: number; name: Names; carOf: Cars; onReel?: (week: number) => void }) {
+function EventRow(props: { event: FeedEvent; now: number; name: Names; carOf: Cars; onReel?: (week: number) => void; fresh?: boolean }) {
   const { event } = props;
   return (
-    <div class="feed-event" data-kind={event.kind}>
+    <div class="feed-event" data-kind={event.kind} data-new={props.fresh || undefined}>
       <p class="feed-event-text">
         {event.text}
         {event.outcome && (
@@ -416,7 +420,7 @@ function Brag(props: { me: Me }) {
 }
 
 /** One post on the wall: who, what, reactions, comments on a brag, and taking it down. */
-function PostCard(props: { me: Me; id: string; post: Post; now: number; name: Names; realName: Names; carOf: Cars; isCommish: boolean }) {
+function PostCard(props: { me: Me; id: string; post: Post; now: number; name: Names; realName: Names; carOf: Cars; isCommish: boolean; fresh?: boolean }) {
   const { post } = props;
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -439,7 +443,7 @@ function PostCard(props: { me: Me; id: string; post: Post; now: number; name: Na
   };
 
   return (
-    <article class="feed-post" data-kind={post.kind} aria-label={`${KIND[post.kind]} from ${props.name(post.by)}`}>
+    <article class="feed-post" data-kind={post.kind} data-new={props.fresh || undefined} aria-label={`${KIND[post.kind]} from ${props.name(post.by)}`}>
       <header class="feed-post-head">
         <span class="feed-who">
           <CarArt parts={props.carOf(post.by)?.car} stickers={props.carOf(post.by)?.stickers} bare class="feed-car" />

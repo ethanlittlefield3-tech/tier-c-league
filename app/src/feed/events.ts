@@ -123,7 +123,9 @@ export function weekday(date: string): string {
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const possessive = (name: string) => (name === 'You' ? 'your' : `${name}'s`);
 const object = (name: string) => (name === 'You' ? 'you' : name);
-const points = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+const points = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1)).replace('-', '−');
+/** A scoreline: `24–20`, or `24 to −5` when a side is below zero, so the dash and the minus don't run together. */
+const scoreline = (a: number, b: number) => `${points(a)}${a < 0 || b < 0 ? ' to ' : '–'}${points(b)}`;
 const signed = (value: number) => (value < 0 ? `−${-value}` : `+${value}`);
 const list = (players: string[], name: (player: string) => string) => players.map(name).join(' and ');
 
@@ -195,7 +197,7 @@ export function feedEvents(input: FeedInput): FeedEvent[] {
         if (told.has(player) || result.outcome === 'none') continue;
         told.add(player);
         told.add(result.opponent);
-        lines.push(`${name(player)} ${VERB[result.outcome]} ${name(result.opponent)} ${points(result.points)}–${points(result.opponentPoints)}`);
+        lines.push(`${name(player)} ${VERB[result.outcome]} ${name(result.opponent)} ${scoreline(result.points, result.opponentPoints)}`);
       }
       const awards = data.awards;
       const honors = [awards?.mvp.length ? `MVP: ${list(awards.mvp, name)}` : '', awards?.bust.length ? `Bust: ${list(awards.bust, name)}` : '', awards?.wheel.length ? `Spins the Wheel: ${list(awards.wheel, name)}` : ''].filter(Boolean);
@@ -217,11 +219,9 @@ export function feedEvents(input: FeedInput): FeedEvent[] {
       events.push({ id: `rematch-${id}`, at: data.at, kind: 'rematch', text: `${name(data.from)} challenged ${object(name(data.to))} to a rematch: most points in Week ${week} wins` });
     }
     if (typeof data.settledAt === 'number') {
-      const of = (player: string) => points(data.points?.[player] ?? 0);
+      const of = (one: string, other: string) => scoreline(data.points?.[one] ?? 0, data.points?.[other] ?? 0);
       const loser = data.winner === data.from ? data.to : data.from;
-      const text = data.winner
-        ? `${name(data.winner)} won the rematch against ${object(name(loser))}, ${of(data.winner)}–${of(loser)}`
-        : `The rematch between ${name(data.from)} and ${object(name(data.to))} ended level, ${of(data.from)}–${of(data.to)}`;
+      const text = data.winner ? `${name(data.winner)} won the rematch against ${object(name(loser))}, ${of(data.winner, loser)}` : `The rematch between ${name(data.from)} and ${object(name(data.to))} ended level, ${of(data.from, data.to)}`;
       events.push({ id: `rematch-result-${id}`, at: data.settledAt, kind: 'rematch', text });
     }
   }

@@ -1,4 +1,5 @@
 import { ItemIcon } from '../art/itemIcons.tsx';
+import { Loading } from '../ui/parts.tsx';
 import { createPortal } from 'preact/compat';
 import type { CarParts } from '../art/car/draw.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -39,6 +40,7 @@ import { GroupBoardFor, HouseScoreboard, MatchExtras, OpponentDay } from './Matc
 import { useMatchup } from './useMatchup.ts';
 import { Scoreboard, boostOf } from './Scoreboard.tsx';
 import { usePicksDue } from './usePicksDue.ts';
+import { WeekRecap } from './WeekRecap.tsx';
 import './picks.css';
 import type { Draw } from './Wheel.tsx';
 import './wheel.css';
@@ -261,12 +263,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   }, [day.pending, day.data]);
 
   if (league.loading || season.loading || (seasonPath && (todayCal.loading || yesterdayCal.loading))) {
-    return (
-      <div class="waiting today-waiting" aria-busy="true">
-        <div class="waiting-ring" />
-        <p role="status">Getting your day</p>
-      </div>
-    );
+    return <Loading label="Getting your day" class="today-waiting" />;
   }
 
   // The draft card stays up while the draft is live, and while its votes are open.
@@ -440,6 +437,8 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
           </button>
         </section>
       )}
+      {/* The weekly recap, once last week settles (the commish's request, 2026-12-01). */}
+      <WeekRecap me={props.me} now={now} />
       <ReceiptsDue me={props.me} seasonId={seasonId} now={now} receipts={myReceipts.docs} />
       {paired && opponentId && theirWeek && weekDays.length > 0 && todayCal.data ? (
         <div class="board-stack">

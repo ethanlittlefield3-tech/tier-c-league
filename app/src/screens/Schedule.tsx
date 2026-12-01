@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { MODE_BLURBS, MODE_NAMES, addDays, isPairedMode, type GroupMode, type WeekMode } from '@tcl/engine';
 import { groupLines, type GroupDoc } from '../group/words.ts';
+import { Rolling } from '../ui/parts.tsx';
 
 export interface Result {
   player: string;
@@ -280,11 +281,15 @@ function LiveFixture(props: { a: string[]; b: string[]; live: LiveScores; me: st
           </span>
         )}{' '}
         <span class="fixture-score">
-          <strong data-won={a > b}>{show(a)}</strong>
+          <strong data-won={a > b}>
+            <Rolling value={a} text={show(a)} />
+          </strong>
           <span class="fixture-dash" aria-hidden="true">
             –
           </span>{' '}
-          <strong data-won={b > a}>{show(b)}</strong>
+          <strong data-won={b > a}>
+            <Rolling value={b} text={show(b)} />
+          </strong>
         </span>{' '}
         {props.chance !== undefined && props.chance !== 0.5 && (
           <span class="fixture-odds" data-fav={props.chance < 0.5}>

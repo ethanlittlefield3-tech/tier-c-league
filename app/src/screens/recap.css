@@ -1,0 +1,302 @@
+/* The weekly recap: a banner on Game Day, and cards to swipe through. */
+
+.recap-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(94, 224, 255, 0.12), rgba(31, 139, 255, 0.04)), var(--navy-800);
+  text-align: left;
+}
+
+.recap-banner::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid var(--hud-cyan);
+  border-left: 2px solid var(--hud-cyan);
+  border-top-left-radius: 4px;
+  opacity: 0.8;
+}
+
+.recap-banner h2 {
+  margin: 0;
+  font: italic 900 17px/1.1 var(--display);
+  color: var(--hud-cyan);
+}
+
+.recap-banner p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.recap-banner button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hud-cyan);
+  color: var(--navy-950);
+  font: 800 13px/1 var(--body);
+  cursor: pointer;
+}
+
+.recap-banner button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.recap {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(3, 6, 15, 0.92);
+}
+
+.recap-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
+  border: 1px solid var(--hud-line);
+  border-radius: 22px;
+  background: var(--navy-900, #08112b);
+}
+
+.recap-sheet h2 {
+  margin: 0;
+  font: italic 900 22px/1.1 var(--display);
+  text-align: center;
+}
+
+/* Swipe sideways: each card snaps into place. */
+.recap-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.recap-track::-webkit-scrollbar {
+  display: none;
+}
+
+.recap-card {
+  position: relative;
+  flex: 0 0 100%;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 18px 26px;
+  box-sizing: border-box;
+  scroll-snap-align: center;
+  text-align: center;
+  background-image: linear-gradient(rgba(94, 224, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(94, 224, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+}
+
+.recap-card::before,
+.recap-card::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--hud-cyan);
+  opacity: 0.8;
+}
+
+.recap-card::before {
+  top: 4px;
+  left: 18px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.recap-card::after {
+  right: 18px;
+  bottom: 4px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.recap-kicker {
+  margin: 0;
+  font: 800 12px/1 var(--body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hud-cyan);
+}
+
+.recap-card h3 {
+  margin: 4px 0 0;
+  font: italic 900 24px/1.15 var(--display);
+}
+
+.recap-car {
+  display: block;
+  width: 180px;
+}
+
+.recap-car svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.recap-big {
+  margin: 0;
+  font: italic 900 52px/1 var(--display);
+  color: var(--ink);
+}
+
+.recap-card[data-card='leak'] .recap-big {
+  font-size: 72px;
+  color: var(--orange);
+}
+
+.recap-card[data-card='leak'] .recap-big[data-clean] {
+  color: #4ee08a;
+}
+
+.recap-card[data-outcome='win'] .recap-big {
+  color: #4ee08a;
+}
+
+.recap-card[data-outcome='draw'] .recap-big {
+  color: var(--gold, #ffcf3f);
+}
+
+.recap-card[data-outcome='loss'] .recap-big {
+  color: #ff8a8a;
+}
+
+.recap-text {
+  max-width: 28ch;
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.recap-fine {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.recap-odds {
+  width: 78%;
+  height: 8px;
+  margin: 10px 0 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 138, 30, 0.75);
+}
+
+.recap-odds span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #1f8bff, var(--hud-cyan));
+  transform-origin: left;
+}
+
+.recap-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.recap-dots button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.recap-dots button::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgba(196, 216, 255, 0.3);
+  transition: transform 200ms ease;
+}
+
+.recap-dots button[aria-current]::after {
+  background: var(--hud-cyan);
+  transform: scale(1.35);
+}
+
+.recap-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 18px;
+}
+
+.recap-actions .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recap-sheet {
+    animation: recap-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .recap-card[data-here] > * {
+    animation: recap-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .recap-card[data-here] > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .recap-card[data-here] > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .recap-card[data-here] > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+}
+
+/* The resting state is the open sheet: these only ease it in. */
+@keyframes recap-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+@keyframes recap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

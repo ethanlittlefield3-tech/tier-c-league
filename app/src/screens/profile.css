@@ -41,10 +41,38 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  border: 1px solid rgba(196, 216, 255, 0.14);
+  position: relative;
+  border: 1px solid var(--hud-line);
   border-radius: 20px;
   background: linear-gradient(180deg, rgba(17, 30, 73, 0.92), rgba(10, 19, 48, 0.92));
   text-align: left;
+}
+
+/* Every card in the Telemetry look (the commish's request, 2026-12-01): corner brackets, like a viewfinder. */
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--hud-cyan);
+  border-style: solid;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.panel::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 5px;
+}
+
+.panel::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 5px;
 }
 
 .panel h2 {

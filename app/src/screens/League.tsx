@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Loading, Rolling } from '../ui/parts.tsx';
 import { CarArt } from '../art/car/CarArt.tsx';
 import type { CarParts } from '../art/car/draw.ts';
 import { RankBadge } from '../art/RankBadge.tsx';
@@ -86,12 +87,7 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   const liveScores = live && !board.loading && board.ids.length > 0 ? { totals: board.totals, house: houseSide(board.ids.filter((id) => !bye.includes(id)).map((id) => board.totals[id] ?? { points: 0, beers: 0 })) } : null;
 
   if (league.loading || season.loading || weeks.loading) {
-    return (
-      <div class="waiting today-waiting" aria-busy="true">
-        <div class="waiting-ring" />
-        <p role="status">Getting the league</p>
-      </div>
-    );
+    return <Loading label="Getting the league" class="today-waiting" />;
   }
   if (!seasonId) return <Notice title="No season yet">Your commish sets up the season. The standings start once the first week settles.</Notice>;
 
@@ -183,7 +179,9 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
                         {row.player === nemesis && skull}
                         {row.tieBreak && <span class="standings-tie">{TIEBREAK[row.tieBreak]}</span>}
                       </td>
-                      <td class="num standings-points">{row.seasonPoints}</td>
+                      <td class="num standings-points">
+                        <Rolling value={row.seasonPoints} text={String(row.seasonPoints)} />
+                      </td>
                       <td class="num">{record(row.player)}</td>
                       <td class="num">{row.beers}</td>
                     </tr>

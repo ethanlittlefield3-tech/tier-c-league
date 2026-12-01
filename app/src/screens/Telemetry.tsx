@@ -1,9 +1,10 @@
 import { RANK_NAMES, type Lane, type Rank } from '@tcl/engine';
+import { Loading, Rolling } from '../ui/parts.tsx';
 import { FormGauge } from '../art/FormGauge.tsx';
 import { useAll, useDoc, useNow, useWhere } from '../data/hooks.ts';
 import type { Me } from '../data/identity.ts';
 import { seasonDates, type DayEntry } from '../today/model.ts';
-import { telemetryModel, WINDOW_DAYS, type TelemetryModel } from '../telemetry/model.ts';
+import { telemetryModel, WINDOW_DAYS, type RadarShape, type TelemetryModel } from '../telemetry/model.ts';
 import { SeasonWrapped } from './SeasonWrapped.tsx';
 import './telemetry.css';
 
@@ -58,6 +59,65 @@ function LaneRing(props: { rate: number | null }) {
   );
 }
 
+const CORNERS: { key: keyof RadarShape; name: string }[] = [
+  { key: 'mind', name: 'Mind' },
+  { key: 'body', name: 'Body' },
+  { key: 'wildcard', name: 'Wildcard' },
+  { key: 'screen', name: 'Screen' },
+  { key: 'beers', name: 'Beers' },
+];
+const RADAR = { x: 130, y: 116, r: 74 };
+
+/** A corner's point on the radar, `value` of the way out from the middle. */
+function corner(index: number, value: number): [number, number] {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / CORNERS.length;
+  return [RADAR.x + Math.cos(angle) * RADAR.r * value, RADAR.y + Math.sin(angle) * RADAR.r * value];
+}
+const outline = (values: readonly number[]) =>
+  values
+    .map((value, index) =>
+      corner(index, value)
+        .map((n) => n.toFixed(1))
+        .join(','),
+    )
+    .join(' ');
+
+/** The lane radar: this window's shape, with the window before's faint behind it. */
+function Radar(props: { now: RadarShape; before: RadarShape | null }) {
+  const now = CORNERS.map((each) => props.now[each.key]);
+  return (
+    <svg class="tm-radar" viewBox="0 0 260 214" aria-hidden="true">
+      {[0.25, 0.5, 0.75, 1].map((ring) => (
+        <polygon class="tm-radar-ring" points={outline(CORNERS.map(() => ring))} />
+      ))}
+      {CORNERS.map((_, index) => {
+        const [x, y] = corner(index, 1);
+        return <line class="tm-radar-spoke" x1={RADAR.x} y1={RADAR.y} x2={x.toFixed(1)} y2={y.toFixed(1)} />;
+      })}
+      {props.before && <polygon class="tm-radar-before" points={outline(CORNERS.map((each) => props.before![each.key]))} />}
+      <g class="tm-radar-now">
+        <polygon points={outline(now)} />
+        {now.map((value, index) => {
+          const [x, y] = corner(index, value);
+          return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.6" />;
+        })}
+      </g>
+      {CORNERS.map((each, index) => {
+        const [x, y] = corner(index, 1.16);
+        const top = index === 0;
+        return (
+          <text class="tm-radar-name" x={x.toFixed(1)} y={(top ? y - 12 : y + 2).toFixed(1)} text-anchor={top ? 'middle' : x > RADAR.x ? 'start' : 'end'}>
+            {each.name}
+            <tspan class="tm-radar-value" x={x.toFixed(1)} dy="13">
+              {percent(props.now[each.key])}
+            </tspan>
+          </text>
+        );
+      })}
+    </svg>
+  );
+}
+
 function Card(props: { title: string; meta?: string; children: preact.ComponentChildren; label: string }) {
   return (
     <section class="tm-card" aria-label={props.label}>
@@ -91,12 +151,7 @@ export function Telemetry(props: { me: Me }) {
   const players = useAll<{ rankHistory?: { points: number; max: number }[] }>(`${leaguePath}/players`);
 
   if (league.loading || season.loading || profile.loading) {
-    return (
-      <div class="waiting" aria-busy="true">
-        <div class="waiting-ring" />
-        <p role="status">Reading your telemetry</p>
-      </div>
-    );
+    return <Loading label="Reading your telemetry" />;
   }
 
   const today = season.data ? seasonDates(now, season.data).today : '';
@@ -127,7 +182,7 @@ export function Telemetry(props: { me: Me }) {
           <FormGauge value={shown} pace={model.form !== null ? model.pace : null} />
           <div class="tm-readout">
             <span class="tm-readout-label">{model.form !== null ? 'Form' : model.pace !== null ? 'Pace' : 'Form'}</span>
-            <strong class="tm-number">{shown ?? '–'}</strong>
+            <strong class="tm-number">{shown === null ? '–' : <Rolling value={shown} text={String(shown)} />}</strong>
             {model.rank && (
               <span class="tm-rank" data-rank={model.rank}>
                 {RANK_NAMES[model.rank as Rank]}
@@ -190,6 +245,21 @@ export function Telemetry(props: { me: Me }) {
               })}
             </ul>
           </Card>
+
+          {model.radar && (
+            <Card title="Your shape" meta="Out to the edge is all of it" label="Your shape">
+              <Radar now={model.radar.now} before={model.radar.before} />
+              <p class="tm-legend tm-radar-key" aria-hidden="true">
+                <span class="tm-you-key" /> Last {Math.min(WINDOW_DAYS, model.stats.days)} days
+                {model.radar.before && (
+                  <>
+                    <span class="tm-before-key" /> The {WINDOW_DAYS} before
+                  </>
+                )}
+              </p>
+              <p class="sr-only">{CORNERS.map((each) => `${each.name}: ${percent(model.radar!.now[each.key])}${model.radar!.before ? `, was ${percent(model.radar!.before[each.key])}` : ''}`).join('. ')}</p>
+            </Card>
+          )}
 
           <Card title="Screen time" meta={model.screen.perDay === null ? 'Not logged yet' : `${hours(model.screen.perDay)} a day`} label="Screen time">
             <div class="tm-screen" aria-hidden="true">

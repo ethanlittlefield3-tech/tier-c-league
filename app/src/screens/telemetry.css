@@ -643,3 +643,85 @@
   width: 100%;
   margin-top: 14px;
 }
+
+/* The lane radar: this window's shape over the window before's, faint. */
+.tm-radar {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.tm-radar-ring {
+  fill: none;
+  stroke: var(--tm-line);
+  stroke-width: 1;
+}
+
+.tm-radar-spoke {
+  stroke: var(--tm-line);
+  stroke-width: 1;
+}
+
+.tm-radar-before {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.tm-radar-now {
+  transform-origin: 130px 116px;
+}
+
+.tm-radar-now polygon {
+  fill: rgba(94, 224, 255, 0.22);
+  stroke: var(--tm-cyan);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tm-radar-now circle {
+  fill: var(--tm-cyan);
+}
+
+.tm-radar-name {
+  fill: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-radar-value {
+  fill: var(--tm-cyan);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.tm-radar-key {
+  margin-top: 6px;
+}
+
+.tm-before-key {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  margin: 0 4px 3px 10px;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.45);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tm-radar-now {
+    animation: tm-radar-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  }
+}
+
+@keyframes tm-radar-in {
+  from {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+}

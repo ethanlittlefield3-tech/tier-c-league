@@ -260,3 +260,151 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---- Loading: the screen's outline, with a light sweeping across ------- */
+.skeleton {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.skeleton-cards {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-card {
+  position: relative;
+  display: block;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.7), rgba(8, 15, 40, 0.7));
+}
+
+.skeleton-tall {
+  height: 168px;
+}
+
+.skeleton-short {
+  width: 64%;
+}
+
+.skeleton-bar {
+  height: 18px;
+  border-radius: 9px;
+}
+
+.skeleton-compact {
+  min-height: 0;
+  padding: 10px 0;
+}
+
+.skeleton-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(94, 224, 255, 0.1) 45%, rgba(94, 224, 255, 0.16) 50%, rgba(94, 224, 255, 0.1) 55%, transparent 80%);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-card::after {
+    opacity: 1;
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-label {
+  margin: 0;
+  font: 700 11px/1.3 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-cyan);
+}
+
+/* ---- A number that rolls when it changes -------------------------------- */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.roll-now {
+  display: inline-block;
+}
+
+.roll-was {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: inherit;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roll[data-dir='up'] .roll-now {
+    animation: roll-in-up 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .roll[data-dir='up'] .roll-was {
+    animation: roll-out-up 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .roll[data-dir='down'] .roll-now {
+    animation: roll-in-down 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .roll[data-dir='down'] .roll-was {
+    animation: roll-out-down 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@keyframes roll-in-up {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+
+@keyframes roll-out-up {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-70%);
+    opacity: 0;
+  }
+}
+
+@keyframes roll-in-down {
+  from {
+    transform: translateY(-70%);
+    opacity: 0;
+  }
+}
+
+@keyframes roll-out-down {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}

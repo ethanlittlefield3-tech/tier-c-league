@@ -5,6 +5,7 @@ import { STARTER_CAR, drawBoost, type CarParts } from '../art/car/draw.ts';
 import { HouseArt } from '../art/dayIcons.tsx';
 import { ItemIcon } from '../art/itemIcons.tsx';
 import { formatPoints } from '../today/model.ts';
+import { Rolling } from '../ui/parts.tsx';
 import type { DayCell } from '../today/week.ts';
 import { leadText, meterText } from './WeekStrip.tsx';
 import './week.css';
@@ -58,7 +59,7 @@ export function DayDial(props: { boost: Boost; label: string }) {
         <path class="boost-slice boost-screen" data-on={boost.screen} d={slice(3)} />
       </svg>
       <span class="boost-value" aria-hidden="true">
-        {boost.rest ? 'Rest' : Math.round(fullness(boost) * 100)}
+        {boost.rest ? 'Rest' : <Rolling value={fullness(boost)} text={String(Math.round(fullness(boost) * 100))} />}
       </span>
     </span>
   );
@@ -145,7 +146,9 @@ export function Scoreboard(props: {
           <BoardCar side={me} team="blue" item={props.items?.mine} />
           <DayDial boost={me.boost} label={`Your day: ${goalsWords(me.boost)}`} />
           <span class="board-name">You</span>
-          <strong class="board-points">{formatPoints(me.points)}</strong>
+          <strong class="board-points">
+            <Rolling value={me.points} text={formatPoints(me.points)} />
+          </strong>
         </div>
         <span class="board-vs" aria-hidden="true">
           VS
@@ -161,7 +164,9 @@ export function Scoreboard(props: {
               </span>
             </span>
             <span class="board-name">The House</span>
-            <strong class="board-points">{formatPoints(tenth(them.points))}</strong>
+            <strong class="board-points">
+              <Rolling value={tenth(them.points)} text={formatPoints(tenth(them.points))} />
+            </strong>
           </div>
         ) : (
           <button type="button" class="board-side week-side week-them" data-team="orange" aria-label={`See ${them.name}'s day: ${formatPoints(them.points)} this week, ${goalsWords(them.boost)}`} onClick={props.onOpponent}>
@@ -178,7 +183,9 @@ export function Scoreboard(props: {
                 </span>
               )}
             </span>
-            <strong class="board-points">{formatPoints(them.points)}</strong>
+            <strong class="board-points">
+              <Rolling value={them.points} text={formatPoints(them.points)} />
+            </strong>
             <span class="board-tap" aria-hidden="true">
               Tap for their day
             </span>

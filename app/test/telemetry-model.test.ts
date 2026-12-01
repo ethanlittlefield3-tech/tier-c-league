@@ -52,6 +52,33 @@ describe('Telemetry, as your phone works it out', () => {
     ]);
   });
 
+  it('The lane radar: Mind, Body and Wildcard are your hit rates; screen time and beers are how much of their best you kept', () => {
+    // Four days: Mind every day, Body two, Wildcard none; screen time at its best; a beer a day.
+    const logs = Object.fromEntries([0, 1, 2, 3].map((offset) => [date(offset), { goals: { mind: true, body: offset < 2, wildcard: false }, screenMinutes: 30, beers: 1 }]));
+    expect(telemetryModel(input({ logs, today: date(4) })).radar).toEqual({
+      now: { mind: 1, body: 0.5, wildcard: 0, screen: 1, beers: 0.5 },
+      before: null,
+    });
+  });
+
+  it("The radar's screen time runs from its best (empty screen, the par's points) to its worst (not logged, -3); beers from none to two a day or more", () => {
+    // Par 3: two hours scores 1 of a best of 3, so it keeps 4 of the 6 points between best and worst.
+    const logs = Object.fromEntries([0, 1].map((offset) => [date(offset), { goals: all, screenMinutes: 120, beers: 3 }]));
+    const now = telemetryModel(input({ logs, today: date(2) })).radar?.now;
+    expect(now?.screen).toBeCloseTo(4 / 6);
+    expect(now?.beers).toBe(0);
+    const unlogged = Object.fromEntries([0, 1].map((offset) => [date(offset), { goals: all, screenMinutes: null, beers: 0 }]));
+    expect(telemetryModel(input({ logs: unlogged, today: date(2) })).radar?.now).toMatchObject({ screen: 0, beers: 1 });
+  });
+
+  it("The radar shows the four weeks before behind this one, once there are logged days in them; with nothing logged there's no radar", () => {
+    const logs = Object.fromEntries(Array.from({ length: 56 }, (_, offset) => [date(offset), { goals: { mind: true, body: offset >= 28, wildcard: false }, screenMinutes: 30, beers: 0 }]));
+    const radar = telemetryModel(input({ logs, today: date(56), season: { par: 3, kickoff: KICKOFF, regularWeeks: 10 } })).radar;
+    expect(radar?.now.body).toBe(1);
+    expect(radar?.before?.body).toBe(0);
+    expect(telemetryModel(input()).radar).toBeNull();
+  });
+
   it('Your logging streak: a rest day with nothing logged neither adds to it nor breaks it', () => {
     const logs = Object.fromEntries([3, 4, 5, 7, 8].map((offset) => [date(offset), { goals: all, screenMinutes: 30, beers: 0 }]));
     // Sunday (day 6) is a blank rest day; days 0 to 2 were blank goal days.

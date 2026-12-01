@@ -8,6 +8,7 @@ import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
 import { formatPoints, formatScreenShort, pointsChip } from '../today/model.ts';
+import { Loading } from '../ui/parts.tsx';
 import type { DayCell } from '../today/week.ts';
 import { GoalMark } from './GoalMark.tsx';
 import type { useMatchup } from './useMatchup.ts';
@@ -181,12 +182,7 @@ function GroupMatch(props: { me: Me; now: number; match: ReturnType<typeof useMa
   });
   if (!match.weekDoc) return null;
   if (board.loading) {
-    return (
-      <div class="waiting today-waiting" aria-busy="true">
-        <div class="waiting-ring" />
-        <p role="status">Getting everyone's week</p>
-      </div>
-    );
+    return <Loading label="Getting everyone's week" class="today-waiting" />;
   }
   return (
     <div class="match">
