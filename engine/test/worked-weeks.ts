@@ -45,8 +45,7 @@ export interface WorkedWeek {
 export const WORKED_WEEKS: WorkedWeek[] = [
   {
     title: 'Example 1: a tie on points, settled by beers',
-    shows:
-      'A perfect day, an Aerial, a Full Boost blocking a Demolition, a Demolition that lands, a moved rest day, and the fewer-beers tiebreak.',
+    shows: 'A perfect day, an Aerial, a Full Boost blocking a Demolition, a Demolition that lands, a moved rest day, and the fewer-beers tiebreak.',
     week: 1,
     par: 3,
     pairs: [['Alex', 'Maya']],
@@ -97,8 +96,7 @@ export const WORKED_WEEKS: WorkedWeek[] = [
   },
   {
     title: 'Example 2: a rough week against The House',
-    shows:
-      'A no-show, a failed receipt, Rule One with a penalty that survives it, an Aerial on a bad day, a blank rest day, and The House scoring the league average.',
+    shows: 'A no-show, a failed receipt, Rule One with a penalty that survives it, an Aerial on a bad day, a blank rest day, and The House scoring the league average.',
     week: 2,
     par: 3,
     pairs: [
@@ -116,8 +114,7 @@ export const WORKED_WEEKS: WorkedWeek[] = [
             voided: ['screen'],
             adjustments: [-1],
             ruleOne: true,
-            note:
-              'Jordan asked for receipts on screen time at 4 pm. No proof by 11:59 pm, so the square is voided and Riley loses 1. Riley declares Rule One the next morning: the play is 0, but the lost point stays.',
+            note: 'Jordan asked for receipts on screen time at 4 pm. No proof by 11:59 pm, so the square is voided and Riley loses 1. Riley declares Rule One the next morning: the play is 0, but the lost point stays.',
           },
           { log: log('M-W', '2:00', 1) },
           { log: log('-B-', '4:30', 2), aerial: true, note: 'Aerial, set Wednesday: a bad day doubles too.' },
@@ -166,8 +163,7 @@ export const WORKED_WEEKS: WorkedWeek[] = [
   },
   {
     title: 'Example 3: a draw, and the Bust goes to the biggest drop',
-    shows:
-      'A draw worth +2 each, a Demolition that misses, one that fizzles on a moved rest day, a commish void and dock for fake proof, and MVP, Bust and Wheel in Week 5.',
+    shows: 'A draw worth +2 each, a Demolition that misses, one that fizzles on a moved rest day, a commish void and dock for fake proof, and MVP, Bust and Wheel in Week 5.',
     week: 5,
     par: 3,
     pairs: [

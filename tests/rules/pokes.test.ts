@@ -26,7 +26,11 @@ describe('Pokes', () => {
     await assertFails(poke(dev1(), 'p1', 'p2', THU2));
     await assertFails(dev2().doc(path(WED2, 'p1')).set({ player: 'p1', to: 'p2', date: WED2, at: now() }));
     await assertFails(dev1().doc(path(WED2, 'p1x')).set({ player: 'p1', to: 'p2', date: WED2, at: now() }));
-    await assertFails(dev1().doc(path(WED2, 'p1')).set({ player: 'p1', to: 'p2', date: WED2, at: new Date(2020, 0, 1) }));
+    await assertFails(
+      dev1()
+        .doc(path(WED2, 'p1'))
+        .set({ player: 'p1', to: 'p2', date: WED2, at: new Date(2020, 0, 1) }),
+    );
     await assertFails(dev1().doc(path(WED2, 'p1')).set({ player: 'p1', to: 'p2', date: WED2, at: now(), text: 'Wake up' }));
   });
 

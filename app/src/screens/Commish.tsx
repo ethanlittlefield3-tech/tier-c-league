@@ -161,7 +161,9 @@ function SeasonSetup(props: { me: Me; seasonId: string | null; season: SeasonDoc
     return (
       <section class="panel" aria-labelledby="setup-title">
         <h2 id="setup-title">{props.season?.name}</h2>
-        <p class="panel-text">The draft has started, so this season's settings are fixed: {props.season?.regularWeeks} weeks at par {props.season?.par}, kickoff {props.season?.kickoff}.</p>
+        <p class="panel-text">
+          The draft has started, so this season's settings are fixed: {props.season?.regularWeeks} weeks at par {props.season?.par}, kickoff {props.season?.kickoff}.
+        </p>
       </section>
     );
   }
@@ -232,13 +234,7 @@ function SeasonSetup(props: { me: Me; seasonId: string | null; season: SeasonDoc
         <p class="setup-label">
           <label for="setup-draft">Draft day</label>
         </p>
-        <input
-          id="setup-draft"
-          class="setup-input"
-          type="datetime-local"
-          value={toFieldTime(settings.draftAt, settings.timeZone)}
-          onInput={(event) => change({ draftAt: fromFieldTime(event.currentTarget.value, settings.timeZone) })}
-        />
+        <input id="setup-draft" class="setup-input" type="datetime-local" value={toFieldTime(settings.draftAt, settings.timeZone)} onInput={(event) => change({ draftAt: fromFieldTime(event.currentTarget.value, settings.timeZone) })} />
         <p class="panel-text">In league time. The default is 7 pm the Sunday before kickoff.</p>
       </section>
 
@@ -313,7 +309,6 @@ export function Commish(props: { me: Me; onBack: () => void }) {
         <Heading>Commish tools</Heading>
         <p class="lead">For the commish only.</p>
 
-
         {/* Grouped by what they're for (the commish's request, 2026-11-28): the league, the season, then scores and weeks. */}
         <p class="commish-section">League</p>
         {league.data?.code && (
@@ -332,14 +327,16 @@ export function Commish(props: { me: Me; onBack: () => void }) {
             <div class="waiting-ring" />
           </div>
         ) : (
-          (!finished || off.ready) && <SeasonSetup
-            key={`${seasonId ?? 'new'}-${finished ? 'next' : 'this'}-${version}`}
-            me={props.me}
-            seasonId={finished ? null : seasonId}
-            season={finished ? null : season.data}
-            seasons={seasonId ? Number(seasonId.replace(/^s/, '')) || 1 : 0}
-            onNote={setNote}
-          />
+          (!finished || off.ready) && (
+            <SeasonSetup
+              key={`${seasonId ?? 'new'}-${finished ? 'next' : 'this'}-${version}`}
+              me={props.me}
+              seasonId={finished ? null : seasonId}
+              season={finished ? null : season.data}
+              seasons={seasonId ? Number(seasonId.replace(/^s/, '')) || 1 : 0}
+              onNote={setNote}
+            />
+          )
         )}
         {note && (
           <p class={note.error ? 'field-error setup-note' : 'panel-ok setup-note'} role="status">
@@ -347,7 +344,9 @@ export function Commish(props: { me: Me; onBack: () => void }) {
           </p>
         )}
 
-        {league.data && seasonId && season.data && <DraftControls me={props.me} seasonId={seasonId} status={season.data.status} members={Object.keys(league.data.members ?? {})} joiningOpen={league.data.joining !== 'closed'} groupWeeks={season.data.groupWeeks ?? []} />}
+        {league.data && seasonId && season.data && (
+          <DraftControls me={props.me} seasonId={seasonId} status={season.data.status} members={Object.keys(league.data.members ?? {})} joiningOpen={league.data.joining !== 'closed'} groupWeeks={season.data.groupWeeks ?? []} />
+        )}
 
         {/* Before the season starts: a practice week (the commish's request, 2026-11-28). */}
         {league.data && !loading && !finished && <CommishPractice me={props.me} seasonId={seasonId} season={season.data ? { status: season.data.status, draftAt: season.data.draftAt, kickoff: season.data.kickoff } : null} />}
@@ -358,11 +357,8 @@ export function Commish(props: { me: Me; onBack: () => void }) {
         {league.data && seasonId && season.data?.status === 'active' && season.data.holidayEvents && <CommishHolidays me={props.me} seasonId={seasonId} />}
         {league.data && seasonId && season.data?.status === 'active' && <CommishGoals me={props.me} seasonId={seasonId} members={Object.keys(league.data.members ?? {})} />}
 
-
         {league.data && seasonId && season.data && <p class="commish-section">Scores and weeks</p>}
-        {league.data && seasonId && season.data && (
-          <CommishScores me={props.me} seasonId={seasonId} timeZone={season.data.timeZone} members={Object.keys(league.data.members ?? {})} />
-        )}
+        {league.data && seasonId && season.data && <CommishScores me={props.me} seasonId={seasonId} timeZone={season.data.timeZone} members={Object.keys(league.data.members ?? {})} />}
         {league.data && seasonId && season.data && <CommishModeration me={props.me} seasonId={seasonId} />}
 
         {/* Last, away from everything else: the season reset (the commish's request, 2026-11-28). */}

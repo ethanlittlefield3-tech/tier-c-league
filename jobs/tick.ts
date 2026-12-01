@@ -38,13 +38,7 @@ const db = getFirestore(app);
 const ms = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : value);
 /** Timestamps as milliseconds, all the way down. */
 const deep = (value: unknown): unknown =>
-  value instanceof Timestamp
-    ? value.toMillis()
-    : Array.isArray(value)
-      ? value.map(deep)
-      : value !== null && typeof value === 'object'
-        ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, deep(inner)]))
-        : value;
+  value instanceof Timestamp ? value.toMillis() : Array.isArray(value) ? value.map(deep) : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, deep(inner)])) : value;
 const plain = (data: DocumentData) => deep(data) as Record<string, unknown>;
 const stamp = (at: number) => Timestamp.fromMillis(at);
 const docs = (snapshots: DocumentSnapshot[]) => snapshots.filter((found) => found.exists).map((found) => ({ id: found.id, ...plain(found.data()!) }));
@@ -111,7 +105,10 @@ async function weekTotals(input: {
       kit: [...kit.docs, ...ruleOnes.docs].map((play) => plain(play.data()) as unknown as PlayerWeekData['kit'][number]),
       adjustments: [
         ...fixes.docs.map((fix) => plain(fix.data()) as unknown as PlayerWeekData['adjustments'][number]),
-        ...receiptFixes(asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt), now),
+        ...receiptFixes(
+          asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt),
+          now,
+        ),
       ],
       demolitionsOn: [],
     };
@@ -174,7 +171,11 @@ for (const league of leagues) {
   const [wall, asked, dueSoon, docks, spun, proven, changed, active, news, poked, challenged] = await Promise.all([
     league.ref.collection('wall').where('at', '>', leagueAfter).get(),
     seasonRef.collection('receipts').where('requestedAt', '>', after).get(),
-    seasonRef.collection('receipts').where('deadline', '>', stamp(since + HOUR)).where('deadline', '<=', stamp(now + HOUR)).get(),
+    seasonRef
+      .collection('receipts')
+      .where('deadline', '>', stamp(since + HOUR))
+      .where('deadline', '<=', stamp(now + HOUR))
+      .get(),
     seasonRef.collection('adjustments').where('at', '>', after).get(),
     seasonRef.collection('spins').where('at', '>', after).get(),
     seasonRef.collection('spins').where('proofAt', '>', after).get(),
@@ -203,11 +204,7 @@ for (const league of leagues) {
   const pairs = (thisWeek?.pairs ?? []).filter((pair) => pair.a !== 'HOUSE' && pair.b !== 'HOUSE');
   // With no day today (the offseason), nothing carries over.
   const leadsBefore = today && (state.leads as { period?: string; map?: Record<string, Lead> } | undefined)?.period === today.period ? ((state.leads as { map?: Record<string, Lead> }).map ?? {}) : {};
-  const moved = new Set([
-    ...changed.docs.map((day) => String(day.get('player'))),
-    ...newReveals.map((reveal) => reveal.target),
-    ...docks.docs.map((dock) => String(dock.get('player'))),
-  ]);
+  const moved = new Set([...changed.docs.map((day) => String(day.get('player'))), ...newReveals.map((reveal) => reveal.target), ...docks.docs.map((dock) => String(dock.get('player')))]);
   const passedPairs = pairs.filter((pair) => moved.has(pair.a) || moved.has(pair.b));
   const closeNow = checks.some((check) => check.kind === 'close' && check.day.period === today?.period);
 
@@ -270,7 +267,24 @@ for (const league of leagues) {
     }
   }
   const anything =
-    offseason.length > 0 || autoSpun.length > 0 || checks.length > 0 || !wall.empty || !asked.empty || !dueSoon.empty || !docks.empty || !spun.empty || !proven.empty || newReveals.length > 0 || finalNow || draftNow || passedPairs.length > 0 || (active !== null && !active.empty) || !news.empty || !poked.empty || !challenged.empty || Object.keys(held).length > 0;
+    offseason.length > 0 ||
+    autoSpun.length > 0 ||
+    checks.length > 0 ||
+    !wall.empty ||
+    !asked.empty ||
+    !dueSoon.empty ||
+    !docks.empty ||
+    !spun.empty ||
+    !proven.empty ||
+    newReveals.length > 0 ||
+    finalNow ||
+    draftNow ||
+    passedPairs.length > 0 ||
+    (active !== null && !active.empty) ||
+    !news.empty ||
+    !poked.empty ||
+    !challenged.empty ||
+    Object.keys(held).length > 0;
   let leadsAfter: Record<string, Lead> = leadsBefore;
   let closeSent = today && (state.closeSent as { period?: string; players?: string[] } | undefined)?.period === today.period ? ((state.closeSent as { players?: string[] }).players ?? []) : [];
   let seen = (state.seen ?? {}) as Record<string, number>;
@@ -300,7 +314,12 @@ for (const league of leagues) {
     const rumbleItems = rumbleDates.length ? docs(await db.getAll(...rumbleDates.flatMap((date) => members.map((player) => seasonRef.collection('rumble').doc(`${date}_${player}`))))) : [];
     // At 7 pm on Sunday, next week, for its group-play mode.
     const modeCheck = checks.find((check) => check.kind === 'mode');
-    const nextWeek = modeCheck ? await seasonRef.collection('weeks').doc(weekPeriod((modeCheck.day as AlertDay & { week: number }).week + 1)).get() : null;
+    const nextWeek = modeCheck
+      ? await seasonRef
+          .collection('weeks')
+          .doc(weekPeriod((modeCheck.day as AlertDay & { week: number }).week + 1))
+          .get()
+      : null;
 
     const input: AlertInput = {
       since,
@@ -326,10 +345,11 @@ for (const league of leagues) {
     };
     // The Sunday spins made above: the spinner hears the dare, everyone else that it spun.
     const spunAlerts: Alert[] = autoSpun.flatMap((spin) =>
-      members.map((player): Alert =>
-        player === spin.player
-          ? { player, category: 'league', key: `spin-${spin.id}`, title: 'Your Wheel spun itself', body: `${spin.dare ? `${spin.dare} ` : ''}Prove it by 11:59 pm tonight.`, screen: 'wheel', expires: now + 24 * HOUR }
-          : { player, category: 'league', key: `spin-${spin.id}`, title: `${players[spin.player] ?? 'A player'}'s Wheel spun itself`, body: 'See where it landed.', screen: 'wheel', expires: now + 24 * HOUR },
+      members.map(
+        (player): Alert =>
+          player === spin.player
+            ? { player, category: 'league', key: `spin-${spin.id}`, title: 'Your Wheel spun itself', body: `${spin.dare ? `${spin.dare} ` : ''}Prove it by 11:59 pm tonight.`, screen: 'wheel', expires: now + 24 * HOUR }
+            : { player, category: 'league', key: `spin-${spin.id}`, title: `${players[spin.player] ?? 'A player'}'s Wheel spun itself`, body: 'See where it landed.', screen: 'wheel', expires: now + 24 * HOUR },
       ),
     );
     alerts = [...alertsDue(input), ...offseason, ...spunAlerts];
@@ -339,8 +359,23 @@ for (const league of leagues) {
     if (today && livePairs.length > 0) {
       const periodDays = docs((await seasonRef.collection('calendar').where('period', '==', today.period).get()).docs) as unknown as { date: string; period: string; dayIndex: number; phase: string; start: number; lock: number }[];
       periodDays.sort((a, b) => a.start - b.start);
-      const opponentOf: Record<string, string> = Object.fromEntries(pairs.flatMap((pair) => [[pair.a, pair.b], [pair.b, pair.a]]));
-      const totals = await weekTotals({ seasonRef, period: today.period, days: periodDays, players: [...new Set(livePairs.flatMap((pair) => [pair.a, pair.b]))], opponentOf, pairs: livePairs, mode: String((thisWeek as { mode?: unknown } | undefined)?.mode ?? 'regular'), par: Number(season.get('par')), now });
+      const opponentOf: Record<string, string> = Object.fromEntries(
+        pairs.flatMap((pair) => [
+          [pair.a, pair.b],
+          [pair.b, pair.a],
+        ]),
+      );
+      const totals = await weekTotals({
+        seasonRef,
+        period: today.period,
+        days: periodDays,
+        players: [...new Set(livePairs.flatMap((pair) => [pair.a, pair.b]))],
+        opponentOf,
+        pairs: livePairs,
+        mode: String((thisWeek as { mode?: unknown } | undefined)?.mode ?? 'regular'),
+        par: Number(season.get('par')),
+        now,
+      });
       const weekEnds = periodDays.at(-1)?.lock ?? now + 24 * HOUR;
       alerts.push(...passedAlerts({ period: today.period, pairs: livePairs, before: leadsBefore, totals, names: players, now, expires: weekEnds }));
       leadsAfter = { ...leadsBefore, ...leadsOf(livePairs, totals) };
@@ -354,9 +389,9 @@ for (const league of leagues) {
     // Reactions and comments on each author's posts, once an hour.
     if (active && !active.empty) {
       const posts = active.docs.map((post) => ({ id: post.id, ...plain(post.data()) })) as unknown as ActivePost[];
-      const comments = (
-        await Promise.all(posts.map((post) => league.ref.collection('wall').doc(post.id).collection('comments').where('at', '>', stamp(activitySince)).get()))
-      ).flatMap((snapshot, index) => snapshot.docs.map((comment) => ({ post: posts[index]!.id, by: String(comment.get('by')) })));
+      const comments = (await Promise.all(posts.map((post) => league.ref.collection('wall').doc(post.id).collection('comments').where('at', '>', stamp(activitySince)).get()))).flatMap((snapshot, index) =>
+        snapshot.docs.map((comment) => ({ post: posts[index]!.id, by: String(comment.get('by')) })),
+      );
       const out = activityAlerts({ posts, comments, seen, players, now });
       alerts.push(...out.alerts);
       seen = out.seen;
@@ -364,9 +399,7 @@ for (const league of leagues) {
 
     if (alerts.length > 0 || Object.keys(held).length > 0) {
       const found = await db.collection('devices').where('league', '==', league.id).get();
-      const devices: Device[] = found.docs
-        .map((device) => ({ id: device.id, ...(device.data() as Omit<Device, 'id'>) }))
-        .filter((device) => members.includes(device.player));
+      const devices: Device[] = found.docs.map((device) => ({ id: device.id, ...(device.data() as Omit<Device, 'id'>) })).filter((device) => members.includes(device.player));
       if (practiceRun) alerts = alerts.map((alert) => (alert.key.startsWith('practice-') ? alert : { ...alert, key: `practice-${alert.key}`, title: `Practice: ${alert.title}` }));
       const out = deliver({ alerts, devices, held, now, hour: (practiceRun ? zoneClock(String(season.get('timeZone'))) : clock).hourOf(now) });
       nextHeld = out.held;

@@ -51,8 +51,7 @@ export const commentOn = (me: Me, post: string, text: string) =>
   });
 
 /** Your fire, skull and beer on a post, each on or off. The post is stamped, as for a comment. */
-export const react = (me: Me, post: string, reaction: Reaction) =>
-  attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'wall', post), { [`reactions.${me.player}`]: reaction, activityAt: serverTimestamp() }));
+export const react = (me: Me, post: string, reaction: Reaction) => attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'wall', post), { [`reactions.${me.player}`]: reaction, activityAt: serverTimestamp() }));
 
 /**
  * Takes a post, or a comment on one, down. Your own goes quietly; the

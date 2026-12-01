@@ -12,7 +12,7 @@ test.describe('Holding the screen steady on an iPhone', () => {
     await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute('content', 'black');
   });
 
-  test('The page itself never scrolls or bounces: only the app\'s own content scrolls', async ({ page, request }) => {
+  test("The page itself never scrolls or bounces: only the app's own content scrolls", async ({ page, request }) => {
     const league = await createLeague(request);
     await startSeason(request, league);
     await joinAs(page, league, 'Riley');

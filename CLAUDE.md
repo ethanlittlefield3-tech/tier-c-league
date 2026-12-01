@@ -28,7 +28,8 @@ npm install           # once
 npm test              # the engine and app logic tests: fast, nothing else needed
 npm run test:rules    # the security-rule tests: starts the Firestore emulator (needs Java 21)
 npm run test:e2e      # starts the Firebase emulators, builds the app and taps through it at iPhone size (Playwright)
-npm run check         # everything: type checks, then all three sets of tests
+npm run format        # format the code (Prettier, settings in .prettierrc.json)
+npm run check         # everything: type checks, formatting, then all three sets of tests
 npm run checkpoint:a  # rebuild docs/CHECKPOINT-A.md from the engine tests
 npm run checkpoint:b  # rebuild docs/CHECKPOINT-B.md from the security-rule tests
 npm run art           # redraw the title-screen scene (scripts/art/title-scene.mjs)

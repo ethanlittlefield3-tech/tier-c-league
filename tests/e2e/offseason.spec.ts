@@ -30,7 +30,11 @@ async function seasonOver(request: APIRequestContext) {
   const season = { path, timeZone, par: 3, kickoff, today: '', yesterday: '' };
   await writeDoc(request, path, { name: 'Season 1', status: 'finished', champion: 'maya', regularWeeks: 3, playoffs: 'none', playoffSize: 4, par: 3, groupWeeks: [], timeZone, kickoff, draftAt: null, joinMidSeason: false, holidayEvents: false });
   await patchDoc(request, `leagues/${league.id}`, { season: 's1' });
-  for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam']] as const) await addPlayer(request, league, season, id, name);
+  for (const [id, name] of [
+    ['maya', 'Maya'],
+    ['sam', 'Sam'],
+  ] as const)
+    await addPlayer(request, league, season, id, name);
   return { league, path };
 }
 
@@ -64,7 +68,13 @@ test.describe('The offseason', () => {
     await writeDoc(request, `${path}/days/${me}_${tuesday}`, { player: me, date: tuesday, goals: { mind: true, body: true }, screenMinutes: 180, beers: 0, firstAt: new Date(), updatedAt: new Date() });
     await writeDoc(request, `${path}/weeks/w01`, { week: 1, results: { [me]: { opponent: 'maya', outcome: 'loss', points: 18, opponentPoints: 30 } }, lines: [{ player: me, points: 18 }] });
     await writeDoc(request, `${path}/weeks/w02`, { week: 2, results: { [me]: { opponent: 'sam', outcome: 'win', points: 26, opponentPoints: 12 } }, lines: [{ player: me, points: 26 }] });
-    await writeDoc(request, `${path}/standings/current`, { rows: [{ player: 'maya', rank: 1, seasonPoints: 60 }, { player: me, rank: 2, seasonPoints: 44 }, { player: 'sam', rank: 3, seasonPoints: 20 }] });
+    await writeDoc(request, `${path}/standings/current`, {
+      rows: [
+        { player: 'maya', rank: 1, seasonPoints: 60 },
+        { player: me, rank: 2, seasonPoints: 44 },
+        { player: 'sam', rank: 3, seasonPoints: 20 },
+      ],
+    });
     await writeDoc(request, `leagues/${league.id}/trophies/s1`, { season: 's1', name: 'Season 1', trophies: { brewmaster: { winners: [me], value: 0 }, leader: { winners: ['maya'], value: 60 } } });
     await enterAsCommish(page, league);
 
@@ -109,7 +119,15 @@ test.describe('The offseason', () => {
     // Signing in on this phone gave the commish a new key, so the alerts phone claims that one.
     const key = String((await readDoc(request, `leagues/${league.id}/keys/${league.commish}`))?.key);
     await writeDoc(request, `leagues/${league.id}/claims/${device}`, { player: league.commish, key, at: new Date() });
-    await writeDoc(request, `devices/${device}`, { token: `emulator-${device}`, platform: 'ios', league: league.id, player: league.commish, settings: { daily: true, matchup: true, powerups: true, social: true, receipts: true, progress: true, league: true }, quiet: { start: 0, end: 0 }, updatedAt: new Date() });
+    await writeDoc(request, `devices/${device}`, {
+      token: `emulator-${device}`,
+      platform: 'ios',
+      league: league.id,
+      player: league.commish,
+      settings: { daily: true, matchup: true, powerups: true, social: true, receipts: true, progress: true, league: true },
+      quiet: { start: 0, end: 0 },
+      updatedAt: new Date(),
+    });
     expect((await tick(league)).map((push) => push.title)).toContain('Season 1 is over');
 
     // Maya leaves; Sam says nothing, so stays. The deadline passes.
@@ -125,7 +143,12 @@ test.describe('The offseason', () => {
     await expect(page.getByRole('heading', { name: 'Start a season' })).toBeVisible();
 
     // A dare from the season still open holds the next season back until it is done.
-    await writeDoc(request, `${path}/weeks/w03`, { week: 3, status: 'final', awards: { wheel: ['sam'] }, wheel: { w03_sam_1: { id: 'w03_sam_1', player: 'sam', n: 1, pool: ['Post a childhood photo.'], drawnAt: new Date(), dueAt: new Date(Date.now() + DAY) } } });
+    await writeDoc(request, `${path}/weeks/w03`, {
+      week: 3,
+      status: 'final',
+      awards: { wheel: ['sam'] },
+      wheel: { w03_sam_1: { id: 'w03_sam_1', player: 'sam', n: 1, pool: ['Post a childhood photo.'], drawnAt: new Date(), dueAt: new Date(Date.now() + DAY) } },
+    });
     await expect(panel).toContainText('One dare from Season 1 is still open');
     await expect(page.getByRole('heading', { name: 'Start a season' })).toHaveCount(0);
     await patchDoc(request, `${path}/weeks/w03`, { wheel: { w03_sam_1: { id: 'w03_sam_1', player: 'sam', n: 1, pool: ['Post a childhood photo.'], drawnAt: new Date(Date.now() - 2 * DAY), dueAt: new Date(Date.now() - 60_000) } } });

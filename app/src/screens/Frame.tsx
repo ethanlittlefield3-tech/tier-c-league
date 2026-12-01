@@ -73,7 +73,10 @@ function Tabs(props: { me: Me; tab: Tab; onTab: (tab: Tab) => void; newestBadge:
     return seenNow(props.me);
   });
   const latest: Record<Spot, number | null | undefined> = {
-    feed: newestFromOthers(wall.docs.map((post) => post.data), props.me.player),
+    feed: newestFromOthers(
+      wall.docs.map((post) => post.data),
+      props.me.player,
+    ),
     match: theirDay.data?.updatedAt,
     league: finals.docs[0]?.data.finalAt,
     garage: props.newestBadge,
@@ -100,13 +103,7 @@ function Tabs(props: { me: Me; tab: Tab; onTab: (tab: Tab) => void; newestBadge:
         const Icon = TAB_ICONS[info.id];
         const dot = dotted(info.id);
         return (
-          <button
-            class="frame-tab"
-            type="button"
-            aria-current={info.id === props.tab ? 'page' : undefined}
-            aria-describedby={dot ? `frame-dot-${spotOf(info.id)}` : undefined}
-            onClick={() => props.onTab(info.id)}
-          >
+          <button class="frame-tab" type="button" aria-current={info.id === props.tab ? 'page' : undefined} aria-describedby={dot ? `frame-dot-${spotOf(info.id)}` : undefined} onClick={() => props.onTab(info.id)}>
             <Icon />
             <span>{info.label}</span>
             {dot && <span class="frame-dot" aria-hidden="true" />}
@@ -160,9 +157,7 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
   const online = useOnline();
   // A rank change since this phone last showed one plays its scene as the app
   // opens: decided on the server's answer, not the phone's own older copy.
-  const profile = useDoc<{ rank?: Rank; rankHistory?: RankEntry[]; car?: Partial<CarParts>; stickers?: Partial<Record<string, { until?: unknown }>>; badges?: Record<string, { at?: number }> }>(
-    `leagues/${props.me.league}/players/${props.me.player}`,
-  );
+  const profile = useDoc<{ rank?: Rank; rankHistory?: RankEntry[]; car?: Partial<CarParts>; stickers?: Partial<Record<string, { until?: unknown }>>; badges?: Record<string, { at?: number }> }>(`leagues/${props.me.league}/players/${props.me.player}`);
   const scrolled = useScrolled();
   const settled = !profile.loading && !profile.fromCache;
   const rankScene = useRankScene(props.me.league, props.me.player, settled ? (profile.data?.rank ?? null) : undefined);
@@ -274,7 +269,17 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
       )}
       <PracticeStrip me={props.me} />
       <main class="frame-body" key={tab}>
-        {tab === 'today' ? <Today me={props.me} onDraft={() => setDraftOpen(true)} onWheel={() => setWheelOpen(true)} onPicks={() => setPicksOpen(true)} /> : tab === 'feed' ? <Feed me={props.me} onWheel={() => setWheelOpen(true)} /> : tab === 'league' ? <League me={props.me} onPlayer={setDayOf} /> : tab === 'garage' ? <Garage me={props.me} /> : <Telemetry me={props.me} />}
+        {tab === 'today' ? (
+          <Today me={props.me} onDraft={() => setDraftOpen(true)} onWheel={() => setWheelOpen(true)} onPicks={() => setPicksOpen(true)} />
+        ) : tab === 'feed' ? (
+          <Feed me={props.me} onWheel={() => setWheelOpen(true)} />
+        ) : tab === 'league' ? (
+          <League me={props.me} onPlayer={setDayOf} />
+        ) : tab === 'garage' ? (
+          <Garage me={props.me} />
+        ) : (
+          <Telemetry me={props.me} />
+        )}
       </main>
       <Tabs me={props.me} tab={tab} onTab={setTab} newestBadge={newestBadge} />
       {/* Monday's picks pop up once, over whichever tab is open (ruling R25). */}

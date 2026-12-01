@@ -46,8 +46,7 @@ export const askForReceipts = (me: Me, season: string, input: { target: string; 
   });
 
 /** Takes the claim back before the deadline. It costs nothing more (ruling R4). */
-export const backDown = (me: Me, season: string, id: string) =>
-  attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'seasons', season, 'receipts', id), { backedDownAt: serverTimestamp() }));
+export const backDown = (me: Me, season: string, id: string) => attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'seasons', season, 'receipts', id), { backedDownAt: serverTimestamp() }));
 
 /** Proves a receipt with a photo, already shrunk to 300 KB or less. */
 export const proveReceipt = (me: Me, season: string, id: string, photo: string) =>

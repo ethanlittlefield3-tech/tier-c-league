@@ -63,65 +63,147 @@ describe('Goals at the draft', () => {
   beforeEach(inGoalsStep);
 
   it("While the draft's votes are open, a player sets their three goals", async () => {
-    await assertSucceeds(dev3().doc(roster('p3')).set(goals('A course lesson', 'A run', 'Call family')));
+    await assertSucceeds(
+      dev3()
+        .doc(roster('p3'))
+        .set(goals('A course lesson', 'A run', 'Call family')),
+    );
   });
 
   it('A goal is 1 to 60 characters', async () => {
-    await assertFails(dev3().doc(roster('p3')).set(goals('', 'A run', 'Call family')));
-    await assertFails(dev3().doc(roster('p3')).set(goals('x'.repeat(61), 'A run', 'Call family')));
-    await assertSucceeds(dev3().doc(roster('p3')).set(goals('x'.repeat(60), 'A run', 'Call family')));
+    await assertFails(
+      dev3()
+        .doc(roster('p3'))
+        .set(goals('', 'A run', 'Call family')),
+    );
+    await assertFails(
+      dev3()
+        .doc(roster('p3'))
+        .set(goals('x'.repeat(61), 'A run', 'Call family')),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(roster('p3'))
+        .set(goals('x'.repeat(60), 'A run', 'Call family')),
+    );
   });
 
   it("Changing a goal's words gives it a new version, so votes on the old words stop counting", async () => {
-    await assertSucceeds(dev2().doc(roster('p2')).update({ 'goals.body': goal('12k steps', 2) }));
+    await assertSucceeds(
+      dev2()
+        .doc(roster('p2'))
+        .update({ 'goals.body': goal('12k steps', 2) }),
+    );
     // New words with the old version, or a new version with the old words, are refused.
-    await assertFails(dev2().doc(roster('p2')).update({ 'goals.mind': goal('Read 30 pages', 1) }));
-    await assertFails(dev2().doc(roster('p2')).update({ 'goals.wildcard': goal('No vaping', 2) }));
+    await assertFails(
+      dev2()
+        .doc(roster('p2'))
+        .update({ 'goals.mind': goal('Read 30 pages', 1) }),
+    );
+    await assertFails(
+      dev2()
+        .doc(roster('p2'))
+        .update({ 'goals.wildcard': goal('No vaping', 2) }),
+    );
   });
 
   it("Nobody can set someone else's goals, the commish included", async () => {
-    await assertFails(dev3().doc(roster('p2')).update({ 'goals.mind': goal('Nap', 2) }));
-    await assertFails(dev1().doc(roster('p2')).update({ 'goals.mind': goal('Nap', 2) }));
+    await assertFails(
+      dev3()
+        .doc(roster('p2'))
+        .update({ 'goals.mind': goal('Nap', 2) }),
+    );
+    await assertFails(
+      dev1()
+        .doc(roster('p2'))
+        .update({ 'goals.mind': goal('Nap', 2) }),
+    );
     await assertFails(stranger().doc(roster('p9')).set(goals()));
   });
 
-  it('Goals are fixed once the draft\'s votes close', async () => {
+  it("Goals are fixed once the draft's votes close", async () => {
     await asJob((db) => db.doc(STATE).update({ votesCloseAt: inHours(-1) }));
-    await assertFails(dev2().doc(roster('p2')).update({ 'goals.mind': goal('Nap', 2) }));
+    await assertFails(
+      dev2()
+        .doc(roster('p2'))
+        .update({ 'goals.mind': goal('Nap', 2) }),
+    );
     await assertFails(dev3().doc(roster('p3')).set(goals()));
   });
 
   it('Goals can still be set and voted on after the live draft moves on, until the votes close, for anyone who missed it', async () => {
     await asJob((db) => db.doc(STATE).update({ step: 'rivals' }));
-    await assertSucceeds(dev3().doc(roster('p3')).set(goals('A course lesson', 'A run', 'Call family')));
-    await assertSucceeds(dev3().doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`).set(vote('p3', 'p2', 'body', 1, 'veto')));
+    await assertSucceeds(
+      dev3()
+        .doc(roster('p3'))
+        .set(goals('A course lesson', 'A run', 'Call family')),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`)
+        .set(vote('p3', 'p2', 'body', 1, 'veto')),
+    );
   });
 
   it("Players vote approve or veto on each other's goals, and can change their vote", async () => {
     const id = `${season}/votes/${voteId('p3', 'p2', 'body', 1)}`;
-    await assertSucceeds(dev3().doc(id).set(vote('p3', 'p2', 'body', 1, 'veto')));
-    await assertSucceeds(dev3().doc(id).set(vote('p3', 'p2', 'body', 1, 'approve')));
+    await assertSucceeds(
+      dev3()
+        .doc(id)
+        .set(vote('p3', 'p2', 'body', 1, 'veto')),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(id)
+        .set(vote('p3', 'p2', 'body', 1, 'approve')),
+    );
     await assertSucceeds(dev2().doc(id).get());
   });
 
-  it('Nobody votes on their own goal, or in someone else\'s name', async () => {
-    await assertFails(dev2().doc(`${season}/votes/${voteId('p2', 'p2', 'body', 1)}`).set(vote('p2', 'p2', 'body', 1, 'approve')));
-    await assertFails(dev3().doc(`${season}/votes/${voteId('p1', 'p2', 'body', 1)}`).set(vote('p1', 'p2', 'body', 1, 'veto')));
+  it("Nobody votes on their own goal, or in someone else's name", async () => {
+    await assertFails(
+      dev2()
+        .doc(`${season}/votes/${voteId('p2', 'p2', 'body', 1)}`)
+        .set(vote('p2', 'p2', 'body', 1, 'approve')),
+    );
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${voteId('p1', 'p2', 'body', 1)}`)
+        .set(vote('p1', 'p2', 'body', 1, 'veto')),
+    );
   });
 
   it("A vote is for the goal's current words: a vote on an old version is refused", async () => {
-    await dev2().doc(roster('p2')).update({ 'goals.body': goal('12k steps', 2) });
-    await assertFails(dev3().doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`).set(vote('p3', 'p2', 'body', 1, 'veto')));
-    await assertSucceeds(dev3().doc(`${season}/votes/${voteId('p3', 'p2', 'body', 2)}`).set(vote('p3', 'p2', 'body', 2, 'veto')));
+    await dev2()
+      .doc(roster('p2'))
+      .update({ 'goals.body': goal('12k steps', 2) });
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`)
+        .set(vote('p3', 'p2', 'body', 1, 'veto')),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(`${season}/votes/${voteId('p3', 'p2', 'body', 2)}`)
+        .set(vote('p3', 'p2', 'body', 2, 'veto')),
+    );
   });
 
   it('A vote has to be approve or veto', async () => {
-    await assertFails(dev3().doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`).set({ ...vote('p3', 'p2', 'body', 1, 'approve'), choice: 'maybe' }));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`)
+        .set({ ...vote('p3', 'p2', 'body', 1, 'approve'), choice: 'maybe' }),
+    );
   });
 
   it("Votes on goals close when the draft's votes close", async () => {
     await asJob((db) => db.doc(STATE).update({ votesCloseAt: inHours(-1) }));
-    await assertFails(dev3().doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`).set(vote('p3', 'p2', 'body', 1, 'veto')));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${voteId('p3', 'p2', 'body', 1)}`)
+        .set(vote('p3', 'p2', 'body', 1, 'veto')),
+    );
   });
 
   it('The commish can close the votes sooner or give more time, and it goes in the audit log', async () => {
@@ -134,7 +216,11 @@ describe('Goals at the draft', () => {
     await assertSucceeds(change(dev1(), 'p1', inHours(36)));
     await assertFails(change(dev2(), 'p2', inHours(48)));
     // Without an audit entry, even the commish is refused.
-    await assertFails(dev1().doc(STATE).update({ votesCloseAt: inHours(12) }));
+    await assertFails(
+      dev1()
+        .doc(STATE)
+        .update({ votesCloseAt: inHours(12) }),
+    );
   });
 
   it('The draft always says when its votes close', async () => {
@@ -173,7 +259,7 @@ describe('Rival picks', () => {
     await assertSucceeds(pick(dev2(), 'p2', 'p3', ['p1']));
   });
 
-  it("It has to be your turn: nobody picks out of turn, or for someone else", async () => {
+  it('It has to be your turn: nobody picks out of turn, or for someone else', async () => {
     await assertFails(pick(dev3(), 'p3', 'p1', ['p2']));
     await assertFails(pick(dev3(), 'p2', 'p1', ['p3']));
   });
@@ -198,7 +284,11 @@ describe('Rival picks', () => {
     await inRivalPicks(['p2', 'p3', 'p1', 'p4']);
     await pick(dev2(), 'p2', 'p3', ['p1', 'p4']);
     await assertFails(pick(dev2(), 'p2', 'p1', ['p4']));
-    await assertFails(dev1().doc(STATE).update({ 'picks.p2': 'p4', left: ['p1'], turnStartedAt: now() }));
+    await assertFails(
+      dev1()
+        .doc(STATE)
+        .update({ 'picks.p2': 'p4', left: ['p1'], turnStartedAt: now() }),
+    );
   });
 
   it('Someone who has already picked can never pick again, even if a slip puts them back at the front of the line', async () => {
@@ -222,8 +312,16 @@ describe('Rival picks', () => {
   });
 
   it('A pick changes nothing else in the draft', async () => {
-    await assertFails(dev2().doc(STATE).update({ 'picks.p2': 'p3', left: ['p1'], turnStartedAt: now(), step: 'done' }));
-    await assertFails(dev2().doc(STATE).update({ 'picks.p2': 'p3', 'picks.p1': 'p2', left: ['p1'], turnStartedAt: now() }));
+    await assertFails(
+      dev2()
+        .doc(STATE)
+        .update({ 'picks.p2': 'p3', left: ['p1'], turnStartedAt: now(), step: 'done' }),
+    );
+    await assertFails(
+      dev2()
+        .doc(STATE)
+        .update({ 'picks.p2': 'p3', 'picks.p1': 'p2', left: ['p1'], turnStartedAt: now() }),
+    );
   });
 
   it('The commish can make a missed pick for a player, and it goes in the audit log', async () => {
@@ -262,8 +360,16 @@ describe('Dares at the draft', () => {
 
   it('A dare is 1 to 80 characters', async () => {
     await assertFails(dev3().doc(dares('p3')).set(dare('')));
-    await assertFails(dev3().doc(dares('p3')).set(dare('x'.repeat(81))));
-    await assertSucceeds(dev3().doc(dares('p3')).set(dare('x'.repeat(80))));
+    await assertFails(
+      dev3()
+        .doc(dares('p3'))
+        .set(dare('x'.repeat(81))),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(dares('p3'))
+        .set(dare('x'.repeat(80))),
+    );
   });
 
   it("Nobody adds a dare in someone else's name, the commish included", async () => {
@@ -289,30 +395,66 @@ describe('Dares at the draft', () => {
   });
 
   it("Players vote approve or veto on each other's dares, never their own and never in someone else's name", async () => {
-    await assertSucceeds(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`).set(dareVote('p3', 'p2', 1, 'veto')));
-    await assertFails(dev2().doc(`${season}/votes/${dareVoteId('p2', 'p2', 1)}`).set(dareVote('p2', 'p2', 1, 'approve')));
-    await assertFails(dev3().doc(`${season}/votes/${dareVoteId('p1', 'p2', 1)}`).set(dareVote('p1', 'p2', 1, 'veto')));
+    await assertSucceeds(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`)
+        .set(dareVote('p3', 'p2', 1, 'veto')),
+    );
+    await assertFails(
+      dev2()
+        .doc(`${season}/votes/${dareVoteId('p2', 'p2', 1)}`)
+        .set(dareVote('p2', 'p2', 1, 'approve')),
+    );
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p1', 'p2', 1)}`)
+        .set(dareVote('p1', 'p2', 1, 'veto')),
+    );
   });
 
   it("A vote is for the dare's current words", async () => {
     await dev2().doc(dares('p2')).set(dare('Wear a cape to work.', 2));
-    await assertFails(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`).set(dareVote('p3', 'p2', 1, 'veto')));
-    await assertSucceeds(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 2)}`).set(dareVote('p3', 'p2', 2, 'veto')));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`)
+        .set(dareVote('p3', 'p2', 1, 'veto')),
+    );
+    await assertSucceeds(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 2)}`)
+        .set(dareVote('p3', 'p2', 2, 'veto')),
+    );
   });
 
   it('Votes on dares wait for the dares step too', async () => {
     await asJob((db) => db.doc(STATE).update({ step: 'rivals' }));
-    await assertFails(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`).set(dareVote('p3', 'p2', 1, 'veto')));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`)
+        .set(dareVote('p3', 'p2', 1, 'veto')),
+    );
   });
 
   it('Votes on dares close when the votes close', async () => {
     await asJob((db) => db.doc(STATE).update({ votesCloseAt: inHours(-1) }));
-    await assertFails(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`).set(dareVote('p3', 'p2', 1, 'veto')));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`)
+        .set(dareVote('p3', 'p2', 1, 'veto')),
+    );
   });
 
   it('A dare vote has no lane, and is filed under its own name', async () => {
-    await assertFails(dev3().doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`).set({ ...dareVote('p3', 'p2', 1, 'veto'), lane: 'mind' }));
-    await assertFails(dev3().doc(`${season}/votes/p3_goal_p2_mind_1`).set(dareVote('p3', 'p2', 1, 'veto')));
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/${dareVoteId('p3', 'p2', 1)}`)
+        .set({ ...dareVote('p3', 'p2', 1, 'veto'), lane: 'mind' }),
+    );
+    await assertFails(
+      dev3()
+        .doc(`${season}/votes/p3_goal_p2_mind_1`)
+        .set(dareVote('p3', 'p2', 1, 'veto')),
+    );
   });
 
   it('Everyone in the league can see the dares; nobody outside can', async () => {

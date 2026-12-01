@@ -71,14 +71,16 @@ const corners = (cx, cy, r) =>
     const a = ((-90 + 60 * k) * Math.PI) / 180;
     return [n(cx + r * Math.cos(a)), n(cy + r * Math.sin(a))];
   });
-const hexPoints = (cx, cy, r) => corners(cx, cy, r).map((p) => p.join(',')).join(' ');
+const hexPoints = (cx, cy, r) =>
+  corners(cx, cy, r)
+    .map((p) => p.join(','))
+    .join(' ');
 
 /** A four-pointed glint. */
 const glint = (x, y, s, opacity = 1) =>
   `<path d="M${n(x)} ${n(y - s * 2.4)}L${n(x + s * 0.6)} ${n(y - s * 0.6)}L${n(x + s * 2.4)} ${n(y)}L${n(x + s * 0.6)} ${n(y + s * 0.6)}L${n(x)} ${n(y + s * 2.4)}L${n(x - s * 0.6)} ${n(y + s * 0.6)}L${n(x - s * 2.4)} ${n(y)}L${n(x - s * 0.6)} ${n(y - s * 0.6)}Z" fill="#ffffff" opacity="${opacity}"/>`;
 
-const ground = (fill = 'ic-bg') =>
-  `<rect ${EVERYWHERE} fill="url(#${fill})"/><rect ${EVERYWHERE} fill="url(#ic-hex)" mask="url(#ic-hex-mask)"/>`;
+const ground = (fill = 'ic-bg') => `<rect ${EVERYWHERE} fill="url(#${fill})"/><rect ${EVERYWHERE} fill="url(#ic-hex)" mask="url(#ic-hex-mask)"/>`;
 const vignette = () => `<rect ${EVERYWHERE} fill="url(#ic-vignette)"/>`;
 
 /** The gold C badge from the logo: a bevelled gold rim on a solid bronze edge, lit from the upper left. */
@@ -214,8 +216,7 @@ const OPTIONS = {
   },
   b: {
     name: 'Badge and nunchucks',
-    draw: () =>
-      `${ground('ic-bg-dark')}\n<circle cx="250" cy="560" r="520" fill="url(#ic-glow-blue)"/><circle cx="774" cy="560" r="520" fill="url(#ic-glow-orange)"/>\n${nunchucks(512, 560)}\n${badge(512, 560, 250, { halo: false })}\n${vignette()}`,
+    draw: () => `${ground('ic-bg-dark')}\n<circle cx="250" cy="560" r="520" fill="url(#ic-glow-blue)"/><circle cx="774" cy="560" r="520" fill="url(#ic-glow-orange)"/>\n${nunchucks(512, 560)}\n${badge(512, 560, 250, { halo: false })}\n${vignette()}`,
   },
   c: {
     name: 'Blue against orange',

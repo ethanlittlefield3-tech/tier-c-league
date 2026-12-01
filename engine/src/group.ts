@@ -115,7 +115,10 @@ export function duoMatches(teams: readonly (readonly string[])[]): DuoMatch[] {
   const rest = teams.map((team) => [...team]);
   const matches: DuoMatch[] = [];
   if (rest.length % 2 === 1) {
-    const odd = Math.max(0, rest.findIndex((team) => team.length === 2));
+    const odd = Math.max(
+      0,
+      rest.findIndex((team) => team.length === 2),
+    );
     matches.push({ a: rest.splice(odd, 1)[0]!, b: [HOUSE] });
   }
   for (let at = 0; at + 1 < rest.length; at += 2) matches.push({ a: rest[at]!, b: rest[at + 1]! });
@@ -154,7 +157,10 @@ export function settleSides(
   totals: Readonly<Record<string, Side>>,
 ): { results: Record<string, MatchResult>; matches: SideMatchResult[] } {
   const facingHouse = new Set(matches.filter((match) => match.b.players.includes(HOUSE)).flatMap((match) => match.a.players));
-  const house = totalsOf(Object.keys(totals).filter((player) => !facingHouse.has(player)), totals);
+  const house = totalsOf(
+    Object.keys(totals).filter((player) => !facingHouse.has(player)),
+    totals,
+  );
 
   const results: Record<string, MatchResult> = {};
   const settled: SideMatchResult[] = [];
@@ -199,10 +205,7 @@ export function settleSides(
  * - `dry`: nobody logs a beer on a day, like "zero beers league-wide on Friday".
  * - `screen`: everyone logs under a limit on a day, like "everyone under 2 hours on Saturday".
  */
-export type BountyTarget =
-  | { kind: 'hits'; lane: Lane | 'any'; count: number }
-  | { kind: 'dry'; date: DateStr }
-  | { kind: 'screen'; date: DateStr; minutes: number };
+export type BountyTarget = { kind: 'hits'; lane: Lane | 'any'; count: number } | { kind: 'dry'; date: DateStr } | { kind: 'screen'; date: DateStr; minutes: number };
 
 const LANE_WORDS: Record<Lane, string> = { mind: 'Mind', body: 'Body', wildcard: 'Wildcard' };
 
@@ -474,8 +477,4 @@ export function settleDropShot(
 
 // ---- A week's group-play summary, kept on the week for the feed and League ----
 
-export type GroupSummary =
-  | { mode: 'teamWeek' | 'twoVTwo'; matches: SideMatchResult[] }
-  | ({ mode: 'bounty' } & BountyProgress)
-  | { mode: 'alley'; race: AlleyRow[] }
-  | { mode: 'dropShot'; floors: FloorResult[] };
+export type GroupSummary = { mode: 'teamWeek' | 'twoVTwo'; matches: SideMatchResult[] } | ({ mode: 'bounty' } & BountyProgress) | { mode: 'alley'; race: AlleyRow[] } | { mode: 'dropShot'; floors: FloorResult[] };

@@ -27,7 +27,15 @@ export function practiceOf(league: LeagueSeason): PracticeMark | null {
   const mark = league?.practice;
   if (!mark || mark.season !== PRACTICE_SEASON || (mark.status !== 'live' && mark.status !== 'done')) return null;
   if (typeof mark.startsAt !== 'number' || typeof mark.finalAt !== 'number' || typeof mark.dayMinutes !== 'number') return null;
-  return { season: mark.season, status: mark.status, startsAt: mark.startsAt, finalAt: mark.finalAt, dayMinutes: mark.dayMinutes, mode: typeof mark.mode === 'string' ? mark.mode : 'regular', clearAt: typeof mark.clearAt === 'number' ? mark.clearAt : null };
+  return {
+    season: mark.season,
+    status: mark.status,
+    startsAt: mark.startsAt,
+    finalAt: mark.finalAt,
+    dayMinutes: mark.dayMinutes,
+    mode: typeof mark.mode === 'string' ? mark.mode : 'regular',
+    clearAt: typeof mark.clearAt === 'number' ? mark.clearAt : null,
+  };
 }
 
 /** A practice week's mode, by name: "a regular 1v1 week", or the group-play mode's name. */

@@ -48,7 +48,10 @@ export function ReceiptAsk(props: {
   const [photo, setPhoto] = useState<{ id: string; url: string | null } | null>(null);
 
   const used = (period: string) =>
-    props.myRequests.map((found) => found.data.slot ?? '').filter((slot) => slot.startsWith(`${period}_${props.me.player}_`)).map((slot) => Number(slot.slice(slot.lastIndexOf('_') + 1)));
+    props.myRequests
+      .map((found) => found.data.slot ?? '')
+      .filter((slot) => slot.startsWith(`${period}_${props.me.player}_`))
+      .map((slot) => Number(slot.slice(slot.lastIndexOf('_') + 1)));
   const freeSlot = (period: string) => [1, 2, 3].find((n) => !used(period).includes(n)) ?? null;
   const thisPeriod = props.days.find((day) => day.date === props.today)?.period ?? props.days[0]?.period ?? null;
 
@@ -101,82 +104,76 @@ export function ReceiptAsk(props: {
         </>
       )}
       {open && (
-      <div id="receipts-body" class="receipts-body">
-      {props.days.length === 0 && <p class="panel-text">No day is open to receipts right now.</p>}
-      {props.days.map((day) => {
-        const log = props.logs[day.date] ?? {};
-        const restPlay = props.them.kit.find((play) => play.item === 'rest' && play.period === day.period);
-        const rest = isRestDay({ date: day.date, calendar: day, restDate: restPlay?.date ?? null });
-        const claimed = SQUARES.filter((square) => (square === 'screen' ? log.screenMinutes !== null && log.screenMinutes !== undefined : log.goals?.[square] === true));
-        return (
-          <div class="receipt-day" key={day.date}>
-            <h3>{day.date === props.today ? 'Today' : 'Yesterday, until noon'}</h3>
-            {claimed.length === 0 && <p class="panel-text">Nothing claimed yet.</p>}
-            {claimed.map((square) => {
-              const id = `${props.them.id}_${day.date}_${square}`;
-              const asked = props.theirReceipts.find((found) => found.id === id);
-              if (asked) {
-                const status = receiptStatus({ ...asked.data, now: props.now });
-                return (
-                  <div class="receipt-row" key={square} data-status={status}>
-                    <span class="receipt-what">{label(square, log)}</span>
-                    <span class="receipt-state">
-                      {status === 'pending' ? `Asked · due in ${timeLeft(asked.data.deadline - props.now)}` : status === 'proven' ? 'Proven' : status === 'backedDown' ? 'Backed down: voided' : 'No proof: voided, −1'}
-                    </span>
-                    {status === 'proven' && (
-                      <button type="button" class="feed-link" onClick={() => seeProof(id)}>
-                        See proof
+        <div id="receipts-body" class="receipts-body">
+          {props.days.length === 0 && <p class="panel-text">No day is open to receipts right now.</p>}
+          {props.days.map((day) => {
+            const log = props.logs[day.date] ?? {};
+            const restPlay = props.them.kit.find((play) => play.item === 'rest' && play.period === day.period);
+            const rest = isRestDay({ date: day.date, calendar: day, restDate: restPlay?.date ?? null });
+            const claimed = SQUARES.filter((square) => (square === 'screen' ? log.screenMinutes !== null && log.screenMinutes !== undefined : log.goals?.[square] === true));
+            return (
+              <div class="receipt-day" key={day.date}>
+                <h3>{day.date === props.today ? 'Today' : 'Yesterday, until noon'}</h3>
+                {claimed.length === 0 && <p class="panel-text">Nothing claimed yet.</p>}
+                {claimed.map((square) => {
+                  const id = `${props.them.id}_${day.date}_${square}`;
+                  const asked = props.theirReceipts.find((found) => found.id === id);
+                  if (asked) {
+                    const status = receiptStatus({ ...asked.data, now: props.now });
+                    return (
+                      <div class="receipt-row" key={square} data-status={status}>
+                        <span class="receipt-what">{label(square, log)}</span>
+                        <span class="receipt-state">
+                          {status === 'pending' ? `Asked · due in ${timeLeft(asked.data.deadline - props.now)}` : status === 'proven' ? 'Proven' : status === 'backedDown' ? 'Backed down: voided' : 'No proof: voided, −1'}
+                        </span>
+                        {status === 'proven' && (
+                          <button type="button" class="feed-link" onClick={() => seeProof(id)}>
+                            See proof
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
+                  const verdict = canRequestReceipt({
+                    target: day.date,
+                    square,
+                    timeZone: props.timeZone,
+                    now: props.now,
+                    ownDay: false,
+                    restDay: rest,
+                    claimed: true,
+                    alreadyRequested: false,
+                    usedThisWeek: used(day.period).length,
+                    // The day's own times, which a fast test league's days only have.
+                    window: { start: day.start, lock: day.lock },
+                  });
+                  return (
+                    <div class="receipt-row" key={square}>
+                      <span class="receipt-what">{label(square, log)}</span>
+                      <button type="button" class="receipt-ask" disabled={busy || !verdict.ok} aria-label={`Ask for receipts: ${label(square, log)}`} onClick={() => ask(day, square)}>
+                        Receipts?
                       </button>
-                    )}
-                  </div>
-                );
-              }
-              const verdict = canRequestReceipt({
-                target: day.date,
-                square,
-                timeZone: props.timeZone,
-                now: props.now,
-                ownDay: false,
-                restDay: rest,
-                claimed: true,
-                alreadyRequested: false,
-                usedThisWeek: used(day.period).length,
-                // The day's own times, which a fast test league's days only have.
-                window: { start: day.start, lock: day.lock },
-              });
-              return (
-                <div class="receipt-row" key={square}>
-                  <span class="receipt-what">{label(square, log)}</span>
-                  <button type="button" class="receipt-ask" disabled={busy || !verdict.ok} aria-label={`Ask for receipts: ${label(square, log)}`} onClick={() => ask(day, square)}>
-                    Receipts?
-                  </button>
-                  {!verdict.ok && <span class="receipt-why">{verdict.reason}</span>}
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
-      {note && (
-        <p class={note.error ? 'field-error' : 'panel-ok'} role={note.error ? 'alert' : 'status'}>
-          {note.text}
-        </p>
-      )}
-      {photo && (
-        <figure class="receipt-proof">
-          {photo.url === 'gone' ? (
-            <p class="panel-text">The photo is gone: proof photos are deleted after 14 days.</p>
-          ) : photo.url ? (
-            <img src={photo.url} alt={`${props.them.name}'s proof`} />
-          ) : (
-            <p class="panel-text">Getting the photo…</p>
+                      {!verdict.ok && <span class="receipt-why">{verdict.reason}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+          {note && (
+            <p class={note.error ? 'field-error' : 'panel-ok'} role={note.error ? 'alert' : 'status'}>
+              {note.text}
+            </p>
           )}
-          <button type="button" class="btn-quiet" onClick={() => setPhoto(null)}>
-            Close
-          </button>
-        </figure>
-      )}
-      </div>
+          {photo && (
+            <figure class="receipt-proof">
+              {photo.url === 'gone' ? <p class="panel-text">The photo is gone: proof photos are deleted after 14 days.</p> : photo.url ? <img src={photo.url} alt={`${props.them.name}'s proof`} /> : <p class="panel-text">Getting the photo…</p>}
+              <button type="button" class="btn-quiet" onClick={() => setPhoto(null)}>
+                Close
+              </button>
+            </figure>
+          )}
+        </div>
       )}
     </section>
   );

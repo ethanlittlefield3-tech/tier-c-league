@@ -7,8 +7,7 @@ beforeEach(seedLeague);
 
 // Week 1 is final: p2 beat p1, and p3 lost to The House. Today is Wednesday of Week 2, the race week.
 const result = (opponent: string, outcome: string) => ({ opponent, outcome, points: 10, opponentPoints: 14 });
-const weekOne = (status: string) =>
-  asJob((db) => db.doc(`${season}/weeks/w01`).set({ week: 1, mode: 'regular', status, results: { p1: result('p2', 'loss'), p2: result('p1', 'win'), p3: result('HOUSE', 'loss') } }));
+const weekOne = (status: string) => asJob((db) => db.doc(`${season}/weeks/w01`).set({ week: 1, mode: 'regular', status, results: { p1: result('p2', 'loss'), p2: result('p1', 'win'), p3: result('HOUSE', 'loss') } }));
 const path = (from: string) => `${season}/rematches/w01_${from}`;
 const challenge = (db: Db, from: string, to: string, extra: Record<string, unknown> = {}) => db.doc(path(from)).set({ from, to, lost: 'w01', period: 'w02', date: WED2, at: now(), ...extra });
 

@@ -25,9 +25,9 @@ const results = JSON.parse(readFileSync(resolve(root, '.vitest/rules.json'), 'ut
 
 // The order the areas are presented in, by test file.
 const AREAS: [file: string, heading: string, blurb: string][] = [
-  ['identity', 'Who is in the league', 'A device is in a league only while its claim holds the player\'s current recovery key.'],
+  ['identity', 'Who is in the league', "A device is in a league only while its claim holds the player's current recovery key."],
   ['joins', "Joining with the commish's approval", 'With joining set to "with my approval", a new player asks first, and only the commish lets them in, with an audit entry.'],
-  ['days', 'Daily logs', 'You write your own day, and only between its start and its lock, by the server\'s clock.'],
+  ['days', 'Daily logs', "You write your own day, and only between its start and its lock, by the server's clock."],
   ['kit', 'Aerial, Full Boost, rest days and Rule One', 'Each has one fixed slot, and each slot has its own deadline.'],
   ['sealed', 'Demolition', 'Hidden from everyone but the player who set it until the day locks. There is no exception for the commish.'],
   ['commish', 'Commish powers and the audit log', 'Every commish change has to arrive with an audit entry, or it is refused.'],
@@ -35,14 +35,26 @@ const AREAS: [file: string, heading: string, blurb: string][] = [
   ['draft', 'The draft', "The commish runs it, and every change goes in the audit log. Players set their own goals and vote on everyone else's until the votes close."],
   ['captains', "The captains' draft", 'Only the captain on turn picks, one player from the pool, in snake order.'],
   ['modes', 'The group-play vote', 'At its step of the live draft, each player ranks the six modes, once each, in their own name.'],
-  ['playoffs', 'The playoffs', "Everyone in the league reads the bracket; only the weekly job writes it. Nobody logs on the reset day, a playoff day's receipt proof is due by 6 pm the day it locks, only the #1 seed plays a second Full Boost, and the commish's Season Dare is fixed once the bracket exists."],
-  ['offseason', 'The offseason', 'Once the season is over, the commish sets the Stay-or-Leave deadline with an audit entry; each player answers for themselves until it passes, and the commish can only stay. A new season starts only once the current one is over.'],
+  [
+    'playoffs',
+    'The playoffs',
+    "Everyone in the league reads the bracket; only the weekly job writes it. Nobody logs on the reset day, a playoff day's receipt proof is due by 6 pm the day it locks, only the #1 seed plays a second Full Boost, and the commish's Season Dare is fixed once the bracket exists.",
+  ],
+  [
+    'offseason',
+    'The offseason',
+    'Once the season is over, the commish sets the Stay-or-Leave deadline with an audit entry; each player answers for themselves until it passes, and the commish can only stay. A new season starts only once the current one is over.',
+  ],
   ['practice', 'The practice week', 'Only the commish asks for one, before the season and over before the draft or kickoff, with an audit entry. Only its job writes the practice season, and no phone gives any season a fast clock.'],
   ['reset', 'A season reset', "Only the commish asks for one, for the league's current season and never the practice week, with an audit entry. It can be called off until its job starts; only the job carries it out."],
   ['holidays', 'Holiday events', 'Only the commish puts one on a regular-season day, before it starts, with an audit entry, and only in a season with holiday events on.'],
-  ['rumble', 'Rumble', 'The job draws and seals every item; each one opens to the league when its day starts. A Boot is played by its holder, by noon, at today\'s opponent, and stays sealed until the day locks.'],
+  ['rumble', 'Rumble', "The job draws and seals every item; each one opens to the league when its day starts. A Boot is played by its holder, by noon, at today's opponent, and stays sealed until the day locks."],
   ['standings', 'Standings', 'Everyone in the league can read them. Only the weekly job writes them.'],
-  ['weeks', 'Weeks and dares', "If the weekly job runs late, the commish can post a finished week's results as provisional. The commish can also unlock a final week, set a group-play week's settings before it starts, or take a dare off the Wheel. Every such change goes in the audit log."],
+  [
+    'weeks',
+    'Weeks and dares',
+    "If the weekly job runs late, the commish can post a finished week's results as provisional. The commish can also unlock a final week, set a group-play week's settings before it starts, or take a dare off the Wheel. Every such change goes in the audit log.",
+  ],
   ['receipts', 'Receipts', 'You ask in your own name, before the day locks, 3 times a week. Only the player asked can answer, and only before the deadline.'],
   ['wheel', 'The Wheel of Shame', 'The job seals each draw. Nobody reads it until its spinner taps Spin, once.'],
   ['wall', 'The wall', 'Everyone in the league reads it. You post, comment and react in your own name. Nobody edits a post, and only its author or the commish takes it down.'],
@@ -53,7 +65,11 @@ const AREAS: [file: string, heading: string, blurb: string][] = [
   ['pokes', 'Pokes', "One a day, to this week's opponent, dated today and in your own name. Never changed."],
   ['rematches', 'Rematch challenges', 'After a final week, the loser challenges the winner to a side race the next week, by its Wednesday, once. Only the weekly job settles it.'],
   ['rivals', 'Rivalry records', "Everyone in the league reads each player's all-time record. Only the weekly job writes it."],
-  ['garage', 'The Garage', 'You change only your own car, and only to parts from the catalog, each in its own slot. A part a badge unlocks goes on once that badge is earned; the rank decal once you have a rank, and a season decal for a season you finished. Nobody gives themselves a rank or a season.'],
+  [
+    'garage',
+    'The Garage',
+    'You change only your own car, and only to parts from the catalog, each in its own slot. A part a badge unlocks goes on once that badge is earned; the rank decal once you have a rank, and a season decal for a season you finished. Nobody gives themselves a rank or a season.',
+  ],
 ];
 
 const lines: string[] = [];

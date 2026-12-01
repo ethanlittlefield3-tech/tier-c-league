@@ -10,7 +10,12 @@ function stable(value: unknown): string {
   const encoded = encodeValue(value);
   const sort = (inner: unknown): unknown => {
     if (Array.isArray(inner)) return inner.map(sort);
-    if (inner !== null && typeof inner === 'object') return Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, item]) => [key, sort(item)]));
+    if (inner !== null && typeof inner === 'object')
+      return Object.fromEntries(
+        Object.entries(inner)
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([key, item]) => [key, sort(item)]),
+      );
     return inner;
   };
   return JSON.stringify(sort(encoded));

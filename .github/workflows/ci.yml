@@ -37,6 +37,9 @@ jobs:
       - name: Type checks
         run: npm run typecheck
 
+      - name: Formatting
+        run: npm run format:check
+
       - name: Engine tests
         run: npm test
 

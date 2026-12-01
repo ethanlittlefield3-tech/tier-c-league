@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  HOUSE,
-  decideMatchup,
-  houseSide,
-  matchupBonus,
-  settleWeek,
-  totalWeek,
-} from '../src/index.ts';
+import { HOUSE, decideMatchup, houseSide, matchupBonus, settleWeek, totalWeek } from '../src/index.ts';
 import { log, score } from './helpers.ts';
 
 describe('7. Matchups and Season Points', () => {
@@ -83,7 +76,12 @@ describe('7. Matchups and Season Points', () => {
   });
 
   it("The House scores that week's league average, without the bye player", () => {
-    expect(houseSide([{ points: 18, beers: 2 }, { points: 13, beers: 6 }])).toEqual({ points: 15.5, beers: 4 });
+    expect(
+      houseSide([
+        { points: 18, beers: 2 },
+        { points: 13, beers: 6 },
+      ]),
+    ).toEqual({ points: 15.5, beers: 4 });
     const { house, results } = settleWeek(
       [
         ['alex', 'jordan'],

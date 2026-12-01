@@ -12,7 +12,31 @@
 import { randomInt } from 'node:crypto';
 import { FieldValue, Timestamp, getFirestore, type DocumentData } from 'firebase-admin/firestore';
 import { connect } from './admin.ts';
-import { DODGE_PENALTY, STARTER_DARES, STICKER_DAYS, addRecords, bestPickers, dareStatus, oddsCalled, pairKey, pickUpset, weekOdds, rematchResult, scorePicks, seasonTrophies, type PickRecord, type TrophyPlayer, fastDareDue, fastLeagueClock, receiptFixes, rivalRecords, wheelPool, zoneClock, type RivalWeek, type StoredReceipt } from '../engine/src/index.ts';
+import {
+  DODGE_PENALTY,
+  STARTER_DARES,
+  STICKER_DAYS,
+  addRecords,
+  bestPickers,
+  dareStatus,
+  oddsCalled,
+  pairKey,
+  pickUpset,
+  weekOdds,
+  rematchResult,
+  scorePicks,
+  seasonTrophies,
+  type PickRecord,
+  type TrophyPlayer,
+  fastDareDue,
+  fastLeagueClock,
+  receiptFixes,
+  rivalRecords,
+  wheelPool,
+  zoneClock,
+  type RivalWeek,
+  type StoredReceipt,
+} from '../engine/src/index.ts';
 import { fastClockOf } from './lib/fast.ts';
 import { PRACTICE_SEASON } from '../engine/src/practice.ts';
 import { PROOF_DAYS, staleProofs } from './lib/proofs.ts';
@@ -95,8 +119,11 @@ for (const league of leagues) {
 
     // 2v2: the duos are drawn once the week starts on its Monday, at random or as "frenemies".
     const monday = Math.min(...days.map((day) => day.start));
-    const order = [...(group.roster ?? [])].map((player) => ({ player, key: randomInt(1_000_000_000) })).sort((a, b) => a.key - b.key).map((item) => item.player);
-    const rivals = ((weeks.find((found) => Number(found.get('week')) === 1)?.get('pairs') ?? []) as { a: string; b: string }[]);
+    const order = [...(group.roster ?? [])]
+      .map((player) => ({ player, key: randomInt(1_000_000_000) }))
+      .sort((a, b) => a.key - b.key)
+      .map((item) => item.player);
+    const rivals = (weeks.find((found) => Number(found.get('week')) === 1)?.get('pairs') ?? []) as { a: string; b: string }[];
     const drawn = drawDuos({ mode, duos: group.duos, pairing: week.get('pairing'), rivals, order, start: monday, now });
     if (drawn) {
       await week.ref.set({ duos: drawn.duos, targets: drawn.targets, drawnAt: FieldValue.serverTimestamp() }, { merge: true });
@@ -132,7 +159,10 @@ for (const league of leagues) {
         kit: kit.docs.map((play) => plain(play.data()) as unknown as PlayerWeekData['kit'][number]),
         adjustments: [
           ...fixes.docs.map((fix) => plain(fix.data()) as unknown as PlayerWeekData['adjustments'][number]),
-          ...receiptFixes(asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt), now),
+          ...receiptFixes(
+            asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt),
+            now,
+          ),
         ],
       };
     }
@@ -212,7 +242,10 @@ for (const league of leagues) {
         // A rank change is news for the league feed.
         const before = found.get('rank') as string | undefined;
         if (before !== ranked.rank) {
-          await league.ref.collection('feed').doc(`rank_${line.player}_${seasonId}_${period}`).set({ at: FieldValue.serverTimestamp(), kind: 'rank', player: line.player, data: { rank: ranked.rank, from: before ?? null } });
+          await league.ref
+            .collection('feed')
+            .doc(`rank_${line.player}_${seasonId}_${period}`)
+            .set({ at: FieldValue.serverTimestamp(), kind: 'rank', player: line.player, data: { rank: ranked.rank, from: before ?? null } });
         }
       }
       // Predictions for this week: each player's picks are scored, and a
@@ -242,7 +275,12 @@ for (const league of leagues) {
         await league.ref
           .collection('feed')
           .doc(`picks_${seasonId}_${period}`)
-          .set({ at: FieldValue.serverTimestamp(), kind: 'picks', player: top[0] ?? null, data: { top, right: best.right, made: best.made, week: weekNumber, pickers, upset: upset ? { ...upset, chance: upsetChance } : null, expected: oddsCalled(pairs, odds, settled.results) } });
+          .set({
+            at: FieldValue.serverTimestamp(),
+            kind: 'picks',
+            player: top[0] ?? null,
+            data: { top, right: best.right, made: best.made, week: weekNumber, pickers, upset: upset ? { ...upset, chance: upsetChance } : null, expected: oddsCalled(pairs, odds, settled.results) },
+          });
       }
 
       // Rematches raced this week: most points wins, and the loser's car
@@ -322,9 +360,13 @@ for (const league of leagues) {
         // A dodge also puts the Dare Dodger sticker on the car for a week from the deadline, once.
         if (status === 'dodged' && !(draw as Draw & { dodgedAt?: unknown }).dodgedAt) {
           const until = Timestamp.fromMillis(Number(ms(draw.dueAt)) + STICKER_DAYS * DAY);
-          await league.ref.collection('players').doc(draw.player).update({ 'stickers.dodger': { until } }).catch((error: { code?: number }) => {
-            if (error.code !== 5) throw error;
-          });
+          await league.ref
+            .collection('players')
+            .doc(draw.player)
+            .update({ 'stickers.dodger': { until } })
+            .catch((error: { code?: number }) => {
+              if (error.code !== 5) throw error;
+            });
           await week.ref.update({ [`wheel.${draw.id}.dodgedAt`]: FieldValue.serverTimestamp() });
         }
         if (status === 'counted') daresDone[draw.player] = (daresDone[draw.player] ?? 0) + 1;
@@ -520,7 +562,15 @@ for (const league of leagues) {
   // Season Points leader is champion once the regular season is final.
   // Players marked as left (ruling R14) are out of the playoffs and the Whiff Bowl.
   const away = Object.keys((league.get('former') ?? {}) as Record<string, string>);
-  const playoffTrophies = await playoffStep(league, seasonRef, season, seasonId, calendar, weeks, rows.map((row) => row.player).filter((player) => !away.includes(player)));
+  const playoffTrophies = await playoffStep(
+    league,
+    seasonRef,
+    season,
+    seasonId,
+    calendar,
+    weeks,
+    rows.map((row) => row.player).filter((player) => !away.includes(player)),
+  );
 
   // The trophy case (SCOPE.md, "Season trophy case"): once every regular
   // week is final, the regular season's trophies, kept for good.
@@ -529,7 +579,10 @@ for (const league of leagues) {
   if (facts) {
     const top = rows[0];
     const trophies = { ...seasonTrophies({ ...facts, leader: top ? { player: top.player, points: top.seasonPoints } : null }), ...playoffTrophies };
-    await league.ref.collection('trophies').doc(seasonId).set({ season: seasonId, name: String(season.get('name') ?? seasonId), at: FieldValue.serverTimestamp(), trophies });
+    await league.ref
+      .collection('trophies')
+      .doc(seasonId)
+      .set({ season: seasonId, name: String(season.get('name') ?? seasonId), at: FieldValue.serverTimestamp(), trophies });
     console.log(`League ${league.id}, season ${seasonId}: ${Object.keys(trophies).length} trophies awarded.`);
   }
 }
@@ -556,7 +609,10 @@ async function roundTotals(seasonRef: FirebaseFirestore.DocumentReference, par: 
       demolitionsOn: demolitions.filter((hit) => hit.target === player).map(({ date, lane }) => ({ date, lane })),
       adjustments: [
         ...fixes.docs.map((fix) => plain(fix.data()) as unknown as PlayerWeekData['adjustments'][number]),
-        ...receiptFixes(asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt), now),
+        ...receiptFixes(
+          asked.docs.map((receipt) => plain(receipt.data()) as unknown as StoredReceipt),
+          now,
+        ),
       ],
       now,
     });
@@ -686,12 +742,20 @@ async function playoffStep(
     // The season is over: the offseason starts (SCOPE.md, "Seasons").
     batch.update(seasonRef, { champion: bracket.champion, finalists: [bracket.champion, ...(bracket.finalist ? [bracket.finalist] : [])], status: 'finished', finishedAt: FieldValue.serverTimestamp() });
     batch.update(league.ref, { banner: { player: bracket.champion, season: seasonId } });
-    batch.set(league.ref.collection('feed').doc(`champion_${seasonId}`), { at: FieldValue.serverTimestamp(), kind: 'champion', player: bracket.champion, data: { season: seasonId, finalist: bracket.finalist, whiffLoser: bracket.whiff?.loser ?? null } });
+    batch.set(league.ref.collection('feed').doc(`champion_${seasonId}`), {
+      at: FieldValue.serverTimestamp(),
+      kind: 'champion',
+      player: bracket.champion,
+      data: { season: seasonId, finalist: bracket.finalist, whiffLoser: bracket.whiff?.loser ?? null },
+    });
   }
   await batch.commit();
   if (bracket.champion) {
     // The playoff trophies join the season's trophy case.
-    await league.ref.collection('trophies').doc(seasonId).set({ season: seasonId, trophies: crowned(bracket.champion, bracket.finalist, bracket.whiff?.loser ?? null) }, { merge: true });
+    await league.ref
+      .collection('trophies')
+      .doc(seasonId)
+      .set({ season: seasonId, trophies: crowned(bracket.champion, bracket.finalist, bracket.whiff?.loser ?? null) }, { merge: true });
     await seasonDecals(league, seasonId, ranked, String(season.get('timeZone')));
     console.log(`League ${league.id}, season ${seasonId}: champion crowned.`);
   }
@@ -703,13 +767,7 @@ async function playoffStep(
  * for the last tiebreak is drawn once, here, with real randomness.
  * Playoff points never count as Season Points.
  */
-async function standingsStep(
-  league: FirebaseFirestore.DocumentSnapshot,
-  seasonRef: FirebaseFirestore.DocumentReference,
-  seasonId: string,
-  members: string[],
-  penalties: Record<string, number>,
-) {
+async function standingsStep(league: FirebaseFirestore.DocumentSnapshot, seasonRef: FirebaseFirestore.DocumentReference, seasonId: string, members: string[], penalties: Record<string, number>) {
   const settledDocs = (await seasonRef.collection('weeks').get()).docs.filter((week) => week.get('results') && week.get('phase') !== 'playoff');
   const coins: Record<string, number> = {};
   for (const player of members) {

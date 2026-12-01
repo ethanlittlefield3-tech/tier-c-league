@@ -34,7 +34,6 @@ const TIEBREAK: Record<string, string> = {
   coinFlip: 'ahead on the sealed coin flip',
 };
 
-
 function Notice(props: { title: string; children: string }) {
   return (
     <section class="today-notice">
@@ -61,7 +60,9 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   const bracket = useDoc<{ champion?: string | null }>(seasonPath ? `${seasonPath}/playoffs/bracket` : null);
   const standings = useDoc<{ rows?: Row[] }>(seasonPath ? `${seasonPath}/standings/current` : null);
   const weeks = useAll<WeekDoc>(seasonPath ? `${seasonPath}/weeks` : null);
-  const players = useAll<{ displayName?: string; car?: Partial<CarParts>; rivals?: Record<string, Rival>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: Rank; rankHistory?: RankEntry[]; badges?: Record<string, unknown> }>(`${leaguePath}/players`);
+  const players = useAll<{ displayName?: string; car?: Partial<CarParts>; rivals?: Record<string, Rival>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: Rank; rankHistory?: RankEntry[]; badges?: Record<string, unknown> }>(
+    `${leaguePath}/players`,
+  );
   // The standings panel's tabs: the table, your badges, and your rank.
   const [view, setView] = useState<'standings' | 'badges' | 'rank'>('standings');
   const [card, setCard] = useState<string | null>(null);
@@ -82,10 +83,7 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
     today: dates?.today,
   });
   const bye = (thisWeek?.pairs ?? []).flatMap((pair) => (pair.a === HOUSE ? [pair.b] : pair.b === HOUSE ? [pair.a] : []));
-  const liveScores =
-    live && !board.loading && board.ids.length > 0
-      ? { totals: board.totals, house: houseSide(board.ids.filter((id) => !bye.includes(id)).map((id) => board.totals[id] ?? { points: 0, beers: 0 })) }
-      : null;
+  const liveScores = live && !board.loading && board.ids.length > 0 ? { totals: board.totals, house: houseSide(board.ids.filter((id) => !bye.includes(id)).map((id) => board.totals[id] ?? { points: 0, beers: 0 })) } : null;
 
   if (league.loading || season.loading || weeks.loading) {
     return (
@@ -113,12 +111,18 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   const myRivals = players.docs.find((found) => found.id === props.me.player)?.data.rivals ?? {};
   const nemesis = nemesisOf(myRivals);
   const rivals = Object.entries(myRivals).sort(([a, x], [b, y]) => y.win + y.draw + y.loss - (x.win + x.draw + x.loss) || name(a).localeCompare(name(b)));
-  const skull = <span class="nemesis" role="img" aria-label="your nemesis" title="Your nemesis">💀</span>;
+  const skull = (
+    <span class="nemesis" role="img" aria-label="your nemesis" title="Your nemesis">
+      💀
+    </span>
+  );
 
   return (
     <div class="league">
       <section class="panel league-panel" aria-labelledby="standings-title">
-        <h2 id="standings-title" class="sr-only">Standings</h2>
+        <h2 id="standings-title" class="sr-only">
+          Standings
+        </h2>
         <div class="league-tabs" role="tablist" aria-label="Standings, badges and rank">
           {(
             [
@@ -134,68 +138,59 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
         </div>
         {view === 'standings' && (
           <div role="tabpanel" id="league-view-standings" aria-labelledby="league-tab-standings">
-        {rows.length === 0 ? (
-          <>
-            <p class="panel-text">The standings start once Week 1 settles, at noon on the Monday after it ends.</p>
-            <div class="league-people" role="group" aria-label="Everyone in the league">
-              {players.docs
-                .filter((found) => found.id !== props.me.player)
-                .map((found) => (
-                  <button key={found.id} type="button" class="feed-chip" onClick={() => setCard(found.id)}>
-                    {found.data.displayName ?? 'Player'}
-                  </button>
-                ))}
-            </div>
-          </>
-        ) : (
-          <table class="standings">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span class="sr-only">Place</span>
-                </th>
-                <th scope="col">Player</th>
-                <th scope="col" class="num">
-                  <abbr title="Season Points">Pts</abbr>
-                </th>
-                <th scope="col" class="num">
-                  <abbr title="Wins, draws and losses">W–D–L</abbr>
-                </th>
-                <th scope="col" class="num">
-                  <abbr title="Beers this season">Beers</abbr>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr data-me={row.player === props.me.player}>
-                  <td class="standings-rank">{row.rank}</td>
-                  <td class="standings-who">
-                    {lookOf(row.player)?.rank ? (
-                      <RankBadge rank={lookOf(row.player)!.rank!} class="standings-rank-badge" />
-                    ) : (
-                      <span class="standings-rank-badge standings-unranked" aria-hidden="true" />
-                    )}
-                    <CarArt parts={lookOf(row.player)?.car} stickers={lookOf(row.player)?.stickers} rank={lookOf(row.player)?.rank} bare class="standings-car" />
-                    <button
-                      type="button"
-                      class="standings-name"
-                      aria-label={`${name(row.player)}, ${lookOf(row.player)?.rank ? RANK_NAMES[lookOf(row.player)!.rank!] : 'unranked'}`}
-                      onClick={() => setCard(row.player)}
-                    >
-                      {name(row.player)}
-                    </button>
-                    {row.player === nemesis && skull}
-                    {row.tieBreak && <span class="standings-tie">{TIEBREAK[row.tieBreak]}</span>}
-                  </td>
-                  <td class="num standings-points">{row.seasonPoints}</td>
-                  <td class="num">{record(row.player)}</td>
-                  <td class="num">{row.beers}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+            {rows.length === 0 ? (
+              <>
+                <p class="panel-text">The standings start once Week 1 settles, at noon on the Monday after it ends.</p>
+                <div class="league-people" role="group" aria-label="Everyone in the league">
+                  {players.docs
+                    .filter((found) => found.id !== props.me.player)
+                    .map((found) => (
+                      <button key={found.id} type="button" class="feed-chip" onClick={() => setCard(found.id)}>
+                        {found.data.displayName ?? 'Player'}
+                      </button>
+                    ))}
+                </div>
+              </>
+            ) : (
+              <table class="standings">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span class="sr-only">Place</span>
+                    </th>
+                    <th scope="col">Player</th>
+                    <th scope="col" class="num">
+                      <abbr title="Season Points">Pts</abbr>
+                    </th>
+                    <th scope="col" class="num">
+                      <abbr title="Wins, draws and losses">W–D–L</abbr>
+                    </th>
+                    <th scope="col" class="num">
+                      <abbr title="Beers this season">Beers</abbr>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr data-me={row.player === props.me.player}>
+                      <td class="standings-rank">{row.rank}</td>
+                      <td class="standings-who">
+                        {lookOf(row.player)?.rank ? <RankBadge rank={lookOf(row.player)!.rank!} class="standings-rank-badge" /> : <span class="standings-rank-badge standings-unranked" aria-hidden="true" />}
+                        <CarArt parts={lookOf(row.player)?.car} stickers={lookOf(row.player)?.stickers} rank={lookOf(row.player)?.rank} bare class="standings-car" />
+                        <button type="button" class="standings-name" aria-label={`${name(row.player)}, ${lookOf(row.player)?.rank ? RANK_NAMES[lookOf(row.player)!.rank!] : 'unranked'}`} onClick={() => setCard(row.player)}>
+                          {name(row.player)}
+                        </button>
+                        {row.player === nemesis && skull}
+                        {row.tieBreak && <span class="standings-tie">{TIEBREAK[row.tieBreak]}</span>}
+                      </td>
+                      <td class="num standings-points">{row.seasonPoints}</td>
+                      <td class="num">{record(row.player)}</td>
+                      <td class="num">{row.beers}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             <p class="panel-text">Season Points are every point you score, plus 5 for a 1v1 win and 2 for a draw, and group play's bonuses.</p>
           </div>
         )}
@@ -267,11 +262,15 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
               rival: card === props.me.player ? null : (myRivals[card] ?? null),
             };
           })()}
-          onDay={card === props.me.player ? undefined : () => {
-            const player = card;
-            setCard(null);
-            props.onPlayer?.(player);
-          }}
+          onDay={
+            card === props.me.player
+              ? undefined
+              : () => {
+                  const player = card;
+                  setCard(null);
+                  props.onPlayer?.(player);
+                }
+          }
           onClose={() => setCard(null)}
         />
       )}

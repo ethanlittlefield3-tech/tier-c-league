@@ -97,26 +97,60 @@ describe('Group play: Team Week', () => {
 
 describe('Group play: 2v2', () => {
   it('The random draw pairs players off in the drawn order, and with an odd count the last three are a trio', () => {
-    expect(randomDuos(['a', 'b', 'c', 'd'])).toEqual([['a', 'b'], ['c', 'd']]);
-    expect(randomDuos(['a', 'b', 'c', 'd', 'e'])).toEqual([['a', 'b'], ['c', 'd', 'e']]);
+    expect(randomDuos(['a', 'b', 'c', 'd'])).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
+    expect(randomDuos(['a', 'b', 'c', 'd', 'e'])).toEqual([
+      ['a', 'b'],
+      ['c', 'd', 'e'],
+    ]);
   });
 
   it('Duos are matched in order, and an odd duo out faces a House duo, never the trio', () => {
-    expect(duoMatches([['a', 'b'], ['c', 'd']])).toEqual([{ a: ['a', 'b'], b: ['c', 'd'] }]);
-    expect(duoMatches([['a', 'b', 'c'], ['d', 'e'], ['f', 'g']])).toEqual([
+    expect(
+      duoMatches([
+        ['a', 'b'],
+        ['c', 'd'],
+      ]),
+    ).toEqual([{ a: ['a', 'b'], b: ['c', 'd'] }]);
+    expect(
+      duoMatches([
+        ['a', 'b', 'c'],
+        ['d', 'e'],
+        ['f', 'g'],
+      ]),
+    ).toEqual([
       { a: ['d', 'e'], b: [HOUSE] },
       { a: ['a', 'b', 'c'], b: ['f', 'g'] },
     ]);
   });
 
   it('Frenemies pairs each player with their Week 1 rival; whoever faced The House joins the last duo drawn as its third', () => {
-    const rivals = [{ a: 'a', b: 'b' }, { a: 'c', b: 'd' }, { a: 'e', b: HOUSE }];
+    const rivals = [
+      { a: 'a', b: 'b' },
+      { a: 'c', b: 'd' },
+      { a: 'e', b: HOUSE },
+    ];
     // The drawn order puts d first, so c and d's duo is matched first.
-    expect(frenemyDuos(rivals, ['d', 'e', 'a', 'b', 'c'])).toEqual([['c', 'd'], ['a', 'b', 'e']]);
+    expect(frenemyDuos(rivals, ['d', 'e', 'a', 'b', 'c'])).toEqual([
+      ['c', 'd'],
+      ['a', 'b', 'e'],
+    ]);
   });
 
   it('Players whose rival has left pair up with each other, in the drawn order', () => {
-    expect(frenemyDuos([{ a: 'a', b: 'b' }, { a: 'c', b: 'gone' }, { a: 'e', b: 'f' }, { a: 'g', b: 'also-gone' }], ['a', 'b', 'c', 'e', 'f', 'g'])).toEqual([
+    expect(
+      frenemyDuos(
+        [
+          { a: 'a', b: 'b' },
+          { a: 'c', b: 'gone' },
+          { a: 'e', b: 'f' },
+          { a: 'g', b: 'also-gone' },
+        ],
+        ['a', 'b', 'c', 'e', 'f', 'g'],
+      ),
+    ).toEqual([
       ['a', 'b'],
       ['c', 'g'],
       ['e', 'f'],
@@ -136,7 +170,10 @@ describe('Group play: 2v2', () => {
     const due = settleDue({
       ...base,
       mode: 'twoVTwo',
-      duos: [{ a: ['a', 'b'], b: [HOUSE] }, { a: ['c', 'd'], b: ['e', 'f'] }],
+      duos: [
+        { a: ['a', 'b'], b: [HOUSE] },
+        { a: ['c', 'd'], b: ['e', 'f'] },
+      ],
       players: { a: ALL, b: ONE, c: ALL, d: TWO, e: ONE, f: NONE },
     })!;
     // The House duo: (39 + 33 + 27 + 21) / 4 = 30. a and b average 33.
@@ -309,7 +346,15 @@ describe('Group play: Drop Shot', () => {
   });
 
   it("Against The House, the House's day is everyone else's average, and a margin under a whole point lands nothing", () => {
-    const due = settleDue({ ...base, mode: 'dropShot', pairs: [{ a: 'a', b: 'b' }, { a: 'c', b: HOUSE }], players: { a: ALL, b: TWO, c: ALL } })!;
+    const due = settleDue({
+      ...base,
+      mode: 'dropShot',
+      pairs: [
+        { a: 'a', b: 'b' },
+        { a: 'c', b: HOUSE },
+      ],
+      players: { a: ALL, b: TWO, c: ALL },
+    })!;
     // The House's day is (6 + 5) / 2 = 5.5, so c wins each day by half a point: no hits either way.
     expect(due.results.c).toMatchObject({ opponent: HOUSE, outcome: 'draw', bonus: 2, seasonPoints: 41 });
     expect(due.results.c?.floor).toEqual({ hits: 0, tiles: 0, opponentHits: 0, opponentTiles: 0 });
@@ -337,8 +382,16 @@ describe('Group play and the standings', () => {
     for (const due of [bounty, alley]) for (const result of Object.values(due.results)) expect(result.outcome).toBe('none');
   });
 
-  it("Everyone in the week: the 1v1 pairs, the squads, the duos, or the whole roster", () => {
-    expect(weekPlayers({ mode: 'regular', pairs: [{ a: 'b', b: 'a' }, { a: 'c', b: HOUSE }] })).toEqual(['a', 'b', 'c']);
+  it('Everyone in the week: the 1v1 pairs, the squads, the duos, or the whole roster', () => {
+    expect(
+      weekPlayers({
+        mode: 'regular',
+        pairs: [
+          { a: 'b', b: 'a' },
+          { a: 'c', b: HOUSE },
+        ],
+      }),
+    ).toEqual(['a', 'b', 'c']);
     expect(weekPlayers({ mode: 'teamWeek', teams: { blue: ['b'], orange: ['a'] } })).toEqual(['a', 'b']);
     expect(weekPlayers({ mode: 'twoVTwo', duos: [{ a: ['c', 'd'], b: [HOUSE] }], roster: ['a', 'b', 'c', 'd'] })).toEqual(['c', 'd']);
     expect(weekPlayers({ mode: 'twoVTwo', roster: ['b', 'a'] })).toEqual(['a', 'b']);
@@ -357,7 +410,10 @@ describe('A player added to the week under way (ruling R45), when the week settl
   const casey = week(day('MBW'), { 0: null, 1: null });
 
   it("In a 1v1, Monday and Tuesday score The House's points: the average of everyone else's day, leaving out whoever faces The House", () => {
-    const pairs = [{ a: 'a', b: 'b' }, { a: 'c', b: 'casey' }];
+    const pairs = [
+      { a: 'a', b: 'b' },
+      { a: 'c', b: 'casey' },
+    ];
     const due = settleDue({ ...base, pairs, players: { a: ALL, b: TWO, c: NONE, casey }, joined: { casey: added } })!;
     // Monday and Tuesday: a 6, b 5 and c 3 are everyone else: 14 / 3 each day. Wednesday on: casey's own 6s, and Sunday's 3.
     expect(due.results.casey!.points).toBeCloseTo((2 * 14) / 3 + 4 * 6 + 3);

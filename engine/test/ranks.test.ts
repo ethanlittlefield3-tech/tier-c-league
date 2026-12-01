@@ -10,20 +10,7 @@ describe('Ranks', () => {
   it('Rank is the average of the last 4 weeks, as a share of that most, in the tiers SCOPE.md lists', () => {
     // At par 3: Grand Champ from 31.2, Champion from 25.35, Diamond from 19.5, Platinum from 13.65, Gold from 7.8.
     const at = (points: number) => rankFor([points], 3)?.rank;
-    expect([31.2, 31.1, 25.4, 25.3, 19.5, 19.4, 13.7, 13.6, 7.8, 7.7, 0, -1].map(at)).toEqual([
-      'grandChamp',
-      'champion',
-      'champion',
-      'diamond',
-      'diamond',
-      'platinum',
-      'platinum',
-      'gold',
-      'gold',
-      'silver',
-      'silver',
-      'bronze',
-    ]);
+    expect([31.2, 31.1, 25.4, 25.3, 19.5, 19.4, 13.7, 13.6, 7.8, 7.7, 0, -1].map(at)).toEqual(['grandChamp', 'champion', 'champion', 'diamond', 'diamond', 'platinum', 'platinum', 'gold', 'gold', 'silver', 'silver', 'bronze']);
     expect(RANK_NAMES.grandChamp).toBe('Grand Champ');
   });
 
@@ -39,9 +26,22 @@ describe('Ranks', () => {
 
   it('Rank history carries across seasons: each week counts as a share of the most its own season allowed', () => {
     // 31.2 of 39 at par 3, then 36.8 of 46 at par 4: both exactly 80%.
-    expect(rankFromWeeks([{ points: 31.2, max: 39 }, { points: 36.8, max: 46 }])?.rank).toBe('grandChamp');
+    expect(
+      rankFromWeeks([
+        { points: 31.2, max: 39 },
+        { points: 36.8, max: 46 },
+      ])?.rank,
+    ).toBe('grandChamp');
     // Only the last 4 weeks count.
-    expect(rankFromWeeks([{ points: -5, max: 39 }, { points: 39, max: 39 }, { points: 39, max: 39 }, { points: 39, max: 39 }, { points: 39, max: 39 }])?.share).toBe(1);
+    expect(
+      rankFromWeeks([
+        { points: -5, max: 39 },
+        { points: 39, max: 39 },
+        { points: 39, max: 39 },
+        { points: 39, max: 39 },
+        { points: 39, max: 39 },
+      ])?.share,
+    ).toBe(1);
   });
 
   it('A rank change is up or down; a first rank counts as up', () => {

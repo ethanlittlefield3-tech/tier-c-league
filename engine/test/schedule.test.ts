@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  HOUSE,
-  buildSchedule,
-  checkRivalPicks,
-  circleOrder,
-  circleWith,
-  roundPairs,
-  opponentOf,
-  type Pair,
-  type WeekPlan,
-} from '../src/index.ts';
+import { HOUSE, buildSchedule, checkRivalPicks, circleOrder, circleWith, roundPairs, opponentOf, type Pair, type WeekPlan } from '../src/index.ts';
 
 /** A league of n players, p1 to pn, and rival picks in draft order. */
 function league(n: number): { players: string[]; picks: Pair[] } {
@@ -37,7 +27,10 @@ describe('8. Schedule', () => {
     for (const n of SIZES) {
       const { players, picks } = league(n);
       for (const plan of buildSchedule({ picks, weeks: 12 })) {
-        const seen = plan.pairs.flat().filter((p) => p !== HOUSE).sort();
+        const seen = plan.pairs
+          .flat()
+          .filter((p) => p !== HOUSE)
+          .sort();
         expect(seen, `${n} players, week ${plan.week}`).toEqual([...players].sort());
       }
     }
@@ -120,15 +113,52 @@ describe('8. Schedule', () => {
     ];
     expect(checkRivalPicks(players, good)).toBeNull();
     expect(checkRivalPicks(players, [['a', 'c']])).toMatch(/no Week 1 opponent/);
-    expect(checkRivalPicks(players, [['a', 'c'], ['a', 'd']])).toMatch(/two matchups/);
-    expect(checkRivalPicks(players, [['a', 'a'], ['b', 'd']])).toMatch(/themselves/);
-    expect(checkRivalPicks(players, [['a', 'c'], ['b', 'zed']])).toMatch(/not in this league/);
-    expect(checkRivalPicks(players, [['a', 'c'], ['b', HOUSE]])).toMatch(/odd/);
+    expect(
+      checkRivalPicks(players, [
+        ['a', 'c'],
+        ['a', 'd'],
+      ]),
+    ).toMatch(/two matchups/);
+    expect(
+      checkRivalPicks(players, [
+        ['a', 'a'],
+        ['b', 'd'],
+      ]),
+    ).toMatch(/themselves/);
+    expect(
+      checkRivalPicks(players, [
+        ['a', 'c'],
+        ['b', 'zed'],
+      ]),
+    ).toMatch(/not in this league/);
+    expect(
+      checkRivalPicks(players, [
+        ['a', 'c'],
+        ['b', HOUSE],
+      ]),
+    ).toMatch(/odd/);
     // Five players: The House must take the last player left.
     const five = [...players, 'e'];
-    expect(checkRivalPicks(five, [['a', 'c'], ['b', 'd'], ['e', HOUSE]])).toBeNull();
-    expect(checkRivalPicks(five, [['e', HOUSE], ['a', 'c'], ['b', 'd']])).toMatch(/last pick/);
-    expect(checkRivalPicks(five, [['a', 'c'], ['b', 'd']])).toMatch(/no Week 1 opponent/);
+    expect(
+      checkRivalPicks(five, [
+        ['a', 'c'],
+        ['b', 'd'],
+        ['e', HOUSE],
+      ]),
+    ).toBeNull();
+    expect(
+      checkRivalPicks(five, [
+        ['e', HOUSE],
+        ['a', 'c'],
+        ['b', 'd'],
+      ]),
+    ).toMatch(/last pick/);
+    expect(
+      checkRivalPicks(five, [
+        ['a', 'c'],
+        ['b', 'd'],
+      ]),
+    ).toMatch(/no Week 1 opponent/);
   });
 });
 
@@ -150,7 +180,12 @@ describe('8b. Players who join after the schedule is made (ruling R44)', () => {
     expect(after.rounds).toEqual(rounds);
     for (const [index, week] of plan.slice(2).entries()) {
       const now = roundPairs(after.circle, after.rounds[index]!);
-      expect(now.map(key).sort()).toEqual(week.pairs.map(([a, b]) => (b === HOUSE ? ['p6', a] : a === HOUSE ? ['p6', b] : [a, b]) as Pair).map(key).sort());
+      expect(now.map(key).sort()).toEqual(
+        week.pairs
+          .map(([a, b]) => (b === HOUSE ? ['p6', a] : a === HOUSE ? ['p6', b] : [a, b]) as Pair)
+          .map(key)
+          .sort(),
+      );
     }
   });
 
@@ -160,7 +195,9 @@ describe('8b. Players who join after the schedule is made (ruling R44)', () => {
         const { circle, played, rounds } = midway(n, 1);
         const after = circleWith({ circle, joiners, rounds, played });
         for (const round of after.rounds) {
-          const seen = roundPairs(after.circle, round).flat().filter((who) => who !== HOUSE);
+          const seen = roundPairs(after.circle, round)
+            .flat()
+            .filter((who) => who !== HOUSE);
           expect(new Set(seen).size).toBe(n + joiners.length);
           expect(seen).toHaveLength(n + joiners.length);
         }

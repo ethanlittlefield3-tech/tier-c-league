@@ -69,7 +69,29 @@ export interface FeedInput {
   /** Rematch challenges, and how their side races ended. */
   rematches?: { id: string; data: { from: string; to: string; period: string; at?: number | null; winner?: string | null; points?: Record<string, number>; settledAt?: number | null } }[];
   /** The jobs' news: badges earned and rank changes. */
-  news?: { id: string; data: { kind: string; player: string | null; at?: number | null; data?: { badge?: string; rank?: Rank; from?: Rank | null; top?: string[]; right?: number; made?: number; week?: number; pickers?: number; upset?: { winner: string; loser: string; pickedBy: number; of: number; chance?: number | null } | null; expected?: { called: number; of: number }; season?: string; finalist?: string | null; whiffLoser?: string | null } } }[];
+  news?: {
+    id: string;
+    data: {
+      kind: string;
+      player: string | null;
+      at?: number | null;
+      data?: {
+        badge?: string;
+        rank?: Rank;
+        from?: Rank | null;
+        top?: string[];
+        right?: number;
+        made?: number;
+        week?: number;
+        pickers?: number;
+        upset?: { winner: string; loser: string; pickedBy: number; of: number; chance?: number | null } | null;
+        expected?: { called: number; of: number };
+        season?: string;
+        finalist?: string | null;
+        whiffLoser?: string | null;
+      };
+    };
+  }[];
   /** The Wheel of Shame's latest draws, their spins and the votes on their proof. */
   wheel?: {
     eligible: number;
@@ -120,13 +142,7 @@ export function feedEvents(input: FeedInput): FeedEvent[] {
     const who = name(data.player);
     const day = weekday(data.date);
     const text =
-      data.item === 'aerial'
-        ? `${who} set an Aerial for ${day}`
-        : data.item === 'fullBoost'
-          ? `${who} used Full Boost on ${day}${data.lane ? `: ${LANE[data.lane]} goal` : ''}`
-          : data.item === 'ruleOne'
-            ? `${who} used Rule One on ${day}`
-            : null;
+      data.item === 'aerial' ? `${who} set an Aerial for ${day}` : data.item === 'fullBoost' ? `${who} used Full Boost on ${day}${data.lane ? `: ${LANE[data.lane]} goal` : ''}` : data.item === 'ruleOne' ? `${who} used Rule One on ${day}` : null;
     if (text) events.push({ id: `kit-${id}`, at: data.at, kind: 'power', text });
   }
 
@@ -182,11 +198,7 @@ export function feedEvents(input: FeedInput): FeedEvent[] {
         lines.push(`${name(player)} ${VERB[result.outcome]} ${name(result.opponent)} ${points(result.points)}–${points(result.opponentPoints)}`);
       }
       const awards = data.awards;
-      const honors = [
-        awards?.mvp.length ? `MVP: ${list(awards.mvp, name)}` : '',
-        awards?.bust.length ? `Bust: ${list(awards.bust, name)}` : '',
-        awards?.wheel.length ? `Spins the Wheel: ${list(awards.wheel, name)}` : '',
-      ].filter(Boolean);
+      const honors = [awards?.mvp.length ? `MVP: ${list(awards.mvp, name)}` : '', awards?.bust.length ? `Bust: ${list(awards.bust, name)}` : '', awards?.wheel.length ? `Spins the Wheel: ${list(awards.wheel, name)}` : ''].filter(Boolean);
       if (honors.length > 0) lines.push(honors.join(' · '));
       const spotlight = awards && (awards.mvp.length > 0 || awards.bust.length > 0) ? { spotlight: { mvp: awards.mvp, bust: awards.bust } } : {};
       // Storylines from the season so far, up to this week.

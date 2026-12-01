@@ -30,7 +30,5 @@ export function rumbleDraws(input: {
   if (input.mode !== 'rumble' || input.drawnAt || input.days.length === 0 || input.now < first - WEEK) return null;
   // The House plays no items, so neither does whoever faces it.
   const players = input.pairs.filter((pair) => pair.a !== HOUSE && pair.b !== HOUSE).flatMap((pair) => [pair.a, pair.b]);
-  return [...input.days]
-    .sort((a, b) => a.start - b.start)
-    .flatMap((day) => players.map((player) => ({ id: `${day.date}_${player}`, data: { player, period: input.period, date: day.date, item: input.pick(player, day.date), revealAt: day.start } })));
+  return [...input.days].sort((a, b) => a.start - b.start).flatMap((day) => players.map((player) => ({ id: `${day.date}_${player}`, data: { player, period: input.period, date: day.date, item: input.pick(player, day.date), revealAt: day.start } })));
 }

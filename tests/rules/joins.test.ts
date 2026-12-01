@@ -44,10 +44,22 @@ describe("Joining with the commish's approval", () => {
   it('A request starts unanswered, and carries the server time and a name of 1 to 24 characters, and nothing else', async () => {
     await assertFails(newcomer().doc(request('dev9')).set({ displayName: 'Riley', code: CODE, at: now(), approved: true }));
     await assertFails(newcomer().doc(request('dev9')).set({ displayName: '', code: CODE, at: now(), approved: false }));
-    await assertFails(newcomer().doc(request('dev9')).set({ displayName: 'R'.repeat(25), code: CODE, at: now(), approved: false }));
-    await assertFails(newcomer().doc(request('dev9')).set({ displayName: 'Riley', code: CODE, at: new Date(0), approved: false }));
+    await assertFails(
+      newcomer()
+        .doc(request('dev9'))
+        .set({ displayName: 'R'.repeat(25), code: CODE, at: now(), approved: false }),
+    );
+    await assertFails(
+      newcomer()
+        .doc(request('dev9'))
+        .set({ displayName: 'Riley', code: CODE, at: new Date(0), approved: false }),
+    );
     await assertFails(newcomer().doc(request('dev9')).set({ displayName: 'Riley', code: CODE, at: now(), approved: false, note: 'let me in' }));
-    await assertSucceeds(newcomer().doc(request('dev9')).set({ displayName: 'R'.repeat(24), code: CODE, at: now(), approved: false }));
+    await assertSucceeds(
+      newcomer()
+        .doc(request('dev9'))
+        .set({ displayName: 'R'.repeat(24), code: CODE, at: now(), approved: false }),
+    );
   });
 
   it('Only the commish lets someone in, with an audit entry; then their phone joins as usual', async () => {

@@ -35,16 +35,7 @@ export interface BoardPlayer {
   car: Partial<CarParts> | null;
 }
 
-export function useWeekBoard(input: {
-  seasonPath: string | null;
-  leaguePath: string;
-  week: BoardWeekDoc | null;
-  days: CalDay[];
-  par: number;
-  now: number;
-  timeZone: string;
-  today?: string;
-}) {
+export function useWeekBoard(input: { seasonPath: string | null; leaguePath: string; week: BoardWeekDoc | null; days: CalDay[]; par: number; now: number; timeZone: string; today?: string }) {
   const dates = input.days.map((day) => day.date).sort();
   const period = input.days[0]?.period ?? null;
   const days = useBetween<DayEntry & { player: string; date: string }>(input.seasonPath ? `${input.seasonPath}/days` : null, 'date', dates[0] ?? null, dates.at(-1) ?? null);
@@ -93,9 +84,7 @@ export function useWeekBoard(input: {
       totals[player] = { points: week.totals.points, beers: week.totals.beers };
     }
   }
-  const players: Record<string, BoardPlayer> = Object.fromEntries(
-    profiles.docs.map((found) => [found.id, { id: found.id, name: found.data.displayName ?? 'Player', car: found.data.car ?? null }]),
-  );
+  const players: Record<string, BoardPlayer> = Object.fromEntries(profiles.docs.map((found) => [found.id, { id: found.id, name: found.data.displayName ?? 'Player', car: found.data.car ?? null }]));
   return {
     loading: days.loading || kit.loading || ruleOnes.loading || changes.loading || receipts.loading || profiles.loading,
     ids,

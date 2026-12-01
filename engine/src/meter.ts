@@ -75,12 +75,7 @@ export function historyBefore<T extends { season: string; period: string }>(hist
  * recent daily average before it. Side a's chance, from 0 to 1. A forecast
  * only: no point depends on it.
  */
-export function weekOdds(
-  a: readonly { season: string; period: string; points: number }[] | null | undefined,
-  b: readonly { season: string; period: string; points: number }[] | null | undefined,
-  season: string,
-  week: number,
-): number {
+export function weekOdds(a: readonly { season: string; period: string; points: number }[] | null | undefined, b: readonly { season: string; period: string; points: number }[] | null | undefined, season: string, week: number): number {
   const side = (history: typeof a): MeterSide => ({ points: 0, dailyAverage: recentDailyAverage(historyBefore(history, season, week)) });
   const sideA = side(a);
   const sideB = side(b);

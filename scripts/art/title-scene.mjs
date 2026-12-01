@@ -140,9 +140,7 @@ function lampPanel(cx, cy, cols, rows, w, h, tilt, lit, seed) {
       lamps += `<rect x="${n(-pw / 2 + gap + c * (w + gap))}" y="${n(-ph / 2 + gap + r * (h + gap))}" width="${w}" height="${h}" rx="1" fill="${fill}"/>`;
     }
   }
-  const frame = lit
-    ? ''
-    : `<rect x="${n(-pw / 2 - 2)}" y="${n(-ph / 2 - 2)}" width="${n(pw + 4)}" height="${n(ph + 4)}" rx="3" fill="#0a1230" stroke="#2a3d78" stroke-width="1.5"/>`;
+  const frame = lit ? '' : `<rect x="${n(-pw / 2 - 2)}" y="${n(-ph / 2 - 2)}" width="${n(pw + 4)}" height="${n(ph + 4)}" rx="3" fill="#0a1230" stroke="#2a3d78" stroke-width="1.5"/>`;
   return `<g transform="translate(${cx} ${cy}) rotate(${tilt})">${frame}${lamps}</g>`;
 }
 
@@ -298,8 +296,7 @@ ${spokes}
 }
 
 function car() {
-  const body =
-    'M6 50L10 36Q13 29 24 27L62 23L92 8Q97 5 104 5L132 6Q142 7 147 13L158 27L172 31Q181 33 183 41L184 50Q184 58 176 58L14 58Q6 58 6 50Z';
+  const body = 'M6 50L10 36Q13 29 24 27L62 23L92 8Q97 5 104 5L132 6Q142 7 147 13L158 27L172 31Q181 33 183 41L184 50Q184 58 176 58L14 58Q6 58 6 50Z';
   return `<g transform="translate(112 476) rotate(-15) scale(0.86)">
 <ellipse cx="96" cy="78" rx="84" ry="7" fill="#4aa0ff" opacity="0.28" filter="url(#ts-blur4)"/>
 <path d="M2 34Q-34 38 -78 44Q-34 51 2 54Z" fill="url(#ts-flame)" filter="url(#ts-blur2)"/>
@@ -362,9 +359,7 @@ function speedLines() {
     [330, 428, 312, 462],
     [352, 412, 340, 440],
   ];
-  return lines
-    .map(([x1, y1, x2, y2], i) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#ffffff" stroke-width="${i < 3 ? 2.2 : 1.6}" stroke-linecap="round" opacity="${i < 3 ? 0.55 : 0.35}"/>`)
-    .join('');
+  return lines.map(([x1, y1, x2, y2], i) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#ffffff" stroke-width="${i < 3 ? 2.2 : 1.6}" stroke-linecap="round" opacity="${i < 3 ? 0.55 : 0.35}"/>`).join('');
 }
 
 function ballMotion() {
@@ -474,6 +469,4 @@ const still = asSvg(layers.map(([, body]) => body).join('\n'), 'ts');
 writeFileSync(resolve(artDir, 'title-scene.svg'), still);
 
 const count = (pattern) => (still.match(pattern) ?? []).length;
-console.log(
-  `title scene: ${layers.length} layers, ${count(/<(path|rect|circle|ellipse|polygon)\b/g)} shapes, ${count(/<(linearGradient|radialGradient)\b/g)} gradients, ${(still.length / 1024).toFixed(1)} KB as one picture`,
-);
+console.log(`title scene: ${layers.length} layers, ${count(/<(path|rect|circle|ellipse|polygon)\b/g)} shapes, ${count(/<(linearGradient|radialGradient)\b/g)} gradients, ${(still.length / 1024).toFixed(1)} KB as one picture`);

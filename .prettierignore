@@ -1,0 +1,8 @@
+# The formatter covers the code; docs, workflows and generated files are left as written.
+node_modules
+dist
+docs
+.github
+app/public
+package-lock.json
+*.md

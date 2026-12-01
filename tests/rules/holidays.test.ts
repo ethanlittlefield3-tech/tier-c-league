@@ -32,7 +32,7 @@ describe('Holiday events', () => {
     await assertFails(schedule(dev1(), PLAYOFF_TOMORROW, 'double'));
   });
 
-  it("Only the commish, only with an audit entry, and nothing else about the day changes", async () => {
+  it('Only the commish, only with an audit entry, and nothing else about the day changes', async () => {
     await assertFails(schedule(dev2(), FRI2, 'double', { by: 'p2' }));
     await assertFails(schedule(dev1(), FRI2, 'double', { audit: false }));
     await assertFails(schedule(dev1(), FRI2, 'double', { extra: { lock: new Date() } }));

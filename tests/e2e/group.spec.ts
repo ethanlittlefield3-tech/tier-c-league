@@ -27,7 +27,13 @@ test.describe('Group play', () => {
   test("The weekly job settles a Team Week by the squads' averages: the winners get 3 each, and nobody gets a rivalry record from it", async ({ request }) => {
     const league = await createLeague(request, { name: 'Squad Goals' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['riley', 'Riley'], ['maya', 'Maya'], ['sam', 'Sam'], ['jo', 'Jo']]) await addPlayer(request, league, season, id!, name!);
+    for (const [id, name] of [
+      ['riley', 'Riley'],
+      ['maya', 'Maya'],
+      ['sam', 'Sam'],
+      ['jo', 'Jo'],
+    ])
+      await addPlayer(request, league, season, id!, name!);
     await writeDoc(request, `${season.path}/weeks/w01`, {
       week: 1,
       mode: 'teamWeek',
@@ -60,7 +66,13 @@ test.describe('Group play', () => {
   test('An Alley week is a race: 1st, 2nd and 3rd get 5, 3 and 1, a day with no goals hits the wall, and last place spins', async ({ request }) => {
     const league = await createLeague(request, { name: 'Bowling Night' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['riley', 'Riley'], ['maya', 'Maya'], ['sam', 'Sam'], ['jo', 'Jo']]) await addPlayer(request, league, season, id!, name!);
+    for (const [id, name] of [
+      ['riley', 'Riley'],
+      ['maya', 'Maya'],
+      ['sam', 'Sam'],
+      ['jo', 'Jo'],
+    ])
+      await addPlayer(request, league, season, id!, name!);
     await writeDoc(request, `${season.path}/weeks/w01`, { week: 1, mode: 'alley', pairs: [], roster: ['riley', 'maya', 'sam', 'jo'], targets: {} });
     const dates = await finishWeekOne(request, season);
     for (const date of dates.slice(0, 6)) {
@@ -85,7 +97,13 @@ test.describe('Group play', () => {
   test("A 2v2 week's duos are drawn once it starts on Monday, with who each player may demolish", async ({ request }) => {
     const league = await createLeague(request, { name: 'Double Trouble' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['riley', 'Riley'], ['maya', 'Maya'], ['sam', 'Sam'], ['jo', 'Jo']]) await addPlayer(request, league, season, id!, name!);
+    for (const [id, name] of [
+      ['riley', 'Riley'],
+      ['maya', 'Maya'],
+      ['sam', 'Sam'],
+      ['jo', 'Jo'],
+    ])
+      await addPlayer(request, league, season, id!, name!);
     // This week, which has started: today is always in Week 2.
     const { period } = thisWeek(season);
     await writeDoc(request, `${season.path}/weeks/${period}`, { week: 2, mode: 'twoVTwo', pairs: [], roster: ['riley', 'maya', 'sam', 'jo'], targets: {} });

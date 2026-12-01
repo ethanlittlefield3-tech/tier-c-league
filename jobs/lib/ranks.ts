@@ -26,25 +26,18 @@ export interface RankEntry {
  * points. In Team Week and 2v2 both sides are averages. A Bounty or Alley
  * week has no matchup, so it has none.
  */
-export function matchupOf(
-  result: { outcome: string; opponentPoints: number; side?: { points: number }; against?: { points: number } } | undefined,
-): { outcome?: 'win' | 'draw' | 'loss'; against?: number; ours?: number } {
+export function matchupOf(result: { outcome: string; opponentPoints: number; side?: { points: number }; against?: { points: number } } | undefined): { outcome?: 'win' | 'draw' | 'loss'; against?: number; ours?: number } {
   if (!result || (result.outcome !== 'win' && result.outcome !== 'draw' && result.outcome !== 'loss')) return {};
   if (result.side && result.against) return { outcome: result.outcome, against: result.against.points, ours: result.side.points };
   return { outcome: result.outcome, against: result.opponentPoints };
 }
 
-export function withWeek(
-  history: readonly RankEntry[],
-  week: { season: string; period: string; points: number; par: number; outcome?: 'win' | 'draw' | 'loss'; against?: number; ours?: number },
-): { history: RankEntry[]; rank: Rank } {
+export function withWeek(history: readonly RankEntry[], week: { season: string; period: string; points: number; par: number; outcome?: 'win' | 'draw' | 'loss'; against?: number; ours?: number }): { history: RankEntry[]; rank: Rank } {
   const max = maxWeekPoints(week.par);
   const result = week.outcome ? { outcome: week.outcome, against: week.against ?? 0, ...(week.ours !== undefined ? { ours: week.ours } : {}) } : {};
   const at = history.findIndex((entry) => entry.season === week.season && entry.period === week.period);
   const weeks =
-    at >= 0
-      ? history.map((entry, index) => (index === at ? { ...entry, points: week.points, max, ...result } : entry))
-      : [...history, { season: week.season, period: week.period, points: week.points, max, rank: 'bronze' as Rank, ...result }];
+    at >= 0 ? history.map((entry, index) => (index === at ? { ...entry, points: week.points, max, ...result } : entry)) : [...history, { season: week.season, period: week.period, points: week.points, max, rank: 'bronze' as Rank, ...result }];
   // Each entry keeps the rank it led to, worked out from the weeks up to it.
   const next = weeks.map((entry, index) => ({ ...entry, rank: rankFromWeeks(weeks.slice(0, index + 1))!.rank }));
   return { history: next, rank: next.at(-1)!.rank };

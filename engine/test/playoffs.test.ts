@@ -3,8 +3,7 @@ import { decideFinal, decideRound, decideSuddenDeath, playoffCalendar, playoffRo
 import { utc } from './helpers.ts';
 
 const SEASON = { kickoff: '2027-01-04', regularWeeks: 6, timeZone: 'America/New_York' };
-const days = (settings: { playoffs: 'none' | 'oneWeek' | 'twoWeeks'; playoffSize: 2 | 4 }) =>
-  playoffCalendar({ ...SEASON, ...settings }).map((day) => [day.date, day.period, day.kind, day.kit.length > 0 ? 'kit' : 'none']);
+const days = (settings: { playoffs: 'none' | 'oneWeek' | 'twoWeeks'; playoffSize: 2 | 4 }) => playoffCalendar({ ...SEASON, ...settings }).map((day) => [day.date, day.period, day.kind, day.kit.length > 0 ? 'kit' : 'none']);
 
 describe('The playoff calendar', () => {
   it('One week, top 4: semifinals Monday to Wednesday, a reset Thursday, the final Friday to Sunday, and sudden death the Monday after', () => {
@@ -53,8 +52,14 @@ describe('The playoff calendar', () => {
 
 describe('The bracket', () => {
   it('Seeds come from Season Points: 1 plays 4 and 2 plays 3; a missing seed is a bye', () => {
-    expect(semifinalPairs(['a', 'b', 'c', 'd'])).toEqual([{ a: 'a', b: 'd' }, { a: 'b', b: 'c' }]);
-    expect(semifinalPairs(['a', 'b', 'c'])).toEqual([{ a: 'a', b: null }, { a: 'b', b: 'c' }]);
+    expect(semifinalPairs(['a', 'b', 'c', 'd'])).toEqual([
+      { a: 'a', b: 'd' },
+      { a: 'b', b: 'c' },
+    ]);
+    expect(semifinalPairs(['a', 'b', 'c'])).toEqual([
+      { a: 'a', b: null },
+      { a: 'b', b: 'c' },
+    ]);
   });
 
   it('A semifinal goes to more points, then fewer beers in the round, then the higher seed', () => {
@@ -65,7 +70,7 @@ describe('The bracket', () => {
 
   it('The final goes to more points; level points go to sudden death', () => {
     expect(decideFinal({ points: 20 }, { points: 18 })).toBe('a');
-    expect(decideFinal({ points: 18, }, { points: 18 })).toBeNull();
+    expect(decideFinal({ points: 18 }, { points: 18 })).toBeNull();
   });
 
   it('Sudden death: the first to miss any goal loses; if both hit everything or both miss, the day decides, then fewer beers in the round, then the higher seed', () => {
@@ -78,14 +83,36 @@ describe('The bracket', () => {
 
 describe('The Whiff Bowl', () => {
   it('Everyone outside the playoffs is paired best against worst; an odd one out, the best seed, is safe', () => {
-    expect(whiffRoundOne(['e', 'f', 'g', 'h', 'i'])).toEqual({ pairs: [{ a: 'f', b: 'i' }, { a: 'g', b: 'h' }], safe: ['e'] });
+    expect(whiffRoundOne(['e', 'f', 'g', 'h', 'i'])).toEqual({
+      pairs: [
+        { a: 'f', b: 'i' },
+        { a: 'g', b: 'h' },
+      ],
+      safe: ['e'],
+    });
     expect(whiffRoundOne(['e', 'f'])).toEqual({ pairs: [{ a: 'e', b: 'f' }], safe: [] });
   });
 
   it('The last round is a race for "not last": the fewest points loses, then the most beers, then the lower seed', () => {
-    expect(whiffLoser([{ player: 'e', points: 12, beers: 0, seed: 5 }, { player: 'f', points: 9, beers: 0, seed: 6 }, { player: 'g', points: 15, beers: 3, seed: 7 }])).toBe('f');
-    expect(whiffLoser([{ player: 'e', points: 9, beers: 1, seed: 5 }, { player: 'f', points: 9, beers: 3, seed: 6 }])).toBe('f');
-    expect(whiffLoser([{ player: 'e', points: 9, beers: 1, seed: 5 }, { player: 'f', points: 9, beers: 1, seed: 6 }])).toBe('f');
+    expect(
+      whiffLoser([
+        { player: 'e', points: 12, beers: 0, seed: 5 },
+        { player: 'f', points: 9, beers: 0, seed: 6 },
+        { player: 'g', points: 15, beers: 3, seed: 7 },
+      ]),
+    ).toBe('f');
+    expect(
+      whiffLoser([
+        { player: 'e', points: 9, beers: 1, seed: 5 },
+        { player: 'f', points: 9, beers: 3, seed: 6 },
+      ]),
+    ).toBe('f');
+    expect(
+      whiffLoser([
+        { player: 'e', points: 9, beers: 1, seed: 5 },
+        { player: 'f', points: 9, beers: 1, seed: 6 },
+      ]),
+    ).toBe('f');
   });
 });
 
@@ -95,7 +122,10 @@ describe('The bracket, round by round', () => {
 
   it('Seeding: the top 4 by Season Points play; everyone else is in the Whiff Bowl, and with fewer than 2 outside there is none', () => {
     const bracket = seedBracket(['a', 'b', 'c', 'd', 'e', 'f', 'g'], top4)!;
-    expect(bracket.semis).toEqual([{ a: 'a', b: 'd' }, { a: 'b', b: 'c' }]);
+    expect(bracket.semis).toEqual([
+      { a: 'a', b: 'd' },
+      { a: 'b', b: 'c' },
+    ]);
     expect(bracket.whiff).toMatchObject({ pairs: [{ a: 'f', b: 'g' }], safe: ['e'] });
     expect(seedBracket(['a', 'b', 'c', 'd', 'e'], top4)!.whiff).toBeNull();
     expect(seedBracket(['a', 'b', 'c'], { playoffs: 'none', playoffSize: 4 })).toBeNull();
@@ -104,7 +134,10 @@ describe('The bracket, round by round', () => {
   it('Semifinal winners meet in the final, the 1-4 winner first; the Whiff Bowl losers race on the final days', () => {
     const bracket = settleSemis(seedBracket(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], top4)!, totals({ a: 10, d: 12, b: 15, c: 9, e: 8, h: 3, f: 6, g: 7 }));
     expect(bracket.final).toEqual({ a: 'd', b: 'b' });
-    expect(bracket.semis.map((game) => [game.winner, game.decidedBy])).toEqual([['d', 'points'], ['b', 'points']]);
+    expect(bracket.semis.map((game) => [game.winner, game.decidedBy])).toEqual([
+      ['d', 'points'],
+      ['b', 'points'],
+    ]);
     expect(bracket.whiff).toMatchObject({ racers: ['h', 'f'], loser: null });
   });
 

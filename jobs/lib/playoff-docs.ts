@@ -61,7 +61,10 @@ export function roundResults(games: readonly BracketGame[], totals: Record<strin
   const results: Record<string, Record<string, unknown>> = {};
   for (const game of games) {
     if (game.b === null || !game.winner) continue;
-    for (const [player, opponent] of [[game.a, game.b], [game.b, game.a]] as const) {
+    for (const [player, opponent] of [
+      [game.a, game.b],
+      [game.b, game.a],
+    ] as const) {
       const mine = totals[player] ?? { points: 0, beers: 0 };
       const theirs = totals[opponent] ?? { points: 0, beers: 0 };
       results[player] = {

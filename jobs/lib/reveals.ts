@@ -19,14 +19,7 @@ export interface Reveal {
 }
 
 /** Every Demolition of the week whose day has locked, with how it went, in day order. */
-export function revealDemolitions(input: {
-  par: number;
-  timeZone: string;
-  days: CalendarTimes[];
-  players: Record<string, PlayerWeekData>;
-  demolitions: { player: string; target: string; date: string; lane: Lane }[];
-  now: number;
-}): Reveal[] {
+export function revealDemolitions(input: { par: number; timeZone: string; days: CalendarTimes[]; players: Record<string, PlayerWeekData>; demolitions: { player: string; target: string; date: string; lane: Lane }[]; now: number }): Reveal[] {
   const locked = (date: string) => input.days.some((day) => day.date === date && input.now >= day.lock);
   const reveals: Reveal[] = [];
   for (const demolition of input.demolitions) {

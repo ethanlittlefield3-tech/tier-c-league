@@ -44,14 +44,24 @@ export interface TrophyWinner {
 function most(values: Record<string, number>, least: number): TrophyWinner | null {
   const top = Math.max(-Infinity, ...Object.values(values));
   if (top < least) return null;
-  return { winners: Object.keys(values).filter((player) => values[player] === top).sort(), value: top };
+  return {
+    winners: Object.keys(values)
+      .filter((player) => values[player] === top)
+      .sort(),
+    value: top,
+  };
 }
 
 /** Everyone tied for the fewest. */
 function fewest(values: Record<string, number>): TrophyWinner | null {
   const low = Math.min(Infinity, ...Object.values(values));
   if (low === Infinity) return null;
-  return { winners: Object.keys(values).filter((player) => values[player] === low).sort(), value: low };
+  return {
+    winners: Object.keys(values)
+      .filter((player) => values[player] === low)
+      .sort(),
+    value: low,
+  };
 }
 
 /**
@@ -63,11 +73,7 @@ function fewest(values: Record<string, number>): TrophyWinner | null {
  * predictions record. A tie shares the trophy; nobody qualifying leaves it
  * empty.
  */
-export function seasonTrophies(input: {
-  leader: { player: string; points: number } | null;
-  players: Record<string, TrophyPlayer>;
-  prophets: { players: string[]; right: number };
-}): Partial<Record<TrophyId, TrophyWinner>> {
+export function seasonTrophies(input: { leader: { player: string; points: number } | null; players: Record<string, TrophyPlayer>; prophets: { players: string[]; right: number } }): Partial<Record<TrophyId, TrophyWinner>> {
   const out: Partial<Record<TrophyId, TrophyWinner>> = {};
   if (input.leader) out.leader = { winners: [input.leader.player], value: input.leader.points };
 

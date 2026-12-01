@@ -145,7 +145,6 @@ const REMATCH_TROUBLE: Record<Trouble, string> = {
   refused: 'The league said no: a rematch is for the week right after a loss, by its Wednesday.',
 };
 
-
 /** One player's seven days, as a row of cells. */
 function WeekRow(props: { who: string; team: 'blue' | 'orange'; cells: DayCell[] }) {
   return (
@@ -248,10 +247,7 @@ export function HouseScoreboard(props: {
   const house = houseSide(others.map((id) => board.totals[id] ?? { points: 0, beers: 0 }));
   const paces = others.map((id) => paceSoFar(board.weeks[id] ?? [])).filter((pace): pace is number => pace !== null);
   const left = daysLeft(props.cells);
-  const meter =
-    left > 0
-      ? winMeter({ points: props.mine.points, dailyAverage: props.myAverage }, { points: house.points, dailyAverage: paces.length > 0 ? paces.reduce((sum, pace) => sum + pace, 0) / paces.length : null }, left)
-      : null;
+  const meter = left > 0 ? winMeter({ points: props.mine.points, dailyAverage: props.myAverage }, { points: house.points, dailyAverage: paces.length > 0 ? paces.reduce((sum, pace) => sum + pace, 0) / paces.length : null }, left) : null;
   return (
     <Scoreboard
       week={props.week}
@@ -342,7 +338,11 @@ export function OpponentDay(props: { me: Me; match: Matchup; onClose: () => void
                       <small>{LANE_NAMES[lane]}</small>
                       <span class="check-goal-text">{text || 'Set at the draft'}</span>
                     </span>
-                    {GOAL_IN.has(state) && <span class="check-chip" aria-hidden="true">+1</span>}
+                    {GOAL_IN.has(state) && (
+                      <span class="check-chip" aria-hidden="true">
+                        +1
+                      </span>
+                    )}
                     <span class="sr-only">, {STATE_WORDS[state] ?? state}</span>
                   </li>
                 );

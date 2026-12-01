@@ -27,10 +27,7 @@ export function CommishSeasonDare(props: { me: Me; seasonId: string }) {
   const [error, setError] = useState<string | null>(null);
   if (picked.loading || bracket.loading) return null;
   const removed = wheel.data?.removedStarters ?? [];
-  const pool = [
-    ...STARTER_DARES.filter((_, at) => !removed.includes(at)),
-    ...dares.docs.filter((found) => !found.data.removed && found.data.text).map((found) => found.data.text!),
-  ];
+  const pool = [...STARTER_DARES.filter((_, at) => !removed.includes(at)), ...dares.docs.filter((found) => !found.data.removed && found.data.text).map((found) => found.data.text!)];
   const fixed = bracket.data !== null;
   const pick = (text: string) => {
     if (busy || fixed) return;

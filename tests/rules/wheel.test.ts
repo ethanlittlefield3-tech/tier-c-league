@@ -32,15 +32,35 @@ describe('The Wheel of Shame', () => {
   beforeEach(drawn);
 
   it('A draw stays sealed until its spinner spins, even from the spinner and the commish', async () => {
-    await assertFails(dev2().doc(sealed(`wheel_${DRAW}`)).get());
-    await assertFails(dev1().doc(sealed(`wheel_${DRAW}`)).get());
+    await assertFails(
+      dev2()
+        .doc(sealed(`wheel_${DRAW}`))
+        .get(),
+    );
+    await assertFails(
+      dev1()
+        .doc(sealed(`wheel_${DRAW}`))
+        .get(),
+    );
   });
 
   it('The spinner taps Spin once, at the server time, and everyone in the league sees the result', async () => {
     await assertSucceeds(dev2().doc(spin(DRAW)).set(spinOf('p2')));
-    await assertSucceeds(dev3().doc(sealed(`wheel_${DRAW}`)).get());
-    await assertSucceeds(dev2().doc(sealed(`wheel_${DRAW}`)).get());
-    await assertFails(stranger().doc(sealed(`wheel_${DRAW}`)).get());
+    await assertSucceeds(
+      dev3()
+        .doc(sealed(`wheel_${DRAW}`))
+        .get(),
+    );
+    await assertSucceeds(
+      dev2()
+        .doc(sealed(`wheel_${DRAW}`))
+        .get(),
+    );
+    await assertFails(
+      stranger()
+        .doc(sealed(`wheel_${DRAW}`))
+        .get(),
+    );
     await assertFails(dev2().doc(spin(DRAW)).set(spinOf('p2')));
   });
 
@@ -53,9 +73,21 @@ describe('The Wheel of Shame', () => {
   it('A spin needs a draw, at the right week, and the server time, and carries nothing else', async () => {
     await assertFails(dev2().doc(spin('w01_p2_2')).set(spinOf('p2')));
     await assertFails(dev2().doc(spin(DRAW)).set(spinOf('p2', 'w02')));
-    await assertFails(dev2().doc(spin(DRAW)).set({ ...spinOf('p2'), at: inHours(-1) }));
-    await assertFails(dev2().doc(spin(DRAW)).set({ ...spinOf('p2'), proofAt: now() }));
-    await assertFails(dev2().doc(spin(DRAW)).set({ ...spinOf('p2'), dare: 'an easy one' }));
+    await assertFails(
+      dev2()
+        .doc(spin(DRAW))
+        .set({ ...spinOf('p2'), at: inHours(-1) }),
+    );
+    await assertFails(
+      dev2()
+        .doc(spin(DRAW))
+        .set({ ...spinOf('p2'), proofAt: now() }),
+    );
+    await assertFails(
+      dev2()
+        .doc(spin(DRAW))
+        .set({ ...spinOf('p2'), dare: 'an easy one' }),
+    );
   });
 
   it('Tiebreak coins stay sealed from everyone, their own player included', async () => {
@@ -81,7 +113,7 @@ function proveDare(db: ReturnType<typeof dev2>, photo = PHOTO) {
   return batch.commit();
 }
 
-describe("Proving a Wheel dare", () => {
+describe('Proving a Wheel dare', () => {
   beforeEach(async () => {
     await drawn();
     await dev2().doc(spin(DRAW)).set(spinOf('p2'));
@@ -144,7 +176,11 @@ describe('Voting on Wheel dare proof', () => {
   });
 
   it('The spinner does not vote on their own dare', async () => {
-    await assertFails(dev2().doc(voteId('p2')).set({ ...vote('p2', 'counts') }));
+    await assertFails(
+      dev2()
+        .doc(voteId('p2'))
+        .set({ ...vote('p2', 'counts') }),
+    );
   });
 
   it('Votes stay open for 24 hours from the proof', async () => {
@@ -156,7 +192,11 @@ describe('Voting on Wheel dare proof', () => {
     await assertFails(dev3().doc(voteId('p1')).set(vote('p1', 'counts')));
     await assertFails(dev3().doc(`${season}/votes/p3_proof_other`).set(vote('p3', 'counts')));
     await assertFails(dev3().doc(voteId('p3')).set(vote('p3', 'maybe')));
-    await assertFails(dev3().doc(voteId('p3')).set({ ...vote('p3', 'counts'), player: 'p1' }));
+    await assertFails(
+      dev3()
+        .doc(voteId('p3'))
+        .set({ ...vote('p3', 'counts'), player: 'p1' }),
+    );
   });
 
   it('No proof, no vote', async () => {

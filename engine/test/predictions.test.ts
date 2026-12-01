@@ -58,6 +58,11 @@ describe('Predictions', () => {
   });
 
   it("A season's record adds up its weeks", () => {
-    expect(addRecords([{ made: 3, right: 2 }, { made: 4, right: 1 }])).toEqual({ made: 7, right: 3 });
+    expect(
+      addRecords([
+        { made: 3, right: 2 },
+        { made: 4, right: 1 },
+      ]),
+    ).toEqual({ made: 7, right: 3 });
   });
 });

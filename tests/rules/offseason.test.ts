@@ -30,7 +30,11 @@ describe('The offseason: Stay or Leave', () => {
     await assertFails(setDeadline(dev1(), -1));
     await assertFails(setDeadline(dev1(), 31));
     // Without its audit entry, it is refused.
-    await assertFails(dev1().doc(offseason).set({ deadline: new Date(Date.now() + 7 * DAY), at: now(), audit: 'a-missing' }));
+    await assertFails(
+      dev1()
+        .doc(offseason)
+        .set({ deadline: new Date(Date.now() + 7 * DAY), at: now(), audit: 'a-missing' }),
+    );
     await assertSucceeds(setDeadline(dev1(), 7));
     // It can move while it is still ahead.
     await assertSucceeds(setDeadline(dev1(), 3));

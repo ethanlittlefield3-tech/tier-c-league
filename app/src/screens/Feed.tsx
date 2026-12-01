@@ -300,7 +300,12 @@ function Talk(props: { me: Me; opponent: { id: string | null; name: string; vsHo
 
   const forget = (taunt: string) => {
     void loadData()
-      .then((api) => api.saveTaunts(props.me, props.saved.filter((found) => found !== taunt)))
+      .then((api) =>
+        api.saveTaunts(
+          props.me,
+          props.saved.filter((found) => found !== taunt),
+        ),
+      )
       .catch((failure: unknown) => setNote({ error: true, text: TROUBLE[whyOf(failure)] }));
   };
 

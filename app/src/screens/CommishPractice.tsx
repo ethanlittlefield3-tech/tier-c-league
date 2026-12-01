@@ -94,8 +94,8 @@ export function CommishPractice(props: { me: Me; seasonId: string | null; season
       ) : asked ? (
         <>
           <p class="panel-text">
-            Asked for: {practiceModeName((asked as { mode?: string }).mode)}, starting at {clock(asked.startsAt)}, with days of {asked.dayMinutes} minutes. GitHub's practice job sets it up as soon as it
-            picks the request up{now > asked.startsAt ? '. It is late: GitHub runs its jobs late, and the week starts a couple of minutes after it is set up' : ''}.
+            Asked for: {practiceModeName((asked as { mode?: string }).mode)}, starting at {clock(asked.startsAt)}, with days of {asked.dayMinutes} minutes. GitHub's practice job sets it up as soon as it picks the request up
+            {now > asked.startsAt ? '. It is late: GitHub runs its jobs late, and the week starts a couple of minutes after it is set up' : ''}.
           </p>
           <p class="fine-print">GitHub sometimes runs late, by up to an hour. To start it now: on GitHub, open Actions, choose Send alerts, then Run workflow.</p>
           {asked.status === 'requested' && (
@@ -107,8 +107,8 @@ export function CommishPractice(props: { me: Me; seasonId: string | null; season
       ) : (
         <>
           <p class="panel-text">
-            Everyone plays one quick week, a 1v1 or any group-play mode: the real game, every screen and power-up, on a fast clock. Nothing counts: no Season Points, ranks, badges or
-            rivalry records, and it all clears after. Goals the draft has set carry over; everyone else gets quick stand-ins.
+            Everyone plays one quick week, a 1v1 or any group-play mode: the real game, every screen and power-up, on a fast clock. Nothing counts: no Season Points, ranks, badges or rivalry records, and it all clears after. Goals the draft has set
+            carry over; everyone else gets quick stand-ins.
           </p>
           <p class="setup-label">The mode</p>
           <div class="choice choice-wrap" role="group" aria-label="The mode">

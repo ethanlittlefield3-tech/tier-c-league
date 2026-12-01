@@ -18,7 +18,8 @@ export function PracticeStrip(props: { me: Me }) {
   if (mark?.status === 'done') words = `Results are up. Nothing counts, and it clears at ${clockTime(mark.clearAt ?? mark.finalAt)}.`;
   else if (mark && now < mark.startsAt) words = `${practiceModeName(mark.mode)}, starts at ${clockTime(mark.startsAt)}, with days of ${mark.dayMinutes} minutes. Nothing counts.`;
   else if (mark) words = `${practiceModeName(mark.mode)}. Nothing counts. Results at ${clockTime(mark.finalAt)}.`;
-  else if (asked.data?.status === 'requested' && typeof asked.data.startsAt === 'number') words = `${practiceModeName(asked.data.mode)}, starts at ${clockTime(asked.data.startsAt)}, with days of ${asked.data.dayMinutes ?? 4} minutes. Nothing counts.`;
+  else if (asked.data?.status === 'requested' && typeof asked.data.startsAt === 'number')
+    words = `${practiceModeName(asked.data.mode)}, starts at ${clockTime(asked.data.startsAt)}, with days of ${asked.data.dayMinutes ?? 4} minutes. Nothing counts.`;
   if (!words) return null;
   return (
     <p class="practice-strip" role="note">

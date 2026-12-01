@@ -24,15 +24,7 @@ export function againstPlayer(opponent: string): boolean {
 
 export type Pair = readonly [string, string];
 
-export const WEEK_MODES = [
-  'regular',
-  'rumble',
-  'teamWeek',
-  'twoVTwo',
-  'bounty',
-  'dropShot',
-  'alley',
-] as const;
+export const WEEK_MODES = ['regular', 'rumble', 'teamWeek', 'twoVTwo', 'bounty', 'dropShot', 'alley'] as const;
 export type WeekMode = (typeof WEEK_MODES)[number];
 
 /** Modes played as 1v1s. Rumble and Drop Shot use the next round-robin pairing. */

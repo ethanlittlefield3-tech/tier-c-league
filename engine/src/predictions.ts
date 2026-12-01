@@ -83,7 +83,7 @@ export function oddsCalled(pairs: readonly { a: string; b: string }[], odds: Rec
     const outcome = results[pair.a]?.outcome;
     if (chance === undefined || chance === 0.5 || (outcome !== 'win' && outcome !== 'loss')) continue;
     of += 1;
-    if ((chance > 0.5) === (outcome === 'win')) called += 1;
+    if (chance > 0.5 === (outcome === 'win')) called += 1;
   }
   return { called, of };
 }

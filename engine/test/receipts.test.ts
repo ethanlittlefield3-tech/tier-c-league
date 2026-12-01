@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { receiptDue,
-  MINUTE,
-  canRequestReceipt,
-  finalAt,
-  proofDeadline,
-  provisionalAt,
-  receiptEffect,
-  receiptFixes,
-  receiptStatus,
-  weekStart,
-  type ReceiptRequest,
-} from '../src/index.ts';
+import { receiptDue, MINUTE, canRequestReceipt, finalAt, proofDeadline, provisionalAt, receiptEffect, receiptFixes, receiptStatus, weekStart, type ReceiptRequest } from '../src/index.ts';
 import { SEASON, at } from './helpers.ts';
 
 const TZ = SEASON.timeZone;

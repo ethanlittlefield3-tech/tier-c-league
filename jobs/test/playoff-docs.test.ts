@@ -11,7 +11,12 @@ describe("The playoffs' documents", () => {
   it('The semifinal week holds both semifinals and the Whiff Bowl games as 1v1s, each player able to demolish their opponent', () => {
     const doc = roundDoc(seedBracket(ranked, top4)!, 'p01', 7);
     expect(doc).toMatchObject({ week: 7, period: 'p01', phase: 'playoff', round: 'semi', mode: 'regular' });
-    expect(doc.pairs).toEqual([{ a: 'a', b: 'd' }, { a: 'b', b: 'c' }, { a: 'e', b: 'h' }, { a: 'f', b: 'g' }]);
+    expect(doc.pairs).toEqual([
+      { a: 'a', b: 'd' },
+      { a: 'b', b: 'c' },
+      { a: 'e', b: 'h' },
+      { a: 'f', b: 'g' },
+    ]);
     expect(doc.targets).toMatchObject({ a: ['d'], d: ['a'], h: ['e'] });
   });
 

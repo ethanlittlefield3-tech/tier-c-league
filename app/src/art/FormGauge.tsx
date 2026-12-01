@@ -49,16 +49,7 @@ export function FormGauge(props: { value: number | null; pace?: number | null })
         const [x1, y1] = point(angle, 86);
         const [x2, y2] = point(angle, 101);
         const lit = props.value !== null && share * 100 <= value;
-        return (
-          <line
-            class={lit ? 'form-seg form-seg-lit' : 'form-seg'}
-            style={lit ? { '--i': index, stroke: colorAt(share) } : undefined}
-            x1={x1.toFixed(2)}
-            y1={y1.toFixed(2)}
-            x2={x2.toFixed(2)}
-            y2={y2.toFixed(2)}
-          />
-        );
+        return <line class={lit ? 'form-seg form-seg-lit' : 'form-seg'} style={lit ? { '--i': index, stroke: colorAt(share) } : undefined} x1={x1.toFixed(2)} y1={y1.toFixed(2)} x2={x2.toFixed(2)} y2={y2.toFixed(2)} />;
       })}
       {/* Where each rank starts. */}
       {RANK_FLOORS.filter(([, floor]) => floor > 0).map(([rank, floor]) => {

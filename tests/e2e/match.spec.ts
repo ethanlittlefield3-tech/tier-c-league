@@ -205,7 +205,15 @@ test.describe('Game Day: your matchup', () => {
     const { league, season, me, dayB, period } = await onMatch(page, request, 'house');
     await addPlayer(request, league, season, 'sam', 'Sam');
     await writeDoc(request, `${season.path}/kit/${period}_sam_rest`, { player: 'sam', item: 'rest', period, date: dayB, at: new Date() });
-    await writeDoc(request, `${season.path}/weeks/${period}`, { week: 2, mode: 'regular', pairs: [{ a: me, b: 'HOUSE' }, { a: 'maya', b: 'sam' }], targets: { [me]: ['HOUSE'], maya: ['sam'], sam: ['maya'] } });
+    await writeDoc(request, `${season.path}/weeks/${period}`, {
+      week: 2,
+      mode: 'regular',
+      pairs: [
+        { a: me, b: 'HOUSE' },
+        { a: 'maya', b: 'sam' },
+      ],
+      targets: { [me]: ['HOUSE'], maya: ['sam'], sam: ['maya'] },
+    });
     // Today Maya scores +4 (3 goals, 1 hour at par 3 is +2, 1 beer) and Sam 0 (1 goal, 4 hours is −1). The
     // days this week that have already locked are no-shows for all three of us, so The House, at their
     // average, is 2 ahead of you.

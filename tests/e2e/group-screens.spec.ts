@@ -24,7 +24,12 @@ async function groupWeek(page: Page, request: APIRequestContext, week: (me: stri
   const key = await joinAs(page, league, 'Riley');
   const me = String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
   await setGoals(request, season, me, { mind: 'Read 20 pages', body: '10k steps', wildcard: 'No vaping' });
-  for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam'], ['jo', 'Jo']] as const) await addPlayer(request, league, season, id, name);
+  for (const [id, name] of [
+    ['maya', 'Maya'],
+    ['sam', 'Sam'],
+    ['jo', 'Jo'],
+  ] as const)
+    await addPlayer(request, league, season, id, name);
   const [dayA, dayB] = await futureDays(request, season);
   const { period } = thisWeek(season);
   for (const player of [me, 'maya', 'sam', 'jo']) await writeDoc(request, `${season.path}/kit/${period}_${player}_rest`, { player, item: 'rest', period, date: dayB, at: new Date() });
@@ -134,7 +139,11 @@ test.describe('Group play on the phone', () => {
   test("Before a group-play week starts, the commish sets a Bounty Week's target and switches a 2v2 week to frenemies, and each goes in the audit log", async ({ page, request }) => {
     const league = await createLeague(request, { name: 'Sunday Squad' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam']] as const) await addPlayer(request, league, season, id, name);
+    for (const [id, name] of [
+      ['maya', 'Maya'],
+      ['sam', 'Sam'],
+    ] as const)
+      await addPlayer(request, league, season, id, name);
     const monday3 = addDays(thisWeek(season).dates[0]!, 7);
     const monday4 = addDays(monday3, 7);
     await writeDoc(request, `${season.path}/weeks/w03`, { week: 3, mode: 'bounty', monday: monday3, pairs: [], roster: [league.commish, 'maya', 'sam'], targets: {} });
@@ -158,12 +167,28 @@ test.describe('Group play on the phone', () => {
     await expect(duos.getByRole('button', { name: 'Frenemies: your Week 1 rival' })).toHaveAttribute('aria-pressed', 'true');
 
     const audit = await Promise.all((await listIds(request, `leagues/${league.id}/audit`)).map((id) => readDoc(request, `leagues/${league.id}/audit/${id}`)));
-    expect(audit.filter((entry) => entry?.action === 'week.groupPlay').map((entry) => entry?.reason).sort()).toEqual(['2v2 duos: frenemies', 'Bounty target: 15 Body hits across the league']);
+    expect(
+      audit
+        .filter((entry) => entry?.action === 'week.groupPlay')
+        .map((entry) => entry?.reason)
+        .sort(),
+    ).toEqual(['2v2 duos: frenemies', 'Bounty target: 15 Body hits across the league']);
   });
 
   test("League lists a settled group-play week by its mode's own lines, and the schedule names each group-play week's mode", async ({ page, request }) => {
     const { season, me } = await groupWeek(page, request, (me) => ({ mode: 'alley', roster: [me, 'maya', 'sam', 'jo'] }));
-    const result = (player: string, points: number, bonus: number, place: number) => ({ player, opponent: 'GROUP', points, opponentPoints: 0, beers: 0, outcome: 'none', bonus, seasonPoints: points + bonus, mode: 'alley', race: { points, walls: 0, place } });
+    const result = (player: string, points: number, bonus: number, place: number) => ({
+      player,
+      opponent: 'GROUP',
+      points,
+      opponentPoints: 0,
+      beers: 0,
+      outcome: 'none',
+      bonus,
+      seasonPoints: points + bonus,
+      mode: 'alley',
+      race: { points, walls: 0, place },
+    });
     await writeDoc(request, `${season.path}/weeks/w01`, {
       week: 1,
       mode: 'alley',
@@ -171,7 +196,13 @@ test.describe('Group play on the phone', () => {
       settledAt: new Date(),
       results: { [me]: result(me, 33, 5, 1), maya: result('maya', 21, 3, 2) },
       awards: { mvp: [me], bust: [], wheel: ['maya'] },
-      group: { mode: 'alley', race: [{ player: me, race: 33, walls: 0, place: 1 }, { player: 'maya', race: 21, walls: 0, place: 2 }] },
+      group: {
+        mode: 'alley',
+        race: [
+          { player: me, race: 33, walls: 0, place: 1 },
+          { player: 'maya', race: 21, walls: 0, place: 2 },
+        ],
+      },
     });
     await writeDoc(request, `${season.path}/weeks/w03`, { week: 3, mode: 'teamWeek', pairs: [], teams: { blue: [me, 'maya'], orange: ['sam', 'jo'] }, targets: {} });
     await button(page, "I've saved it").click();

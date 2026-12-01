@@ -43,7 +43,22 @@ export function withStandIns(week: { cells: DayCell[]; totals: WeekTotals }, sta
     if (!stand || !score || (score.kind !== 'noShow' && score.kind !== 'restNoLog')) return cell;
     return {
       ...cell,
-      score: { ...score, kind: 'standIn', total: stand.points + score.adjustmentPoints, base: stand.points, beers: stand.beers, goalPoints: 0, beerPoints: 0, floor: 0, demolitions: [], demolitionPoints: 0, aerial: 'none', aerialPoints: 0, perfect: false, checkedIn: false },
+      score: {
+        ...score,
+        kind: 'standIn',
+        total: stand.points + score.adjustmentPoints,
+        base: stand.points,
+        beers: stand.beers,
+        goalPoints: 0,
+        beerPoints: 0,
+        floor: 0,
+        demolitions: [],
+        demolitionPoints: 0,
+        aerial: 'none',
+        aerialPoints: 0,
+        perfect: false,
+        checkedIn: false,
+      },
     };
   });
   return { cells, totals: totalWeek(cells.flatMap((cell) => (cell.score ? [cell.score] : []))) };

@@ -92,9 +92,7 @@ const placeOf = (option: Option) => (option.fresh ? 0 : option.locked ? 2 : 1);
 function partsFor(slot: PartSlot, profile: { badges: Record<string, unknown>; rank: string | null; seasons: Record<string, number> }): Option[] {
   const options: Option[] = [
     ...STARTER_PARTS.filter((part) => part.slot === slot).map((part) => ({ part, locked: null, badge: null })),
-    ...BADGES.flatMap((badge) =>
-      badge.unlocks.filter((part) => part.slot === slot).map((part) => ({ part, badge, locked: profile.badges[badge.id] === undefined ? `Earn ${badge.name} to keep it: ${badge.how}.` : null })),
-    ),
+    ...BADGES.flatMap((badge) => badge.unlocks.filter((part) => part.slot === slot).map((part) => ({ part, badge, locked: profile.badges[badge.id] === undefined ? `Earn ${badge.name} to keep it: ${badge.how}.` : null }))),
   ];
   if (slot !== 'decal') return options;
   const seasons = seasonDecals(profile.seasons);
@@ -132,7 +130,9 @@ function angleOf(element: Element | null): number {
  * unlocks a part; a locked part shows the badge that unlocks it.
  */
 export function Garage(props: { me: Me }) {
-  const profile = useDoc<{ car?: Partial<CarParts>; badges?: Record<string, { at?: number }>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: string; seasons?: Record<string, number> }>(`leagues/${props.me.league}/players/${props.me.player}`);
+  const profile = useDoc<{ car?: Partial<CarParts>; badges?: Record<string, { at?: number }>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: string; seasons?: Record<string, number> }>(
+    `leagues/${props.me.league}/players/${props.me.player}`,
+  );
   const saved: CarParts = { ...STARTER_CAR, ...(profile.data?.car ?? {}) };
   const [draft, setDraft] = useState<CarParts | null>(null);
   const mine = draft ?? saved;
@@ -237,9 +237,7 @@ export function Garage(props: { me: Me }) {
     return each === 'paint2' && id !== 'none' ? `${name} \u00b7 ${mine.accents.length || 'no'} ${mine.accents.length === 1 ? 'place' : 'places'}` : name;
   };
 
-  const options = (slot ? partsFor(slot, profileParts) : [])
-    .map((option) => ({ ...option, fresh: option.badge !== null && !option.locked && freshBadge(option.badge.id) }))
-    .sort((a, b) => placeOf(a) - placeOf(b));
+  const options = (slot ? partsFor(slot, profileParts) : []).map((option) => ({ ...option, fresh: option.badge !== null && !option.locked && freshBadge(option.badge.id) })).sort((a, b) => placeOf(a) - placeOf(b));
   const unlocked = options.filter((option) => !option.locked).length;
   const count = Object.keys(earned).length;
   return (
@@ -264,13 +262,7 @@ export function Garage(props: { me: Me }) {
                 <span class="garage-ring" />
               </span>
             </span>
-            <span
-              ref={turning}
-              class="garage-turn"
-              data-side={side}
-              data-mirrored={angle !== null && face(angle) < 0}
-              style={angle === null ? undefined : { transform: `scaleX(${face(angle).toFixed(3)})` }}
-            >
+            <span ref={turning} class="garage-turn" data-side={side} data-mirrored={angle !== null && face(angle) < 0} style={angle === null ? undefined : { transform: `scaleX(${face(angle).toFixed(3)})` }}>
               <CarArt parts={car} stickers={profile.data?.stickers} rank={profile.data?.rank} class="garage-car" />
             </span>
           </button>
@@ -353,47 +345,47 @@ export function Garage(props: { me: Me }) {
                     {unlocked} of {options.length} {PLURALS[each]} unlocked
                   </p>
                   <ul class="garage-parts" aria-label={name}>
-              {options.map(({ part, badge, locked, fresh }) => {
-                const on = mine[part.slot as keyof CarParts] === part.id && !locked;
-                const tried = trying?.part.id === part.id && trying.part.slot === part.slot;
-                const art =
-                  part.slot === 'paint' ? (
-                    <Swatch paint={part.id} />
-                  ) : part.slot === 'explosion' ? (
-                    <BurstIcon kind={part.id} />
-                  ) : part.slot === 'backdrop' ? (
-                    <span class="garage-part-backdrop backdrop" data-backdrop={backdropOf(part.id)}>
-                      <BackdropArt kind={backdropOf(part.id)} />
-                      <CarArt parts={mine} bare />
-                    </span>
-                  ) : (
-                    <CarArt parts={{ ...mine, [part.slot]: part.id }} rank={profile.data?.rank} bare={part.slot !== 'boost' && part.slot !== 'trail'} />
-                  );
-                return (
-                  <li key={part.id}>
-                    <button
-                      type="button"
-                      class="garage-part"
-                      data-locked={Boolean(locked)}
-                      data-trying={tried}
-                      data-fresh={fresh}
-                      aria-pressed={on}
-                      aria-describedby={fresh ? 'garage-new-note' : undefined}
-                      aria-label={locked ? `${part.name}, locked${badge ? `: earn ${badge.name}` : ''}` : part.name}
-                      onClick={() => pick(part, locked)}
-                    >
-                      <span class="garage-part-art">{art}</span>
-                      <span class="garage-part-name">{part.name}</span>
-                      {locked && <span class="garage-lock">{badge ? badge.name : 'Locked'}</span>}
-                      {fresh && (
-                        <span class="garage-new" aria-hidden="true">
-                          New
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
+                    {options.map(({ part, badge, locked, fresh }) => {
+                      const on = mine[part.slot as keyof CarParts] === part.id && !locked;
+                      const tried = trying?.part.id === part.id && trying.part.slot === part.slot;
+                      const art =
+                        part.slot === 'paint' ? (
+                          <Swatch paint={part.id} />
+                        ) : part.slot === 'explosion' ? (
+                          <BurstIcon kind={part.id} />
+                        ) : part.slot === 'backdrop' ? (
+                          <span class="garage-part-backdrop backdrop" data-backdrop={backdropOf(part.id)}>
+                            <BackdropArt kind={backdropOf(part.id)} />
+                            <CarArt parts={mine} bare />
+                          </span>
+                        ) : (
+                          <CarArt parts={{ ...mine, [part.slot]: part.id }} rank={profile.data?.rank} bare={part.slot !== 'boost' && part.slot !== 'trail'} />
+                        );
+                      return (
+                        <li key={part.id}>
+                          <button
+                            type="button"
+                            class="garage-part"
+                            data-locked={Boolean(locked)}
+                            data-trying={tried}
+                            data-fresh={fresh}
+                            aria-pressed={on}
+                            aria-describedby={fresh ? 'garage-new-note' : undefined}
+                            aria-label={locked ? `${part.name}, locked${badge ? `: earn ${badge.name}` : ''}` : part.name}
+                            onClick={() => pick(part, locked)}
+                          >
+                            <span class="garage-part-art">{art}</span>
+                            <span class="garage-part-name">{part.name}</span>
+                            {locked && <span class="garage-lock">{badge ? badge.name : 'Locked'}</span>}
+                            {fresh && (
+                              <span class="garage-new" aria-hidden="true">
+                                New
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}

@@ -47,7 +47,9 @@ export async function writeDoc(request: APIRequestContext, path: string, data: {
 
 /** Changes only the named fields of a document, leaving the rest as they are. */
 export async function patchDoc(request: APIRequestContext, path: string, data: { [key: string]: Plain }): Promise<void> {
-  const mask = Object.keys(data).map((field) => `updateMask.fieldPaths=${encodeURIComponent(field)}`).join('&');
+  const mask = Object.keys(data)
+    .map((field) => `updateMask.fieldPaths=${encodeURIComponent(field)}`)
+    .join('&');
   const fields = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, encode(value)]));
   const response = await request.patch(`${ROOT}/${path}?${mask}`, { headers: OWNER, data: { fields } });
   if (!response.ok()) throw new Error(`Could not patch ${path}: ${response.status()} ${await response.text()}`);
@@ -102,10 +104,7 @@ const random = (bytes: number) => crypto.getRandomValues(new Uint8Array(bytes));
  * A fresh league, made from the same recipe the real setup job uses, with one
  * player in it already: Alex, the commish. `players` fills it up to that many.
  */
-export async function createLeague(
-  request: APIRequestContext,
-  options: { name?: string; joining?: 'open' | 'approval' | 'closed'; players?: number } = {},
-): Promise<TestLeague> {
+export async function createLeague(request: APIRequestContext, options: { name?: string; joining?: 'open' | 'approval' | 'closed'; players?: number } = {}): Promise<TestLeague> {
   const league = newLeague({ name: options.name ?? 'Sunday Squad', commishName: 'Alex', random });
   for (const doc of leagueSeed(league, new Date())) {
     const data = { ...doc.data } as { [key: string]: Plain };

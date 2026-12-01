@@ -1,25 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  CODE,
-  KEYS,
-  NEW_KEY,
-  asJob,
-  assertFails,
-  assertSucceeds,
-  dev1,
-  dev2,
-  dev3,
-  device,
-  league,
-  now,
-  season,
-  seedLeague,
-  startEmulator,
-  stopEmulator,
-  stranger,
-  visitor,
-  type Db,
-} from './harness.ts';
+import { CODE, KEYS, NEW_KEY, asJob, assertFails, assertSucceeds, dev1, dev2, dev3, device, league, now, season, seedLeague, startEmulator, stopEmulator, stranger, visitor, type Db } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -294,21 +274,53 @@ describe('Profiles and devices', () => {
   });
 
   it('A player cannot give themselves badges, ranks or unlocked parts: those come from the jobs', async () => {
-    await assertFails(dev2().doc(`${league}/players/p2`).update({ badges: { champion: true } }));
-    await assertFails(dev2().doc(`${league}/players/p2`).update({ unlocked: { paint: ['galaxy'] } }));
+    await assertFails(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ badges: { champion: true } }),
+    );
+    await assertFails(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ unlocked: { paint: ['galaxy'] } }),
+    );
   });
 
   it('A display name must be 1 to 24 characters', async () => {
     await assertFails(dev2().doc(`${league}/players/p2`).update({ displayName: '' }));
-    await assertFails(dev2().doc(`${league}/players/p2`).update({ displayName: 'x'.repeat(25) }));
-    await assertSucceeds(dev2().doc(`${league}/players/p2`).update({ displayName: 'x'.repeat(24) }));
+    await assertFails(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: 'x'.repeat(25) }),
+    );
+    await assertSucceeds(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: 'x'.repeat(24) }),
+    );
   });
 
   it('An accented letter counts as one character and an emoji as two', async () => {
-    await assertSucceeds(dev2().doc(`${league}/players/p2`).update({ displayName: '\u00e9'.repeat(24) }));
-    await assertFails(dev2().doc(`${league}/players/p2`).update({ displayName: '\u00e9'.repeat(25) }));
-    await assertSucceeds(dev2().doc(`${league}/players/p2`).update({ displayName: '\u{1F525}'.repeat(12) }));
-    await assertFails(dev2().doc(`${league}/players/p2`).update({ displayName: '\u{1F525}'.repeat(13) }));
+    await assertSucceeds(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: '\u00e9'.repeat(24) }),
+    );
+    await assertFails(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: '\u00e9'.repeat(25) }),
+    );
+    await assertSucceeds(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: '\u{1F525}'.repeat(12) }),
+    );
+    await assertFails(
+      dev2()
+        .doc(`${league}/players/p2`)
+        .update({ displayName: '\u{1F525}'.repeat(13) }),
+    );
   });
 
   it("A device's push settings can be read and written by that device only", async () => {
@@ -316,27 +328,71 @@ describe('Profiles and devices', () => {
     await assertSucceeds(dev2().doc('devices/dev2').get());
     await assertFails(dev3().doc('devices/dev2').get());
     await assertFails(dev1().doc('devices/dev2').get());
-    await assertFails(dev3().doc('devices/dev2').set({ ...alerts('p3'), token: 'stolen' }));
+    await assertFails(
+      dev3()
+        .doc('devices/dev2')
+        .set({ ...alerts('p3'), token: 'stolen' }),
+    );
     // Nobody lists everyone's devices.
     await assertFails(dev2().collection('devices').get());
   });
 
   it("A device signs up for alerts only as the player its claim holds, so alerts can't follow someone else", async () => {
     await assertFails(dev2().doc('devices/dev2').set(alerts('p3')));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), league: 'L2' }));
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), league: 'L2' }),
+    );
     await assertFails(stranger().doc('devices/dev9').set(alerts('p2')));
   });
 
   it('Alert settings hold a token, the platform, the 7 categories on or off, and quiet hours from 0 to 23, saved at the server time', async () => {
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), token: '' }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), platform: 'fridge' }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), settings: { ...alerts('p2').settings, everything: true } }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), settings: { ...alerts('p2').settings, daily: 'yes' } }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), quiet: { start: 24, end: 8 } }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), quiet: { start: 23, end: 8.5 } }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), quiet: { start: 23, end: 8, weekends: true } }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), updatedAt: new Date(0) }));
-    await assertFails(dev2().doc('devices/dev2').set({ ...alerts('p2'), note: 'extra' }));
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), token: '' }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), platform: 'fridge' }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), settings: { ...alerts('p2').settings, everything: true } }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), settings: { ...alerts('p2').settings, daily: 'yes' } }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), quiet: { start: 24, end: 8 } }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), quiet: { start: 23, end: 8.5 } }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), quiet: { start: 23, end: 8, weekends: true } }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), updatedAt: new Date(0) }),
+    );
+    await assertFails(
+      dev2()
+        .doc('devices/dev2')
+        .set({ ...alerts('p2'), note: 'extra' }),
+    );
     const { quiet: _quiet, ...noQuiet } = alerts('p2');
     await assertFails(dev2().doc('devices/dev2').set(noQuiet));
   });

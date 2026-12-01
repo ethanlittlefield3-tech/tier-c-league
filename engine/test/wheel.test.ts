@@ -15,7 +15,7 @@ describe('The Wheel of Shame', () => {
     expect(wheelPool(twelve, starters, [7, 2, 5, 0, 1, 3, 4, 6])).toEqual([...twelve, 's8', 's3', 's6', 's1']);
   });
 
-  it("Starters the commish took off are left out of the order, so they never reach the wheel", () => {
+  it('Starters the commish took off are left out of the order, so they never reach the wheel', () => {
     // The job leaves them out of the order it passes in.
     expect(wheelPool(['p1'], starters, [0, 2, 3])).toEqual(['p1', 's1', 's3', 's4']);
   });
@@ -58,7 +58,10 @@ describe("A season's dares, before the next season starts", () => {
   it('A dare still waiting for its spin, its proof or its vote is open; one counted or dodged is settled', () => {
     const draws = [draw('w06_a_1', 100 * H), draw('w06_b_1', 100 * H), draw('w06_c_1', 10 * H), draw('p02_d_1', 100 * H)];
     const spins = { w06_a_1: { at: 1 * H, proofAt: 2 * H }, w06_b_1: { at: 1 * H, proofAt: null }, p02_d_1: { at: 1 * H, proofAt: 40 * H } };
-    const votes = [{ draw: 'w06_a_1', choice: 'counts' }, { draw: 'w06_a_1', choice: 'counts' }];
+    const votes = [
+      { draw: 'w06_a_1', choice: 'counts' },
+      { draw: 'w06_a_1', choice: 'counts' },
+    ];
     // a: counted. b: spun, waiting for proof. c: never spun, past its deadline, so dodged. d: proof up, still voting.
     expect(openDares({ ...base, draws, spins, votes, now: 50 * H })).toEqual(['w06_b_1', 'p02_d_1']);
   });

@@ -1,23 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DAY,
-  HOUR,
-  addDays,
-  dayLock,
-  dayStart,
-  daysBetween,
-  finalAt,
-  isDate,
-  isValidTimeZone,
-  localDate,
-  provisionalAt,
-  seasonDay,
-  toLocal,
-  wallTimeToInstant,
-  weekDates,
-  weekStart,
-  weekdayIndex,
-} from '../src/index.ts';
+import { DAY, HOUR, addDays, dayLock, dayStart, daysBetween, finalAt, isDate, isValidTimeZone, localDate, provisionalAt, seasonDay, toLocal, wallTimeToInstant, weekDates, weekStart, weekdayIndex } from '../src/index.ts';
 import { utc } from './helpers.ts';
 
 const NY = 'America/New_York';
@@ -39,15 +21,7 @@ describe('12. Calendar', () => {
   });
 
   it('Weeks run Monday to Sunday, counted from the kickoff Monday', () => {
-    expect(weekDates(KICKOFF, 1)).toEqual([
-      '2027-01-04',
-      '2027-01-05',
-      '2027-01-06',
-      '2027-01-07',
-      '2027-01-08',
-      '2027-01-09',
-      '2027-01-10',
-    ]);
+    expect(weekDates(KICKOFF, 1)).toEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10']);
     expect(weekdayIndex('2027-01-04')).toBe(0);
     expect(weekdayIndex('2027-01-10')).toBe(6);
     expect(seasonDay(KICKOFF, '2027-01-17')).toEqual({ week: 2, dayIndex: 6 });

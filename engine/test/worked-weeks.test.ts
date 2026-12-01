@@ -27,9 +27,7 @@ describe('Worked example weeks: the engine matches the totals worked out by hand
         expect(totals[name]?.points, `${name}: points`).toBe(example.expected.points[name]);
         expect(totals[name]?.beers, `${name}: beers`).toBe(example.expected.beers[name]);
         expect(settlement.results[name]?.outcome, `${name}: result`).toBe(example.expected.outcome[name]);
-        expect(settlement.results[name]?.seasonPoints, `${name}: Season Points`).toBe(
-          example.expected.seasonPoints[name],
-        );
+        expect(settlement.results[name]?.seasonPoints, `${name}: Season Points`).toBe(example.expected.seasonPoints[name]);
       }
       expect(settlement.house?.points, 'The House').toBe(example.expected.house);
       expect(awards.mvp, 'MVP').toEqual(example.expected.mvp);

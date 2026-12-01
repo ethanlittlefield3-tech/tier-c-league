@@ -15,8 +15,7 @@ export function soundIsOn(): boolean {
 
 function audio(): AudioContext | undefined {
   if (context) return context;
-  const Maker =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Maker = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Maker) return undefined;
   context = new Maker();
   // Lets a test see that sound has started, and only after a tap.

@@ -5,7 +5,10 @@ const H = 3_600_000;
 const T = Date.UTC(2027, 0, 11, 5); // Monday 12:00 am in New York
 const days = [0, 1, 2, 3, 4, 5, 6].map((dayIndex) => ({ date: `2027-01-${11 + dayIndex}`, period: 'w02', dayIndex, phase: 'regular', start: T + dayIndex * 24 * H, lock: T + dayIndex * 24 * H + 36 * H }));
 const full = { goals: { mind: true, body: true, wildcard: true }, screenMinutes: 30, beers: 0 };
-const pairs = [{ a: 'alex', b: 'maya' }, { a: 'sam', b: 'HOUSE' }];
+const pairs = [
+  { a: 'alex', b: 'maya' },
+  { a: 'sam', b: 'HOUSE' },
+];
 const names = { alex: 'Alex', maya: 'Maya', sam: 'Sam' };
 
 describe('Live matchup scores, for alerts', () => {

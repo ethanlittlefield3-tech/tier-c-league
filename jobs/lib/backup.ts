@@ -24,8 +24,32 @@ export const SKIPPED = ['proofs', 'dareProofs'];
  * including any added later, is asked, so nothing new is missed.
  */
 export const LEAVES = [
-  'codes', 'players', 'keys', 'lookup', 'claims', 'audit', 'joinRequests', 'taunts', 'suggestions', 'feed', 'comments',
-  'calendar', 'days', 'kit', 'sealed', 'adjustments', 'receipts', 'receiptSlots', 'weeks', 'roster', 'votes', 'dares', 'spins', 'standings', 'draft', 'config',
+  'codes',
+  'players',
+  'keys',
+  'lookup',
+  'claims',
+  'audit',
+  'joinRequests',
+  'taunts',
+  'suggestions',
+  'feed',
+  'comments',
+  'calendar',
+  'days',
+  'kit',
+  'sealed',
+  'adjustments',
+  'receipts',
+  'receiptSlots',
+  'weeks',
+  'roster',
+  'votes',
+  'dares',
+  'spins',
+  'standings',
+  'draft',
+  'config',
 ];
 
 const TIME = '$time';
@@ -50,7 +74,7 @@ export function encodeValue(value: unknown): unknown {
       return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key.startsWith('$') ? `$${key}` : key, encodeValue(inner)]));
     }
   }
-  throw new Error(`A ${typeof value === 'object' ? (value as object).constructor?.name ?? 'value' : typeof value} can't be backed up.`);
+  throw new Error(`A ${typeof value === 'object' ? ((value as object).constructor?.name ?? 'value') : typeof value} can't be backed up.`);
 }
 
 /** A field value from JSON, with timestamps made by `toStamp`. */

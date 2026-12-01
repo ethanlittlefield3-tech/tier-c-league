@@ -119,7 +119,7 @@ describe("A group-play week's settings", () => {
     await asJob((db) => db.doc(week3).set({ week: 3, mode: 'bounty', monday: MON3, pairs: [], roster: ['p1', 'p2', 'p3'], targets: {} }));
   });
 
-  it("Before a Bounty Week starts, the commish sets its target, with an audit entry: goals hit, a day with no beers, or a day under a screen-time limit", async () => {
+  it('Before a Bounty Week starts, the commish sets its target, with an audit entry: goals hit, a day with no beers, or a day under a screen-time limit', async () => {
     await assertSucceeds(set(dev1(), week3, { bounty: { kind: 'hits', lane: 'body', count: 18 } }));
     await seedLeague();
     await asJob((db) => db.doc(week3).set({ week: 3, mode: 'bounty', monday: MON3, pairs: [], targets: {} }));
@@ -144,7 +144,11 @@ describe("A group-play week's settings", () => {
     await assertFails(set(dev1(), week3, { bounty: { kind: 'hits', lane: 'any', count: 10 } }));
     await asJob((db) => db.doc(week3).update({ mode: 'bounty' }));
     await assertFails(set(dev2(), week3, { bounty: { kind: 'hits', lane: 'any', count: 10 } }, 'p2'));
-    await assertFails(dev1().doc(week3).update({ bounty: { kind: 'hits', lane: 'any', count: 10 } }));
+    await assertFails(
+      dev1()
+        .doc(week3)
+        .update({ bounty: { kind: 'hits', lane: 'any', count: 10 } }),
+    );
     await assertFails(set(dev1(), week3, { bounty: { kind: 'hits', lane: 'any', count: 10 }, mode: 'alley' }));
   });
 
@@ -197,6 +201,10 @@ describe('Taking starter dares off the Wheel', () => {
     await assertFails(setStarters(dev1(), [8]));
     await assertFails(setStarters(dev1(), ['Cold shower']));
     await assertFails(setStarters(dev2(), [1], 'p2'));
-    await assertFails(dev1().doc(config).set({ removedStarters: [1] }));
+    await assertFails(
+      dev1()
+        .doc(config)
+        .set({ removedStarters: [1] }),
+    );
   });
 });

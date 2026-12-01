@@ -38,7 +38,7 @@ async function weekOneFinal(request: Parameters<typeof writeDoc>[0], league: Tes
 }
 
 test.describe('The Wheel of Shame', () => {
-  test("When a week is final, its lowest scorer spins the Wheel live, and everyone sees the sealed dare it lands on", async ({ page, request, browser }) => {
+  test('When a week is final, its lowest scorer spins the Wheel live, and everyone sees the sealed dare it lands on', async ({ page, request, browser }) => {
     const league = await createLeague(request);
     const season = await startSeason(request, league);
     const phone = await (await browser.newContext()).newPage();

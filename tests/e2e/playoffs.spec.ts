@@ -14,9 +14,20 @@ const tickJob = fileURLToPath(new URL('../../jobs/tick.ts', import.meta.url));
 async function alertTitles(request: APIRequestContext, league: TestLeague): Promise<string[]> {
   const device = `playoffs-${league.id}`;
   await writeDoc(request, `leagues/${league.id}/claims/${device}`, { player: league.commish, key: league.commishKey, at: new Date() });
-  await writeDoc(request, `devices/${device}`, { token: `emulator-${device}`, platform: 'ios', league: league.id, player: league.commish, settings: { daily: true, matchup: true, powerups: true, social: true, receipts: true, progress: true, league: true }, quiet: { start: 0, end: 0 }, updatedAt: new Date() });
+  await writeDoc(request, `devices/${device}`, {
+    token: `emulator-${device}`,
+    platform: 'ios',
+    league: league.id,
+    player: league.commish,
+    settings: { daily: true, matchup: true, powerups: true, social: true, receipts: true, progress: true, league: true },
+    quiet: { start: 0, end: 0 },
+    updatedAt: new Date(),
+  });
   const { stdout } = await run(process.execPath, [tickJob], { env: { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080', GCLOUD_PROJECT: 'demo-tier-c', LEAGUE_ID: league.id } });
-  return stdout.split('\n').filter((line) => line.startsWith('push ')).map((line) => String((JSON.parse(line.slice(5)) as { title: string }).title));
+  return stdout
+    .split('\n')
+    .filter((line) => line.startsWith('push '))
+    .map((line) => String((JSON.parse(line.slice(5)) as { title: string }).title));
 }
 
 async function runWeekly(league: TestLeague): Promise<string> {
@@ -43,13 +54,15 @@ async function pastPlayoffs(request: APIRequestContext) {
   await writeDoc(request, path, { name: 'Season 1', status: 'active', regularWeeks: 1, playoffs: 'oneWeek', playoffSize: 4, par: 3, groupWeeks: [], timeZone, kickoff, draftAt: null, joinMidSeason: false, holidayEvents: false });
   await patchDoc(request, `leagues/${league.id}`, { season: 's1' });
   const calendar = calendarDocs({ kickoff, regularWeeks: 1, timeZone, playoffs: 'oneWeek', playoffSize: 4 });
-  await writeDocs(request, calendar.map((doc) => ({ path: `${path}/calendar/${doc.id}`, data: doc.data as never })));
+  await writeDocs(
+    request,
+    calendar.map((doc) => ({ path: `${path}/calendar/${doc.id}`, data: doc.data as never })),
+  );
   // Week 1, final: Season Points in the players' order.
   const results = Object.fromEntries(players.map((player, at) => [player, { player, opponent: players[at % 2 === 0 ? at + 1 : at - 1]!, points: 30 - at, beers: 0, opponentPoints: 0, opponentBeers: 0, outcome: 'win', seasonPoints: 30 - at }]));
   await writeDoc(request, `${path}/weeks/w01`, { week: 1, period: 'w01', mode: 'regular', pairs: [], targets: {}, status: 'final', results, lines: players.map((player, at) => ({ player, points: 30 - at, beers: 0, perfectDays: 0 })) });
   const days = (period: string) => calendar.filter((doc) => doc.data.period === period && doc.data.kind === 'play').map((doc) => doc.id);
-  const log = (player: string, date: string, count: number) =>
-    writeDoc(request, `${path}/days/${player}_${date}`, { player, date, goals: goals(count), screenMinutes: 30, beers: 0, firstAt: new Date(), updatedAt: new Date() });
+  const log = (player: string, date: string, count: number) => writeDoc(request, `${path}/days/${player}_${date}`, { player, date, goals: goals(count), screenMinutes: 30, beers: 0, firstAt: new Date(), updatedAt: new Date() });
   return { league, path, days, log };
 }
 
@@ -60,7 +73,15 @@ test.describe('The playoffs', () => {
     // Semifinals: 1 Riley against 4 Jo, 2 Maya against 3 Sam. Jo and Maya win.
     // The Whiff Bowl: Kim, the best seed of three, is safe; Lee beats the commish, who logs nothing.
     for (const date of days('p01')) {
-      for (const [player, count] of [['riley', 1], ['jo', 3], ['maya', 3], ['sam', 2], ['kim', 2], ['lee', 1]] as const) await log(player, date, count);
+      for (const [player, count] of [
+        ['riley', 1],
+        ['jo', 3],
+        ['maya', 3],
+        ['sam', 2],
+        ['kim', 2],
+        ['lee', 1],
+      ] as const)
+        await log(player, date, count);
     }
     // The final: Maya beats Jo.
     for (const date of days('p02')) {
@@ -69,7 +90,15 @@ test.describe('The playoffs', () => {
     }
 
     expect(await runWeekly(league)).toContain('playoffs seeded, 4 in and 3 in the Whiff Bowl.');
-    expect(await readDoc(request, `${path}/weeks/p01`)).toMatchObject({ phase: 'playoff', round: 'semi', pairs: [{ a: 'riley', b: 'jo' }, { a: 'maya', b: 'sam' }, { a: 'lee', b: league.commish }] });
+    expect(await readDoc(request, `${path}/weeks/p01`)).toMatchObject({
+      phase: 'playoff',
+      round: 'semi',
+      pairs: [
+        { a: 'riley', b: 'jo' },
+        { a: 'maya', b: 'sam' },
+        { a: 'lee', b: league.commish },
+      ],
+    });
 
     expect(await runWeekly(league)).toContain('semifinals settled.');
     expect(await readDoc(request, `${path}/weeks/p02`)).toMatchObject({ round: 'final', pairs: [{ a: 'jo', b: 'maya' }] });

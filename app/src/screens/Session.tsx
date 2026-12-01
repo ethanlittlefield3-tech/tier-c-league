@@ -6,11 +6,7 @@ import { Frame } from './Frame.tsx';
 import { savedWaiting } from '../join/waiting.ts';
 import { Join, type JoinApi } from './Join.tsx';
 
-type State =
-  | { at: 'checking' }
-  | { at: 'home'; me: Me }
-  | { at: 'join'; api: JoinApi; signedOutCode: string | null }
-  | { at: 'offline' };
+type State = { at: 'checking' } | { at: 'home'; me: Me } | { at: 'join'; api: JoinApi; signedOutCode: string | null } | { at: 'offline' };
 
 const SIGNED_OUT = {
   title: 'This phone was signed out.',

@@ -113,7 +113,15 @@ export function Schedule(props: {
               <Arrow />
             </button>
           </div>
-          <WeekBody week={week.data} dates={props.kickoff ? weekDates(props.kickoff, week.data.week) : null} current={week.id === props.currentPeriod} me={props.me} name={props.name} odds={props.odds} live={week.id === props.currentPeriod ? (props.live ?? null) : null} />
+          <WeekBody
+            week={week.data}
+            dates={props.kickoff ? weekDates(props.kickoff, week.data.week) : null}
+            current={week.id === props.currentPeriod}
+            me={props.me}
+            name={props.name}
+            odds={props.odds}
+            live={week.id === props.currentPeriod ? (props.live ?? null) : null}
+          />
         </>
       )}
     </section>
@@ -141,7 +149,9 @@ function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean
         <div class="schedule-board">
           {strip(week.status === 'final' ? 'Final scores' : 'Scores')}
           <ul class="pairs">
-            {groupLines(week.group, name)?.map((line) => <li data-me={line.players.includes(me)}>{line.text}</li>)}
+            {groupLines(week.group, name)?.map((line) => (
+              <li data-me={line.players.includes(me)}>{line.text}</li>
+            ))}
             {Object.values(week.group ? {} : week.results)
               .filter((result) => result.outcome !== 'none')
               .filter((result) => {
@@ -202,26 +212,33 @@ function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean
       <div class="schedule-board">
         {strip(props.live ? 'Live scores' : week.mode === 'teamWeek' ? 'Teams' : 'Matchups')}
         <ul class="pairs">
-          {props.live &&
-            (week.pairs ?? []).map((pair) => (
-              <LiveFixture a={[pair.a]} b={[pair.b]} live={props.live!} me={me} name={name} chance={pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5} />
-            ))}
+          {props.live && (week.pairs ?? []).map((pair) => <LiveFixture a={[pair.a]} b={[pair.b]} live={props.live!} me={me} name={name} chance={pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5} />)}
           {props.live && week.mode === 'teamWeek' && week.teams && <LiveFixture a={week.teams.blue} b={week.teams.orange} live={props.live} me={me} name={name} label={{ a: 'Blue', b: 'Orange' }} />}
           {props.live && week.mode === 'twoVTwo' && (week.duos ?? []).map((match) => <LiveFixture a={match.a} b={match.b} live={props.live!} me={me} name={name} />)}
-          {!props.live && (week.pairs ?? []).map((pair) => {
-            // The week's odds, once there is something to go on; The House's games have none.
-            const chance = pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5;
-            return (
-              <li class="fixture" data-me={pair.a === me || pair.b === me}>
-                <span class="fixture-name">{name(pair.a)}</span>{' '}
-                <span class="fixture-mid">
-                  {chance !== 0.5 && <span class="fixture-odds" data-fav={chance > 0.5}>{percent(chance)}</span>} <span class="fixture-vs">vs</span>{' '}
-                  {chance !== 0.5 && <span class="fixture-odds" data-fav={chance < 0.5}>{percent(1 - chance)}</span>}
-                </span>{' '}
-                <span class="fixture-name fixture-right">{name(pair.b)}</span>
-              </li>
-            );
-          })}
+          {!props.live &&
+            (week.pairs ?? []).map((pair) => {
+              // The week's odds, once there is something to go on; The House's games have none.
+              const chance = pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5;
+              return (
+                <li class="fixture" data-me={pair.a === me || pair.b === me}>
+                  <span class="fixture-name">{name(pair.a)}</span>{' '}
+                  <span class="fixture-mid">
+                    {chance !== 0.5 && (
+                      <span class="fixture-odds" data-fav={chance > 0.5}>
+                        {percent(chance)}
+                      </span>
+                    )}{' '}
+                    <span class="fixture-vs">vs</span>{' '}
+                    {chance !== 0.5 && (
+                      <span class="fixture-odds" data-fav={chance < 0.5}>
+                        {percent(1 - chance)}
+                      </span>
+                    )}
+                  </span>{' '}
+                  <span class="fixture-name fixture-right">{name(pair.b)}</span>
+                </li>
+              );
+            })}
           {week.mode === 'teamWeek' &&
             week.teams &&
             (['blue', 'orange'] as const).map((team) => (

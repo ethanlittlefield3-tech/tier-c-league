@@ -91,7 +91,11 @@ describe('9. Standings', () => {
     // Beers split off Alex first; then Maya's win over Sam settles the other two.
     const second = rankStandings(
       [row('sam', 100, 5), row('maya', 100, 5), row('alex', 100, 1)],
-      [{ a: 'maya', b: 'sam', result: 'a' }, { a: 'sam', b: 'alex', result: 'a' }, { a: 'alex', b: 'maya', result: 'a' }],
+      [
+        { a: 'maya', b: 'sam', result: 'a' },
+        { a: 'sam', b: 'alex', result: 'a' },
+        { a: 'alex', b: 'maya', result: 'a' },
+      ],
     );
     // Head-to-head among all three is level (one win each), so beers go first.
     expect(second.map((r) => [r.player, r.tieBreak])).toEqual([

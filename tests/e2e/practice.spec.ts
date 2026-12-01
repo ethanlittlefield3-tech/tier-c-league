@@ -110,10 +110,12 @@ test.describe('The practice week', () => {
     await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Feed', exact: true }).click();
     await page.getByRole('button', { name: /^Trash talk/ }).click();
     await page.getByRole('button', { name: 'Calculated.', exact: true }).click();
-    await expect.poll(async () => {
-      const ids = await listIds(request, `leagues/${league.id}/wall`);
-      return ids.length ? (await readDoc(request, `leagues/${league.id}/wall/${ids[0]}`))?.practice : null;
-    }).toBe(true);
+    await expect
+      .poll(async () => {
+        const ids = await listIds(request, `leagues/${league.id}/wall`);
+        return ids.length ? (await readDoc(request, `leagues/${league.id}/wall/${ids[0]}`))?.practice : null;
+      })
+      .toBe(true);
   });
 
   test('In a group-play mode, Game Day plays that mode: Team Week shows its board, blue against orange', async ({ page, request }) => {
@@ -132,7 +134,15 @@ test.describe('The practice week', () => {
     const dates = plan.docs.filter((doc) => doc.path.includes('/calendar/')).map((doc) => doc.path.split('/').at(-1)!);
     for (const date of dates.slice(0, 3)) {
       for (const player of [league.commish, 'maya']) {
-        await writeDoc(request, `leagues/${league.id}/seasons/practice/days/${player}_${date}`, { player, date, goals: { mind: true, body: player === 'maya', wildcard: false }, screenMinutes: 60, beers: 0, firstAt: new Date(), updatedAt: new Date() });
+        await writeDoc(request, `leagues/${league.id}/seasons/practice/days/${player}_${date}`, {
+          player,
+          date,
+          goals: { mind: true, body: player === 'maya', wildcard: false },
+          screenMinutes: 60,
+          beers: 0,
+          firstAt: new Date(),
+          updatedAt: new Date(),
+        });
       }
     }
     const { stdout } = await run(process.execPath, [job('weekly')], { env: { ...emulator, LEAGUE_ID: league.id, SEASON_ID: 'practice' } });

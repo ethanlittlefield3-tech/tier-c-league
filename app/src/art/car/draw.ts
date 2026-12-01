@@ -148,7 +148,7 @@ const BODIES: Record<string, Body> = {
     light: [179, 42],
     extra: `<path d="M2 47Q2 44 5 44L14 44L14 54L5 54Q2 54 2 51Z" fill="#e9eef5" stroke="${INK}" stroke-width="1.6"/><path d="M178 44L187 44Q190 44 190 47L190 51Q190 54 187 54L178 54Z" fill="#e9eef5" stroke="${INK}" stroke-width="1.6"/>`,
   },
-// The joke bodies (ruling R23), each from a shame badge or a silly one.
+  // The joke bodies (ruling R23), each from a shame badge or a silly one.
   // A porta-potty, on wheels, with a crescent-moon vent and the door taken.
   portaPotty: {
     shape: 'M58 56L58 -6Q58 -14 66 -14L134 -14Q142 -14 142 -6L142 56Z',
@@ -383,10 +383,12 @@ function wheel(kind: string, cx: number, cy: number, r: number, id: string): str
         return `<rect x="${x - 1.4}" y="${y - 0.5}" width="2.8" height="1" rx="0.5" fill="${['#ffd21f', '#1f8bff', '#ffffff', '#2fd06a'][i % 4]}" transform="rotate(${i * 47} ${x} ${y})"/>`;
       }).join('')}<circle cx="${cx}" cy="${cy}" r="${n(r * 0.3)}" fill="${INK}" stroke="#b07d4a" stroke-width="1.2"/>`;
     case 'pepperoni':
-      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d9a066" stroke="${INK}" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${n(r * 0.8)}" fill="#ffd56b"/>${[0, 72, 144, 216, 288].map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        return `<circle cx="${n(cx + Math.cos(a) * r * 0.45)}" cy="${n(cy + Math.sin(a) * r * 0.45)}" r="${n(r * 0.16)}" fill="#c4232c"/>`;
-      }).join('')}<circle cx="${cx}" cy="${cy}" r="${n(r * 0.14)}" fill="#c4232c"/><path d="M${cx} ${n(cy - r * 0.8)}V${n(cy + r * 0.8)}M${n(cx - r * 0.8)} ${cy}H${n(cx + r * 0.8)}" stroke="#e8b36a" stroke-width="0.8" opacity="0.8"/>`;
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d9a066" stroke="${INK}" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${n(r * 0.8)}" fill="#ffd56b"/>${[0, 72, 144, 216, 288]
+        .map((deg) => {
+          const a = (deg * Math.PI) / 180;
+          return `<circle cx="${n(cx + Math.cos(a) * r * 0.45)}" cy="${n(cy + Math.sin(a) * r * 0.45)}" r="${n(r * 0.16)}" fill="#c4232c"/>`;
+        })
+        .join('')}<circle cx="${cx}" cy="${cy}" r="${n(r * 0.14)}" fill="#c4232c"/><path d="M${cx} ${n(cy - r * 0.8)}V${n(cy + r * 0.8)}M${n(cx - r * 0.8)} ${cy}H${n(cx + r * 0.8)}" stroke="#e8b36a" stroke-width="0.8" opacity="0.8"/>`;
     case 'square':
       return `<rect x="${n(cx - r)}" y="${n(cy - r)}" width="${2 * r}" height="${2 * r}" rx="2" fill="#0c1122" stroke="${INK}" stroke-width="2.4"/><rect x="${n(cx - r * 0.55)}" y="${n(cy - r * 0.55)}" width="${n(r * 1.1)}" height="${n(r * 1.1)}" fill="url(#${id}-rim)" stroke="${INK}" stroke-width="1.2"/>${hub('#ffcf3f')}`;
     case 'tpRoll':
@@ -407,28 +409,49 @@ function boost(kind: string, [x, y]: [number, number], team: 'blue' | 'orange', 
     case 'gold':
       return flame('#fffbe0', '#ffcf3f', '#b07d00') + [0, 1, 2, 3].map((i) => `<circle cx="${x - 20 - i * 14}" cy="${y + (i % 2 ? -10 : 9)}" r="1.6" fill="#ffe27a"/>`).join('');
     case 'ghost':
-      return [0, 1, 2].map((i) => `<path d="M${x} ${y - 4 + i * 4}C${x - 20} ${y - 14 + i * 6} ${x - 40} ${y + 6 + i * 3} ${x - 64} ${y - 6 + i * 6}" fill="none" stroke="#ffffff" stroke-width="${4 - i}" stroke-linecap="round" opacity="${0.55 - i * 0.12}"/>`).join('');
+      return [0, 1, 2]
+        .map((i) => `<path d="M${x} ${y - 4 + i * 4}C${x - 20} ${y - 14 + i * 6} ${x - 40} ${y + 6 + i * 3} ${x - 64} ${y - 6 + i * 6}" fill="none" stroke="#ffffff" stroke-width="${4 - i}" stroke-linecap="round" opacity="${0.55 - i * 0.12}"/>`)
+        .join('');
     case 'phoenix':
       return flame('#fff3b8', '#ff8a1e', '#e0242f', 0, 78, 11) + [0, 1, 2].map((i) => `<path d="M${x - 24 - i * 16} ${y - 4}q-8 -10 -14 -6q6 2 4 8z" fill="#ff5a2a" opacity="0.85"/>`).join('');
     case 'hotStreak':
       return flame('#fff1e0', '#ff5a2a', '#e0242f') + [0, 1, 2].map((i) => `<path d="M${x - 10} ${y - 8 + i * 8}H${x - 58 - i * 6}" stroke="#ff9a5a" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>`).join('');
     case 'jet':
-      return [0, 1].map((i) => `<path d="M${x} ${y - 3 + i * 6}H${x - 90}" stroke="#ffffff" stroke-width="${2.6 - i}" stroke-linecap="round" opacity="${0.9 - i * 0.3}"/>`).join('') + `<circle cx="${x - 2}" cy="${y}" r="4" fill="#bfe6ff" opacity="0.9"/>`;
+      return (
+        [0, 1].map((i) => `<path d="M${x} ${y - 3 + i * 6}H${x - 90}" stroke="#ffffff" stroke-width="${2.6 - i}" stroke-linecap="round" opacity="${0.9 - i * 0.3}"/>`).join('') + `<circle cx="${x - 2}" cy="${y}" r="4" fill="#bfe6ff" opacity="0.9"/>`
+      );
     case 'twinTurbo':
       return flame(hot, warm, cool, -6, 64, 6) + flame(hot, warm, cool, 6, 64, 6);
     // The joke boost trails (ruling R23).
     case 'gasLeak':
-      return [0, 1, 2, 3].map((i) => `<g opacity="${n(0.85 - i * 0.15)}"><circle cx="${x - 14 - i * 18}" cy="${y + (i % 2 ? -3 : 3)}" r="${6 + i * 2}" fill="#7ed957"/><circle cx="${x - 20 - i * 18}" cy="${y - 4 + (i % 2 ? -3 : 3)}" r="${4 + i * 1.5}" fill="#a8f07a"/></g>`).join('') + `<path d="M${x - 30} ${y - 16}q3 -4 6 0t6 0M${x - 58} ${y + 16}q3 -4 6 0t6 0" fill="none" stroke="#5aa83a" stroke-width="1.4" stroke-linecap="round"/>`;
+      return (
+        [0, 1, 2, 3]
+          .map(
+            (i) =>
+              `<g opacity="${n(0.85 - i * 0.15)}"><circle cx="${x - 14 - i * 18}" cy="${y + (i % 2 ? -3 : 3)}" r="${6 + i * 2}" fill="#7ed957"/><circle cx="${x - 20 - i * 18}" cy="${y - 4 + (i % 2 ? -3 : 3)}" r="${4 + i * 1.5}" fill="#a8f07a"/></g>`,
+          )
+          .join('') + `<path d="M${x - 30} ${y - 16}q3 -4 6 0t6 0M${x - 58} ${y + 16}q3 -4 6 0t6 0" fill="none" stroke="#5aa83a" stroke-width="1.4" stroke-linecap="round"/>`
+      );
     case 'suds':
       return [0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${x - 12 - i * 13}" cy="${y + ((i * 7) % 5) * 3 - 6}" r="${3 + (i % 3) * 2}" fill="#d6fbff" fill-opacity="0.25" stroke="#ffffff" stroke-width="1.2" opacity="${n(0.95 - i * 0.1)}"/>`).join('');
     case 'cashCannon':
-      return [0, 1, 2, 3].map((i) => `<g transform="rotate(${(i % 2 ? 1 : -1) * (12 + i * 6)} ${x - 18 - i * 18} ${y})"><rect x="${x - 26 - i * 18}" y="${y - 4}" width="16" height="8" rx="1" fill="#2fd06a" stroke="#0f6a32" stroke-width="1"/><text x="${x - 18 - i * 18}" y="${y + 2.4}" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="6" fill="#0f6a32">$</text></g>`).join('');
+      return [0, 1, 2, 3]
+        .map(
+          (i) =>
+            `<g transform="rotate(${(i % 2 ? 1 : -1) * (12 + i * 6)} ${x - 18 - i * 18} ${y})"><rect x="${x - 26 - i * 18}" y="${y - 4}" width="16" height="8" rx="1" fill="#2fd06a" stroke="#0f6a32" stroke-width="1"/><text x="${x - 18 - i * 18}" y="${y + 2.4}" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="6" fill="#0f6a32">$</text></g>`,
+        )
+        .join('');
     case 'skullSmoke':
-      return `<path d="M${x} ${y - 6}Q${x - 40} ${y - 14} ${x - 80} ${y}Q${x - 40} ${y + 14} ${x} ${y + 6}Z" fill="#a9b4c8" opacity="0.35"/>` + [0, 1, 2].map((i) => {
-        const sx = x - 22 - i * 22;
-        const sy = y + (i % 2 ? -4 : 4);
-        return `<g opacity="${n(0.95 - i * 0.2)}"><path d="M${sx - 5} ${sy}q0 -6 5 -6q5 0 5 6q0 3 -2 3v2h-6v-2q-2 0 -2 -3z" fill="#e9eef5" stroke="${INK}" stroke-width="0.8"/><circle cx="${sx - 2}" cy="${sy - 1}" r="1.2" fill="${INK}"/><circle cx="${sx + 2}" cy="${sy - 1}" r="1.2" fill="${INK}"/></g>`;
-      }).join('');
+      return (
+        `<path d="M${x} ${y - 6}Q${x - 40} ${y - 14} ${x - 80} ${y}Q${x - 40} ${y + 14} ${x} ${y + 6}Z" fill="#a9b4c8" opacity="0.35"/>` +
+        [0, 1, 2]
+          .map((i) => {
+            const sx = x - 22 - i * 22;
+            const sy = y + (i % 2 ? -4 : 4);
+            return `<g opacity="${n(0.95 - i * 0.2)}"><path d="M${sx - 5} ${sy}q0 -6 5 -6q5 0 5 6q0 3 -2 3v2h-6v-2q-2 0 -2 -3z" fill="#e9eef5" stroke="${INK}" stroke-width="0.8"/><circle cx="${sx - 2}" cy="${sy - 1}" r="1.2" fill="${INK}"/><circle cx="${sx + 2}" cy="${sy - 1}" r="1.2" fill="${INK}"/></g>`;
+          })
+          .join('')
+      );
     case 'spotlight':
       return `<linearGradient id="${id}-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffbe0" stop-opacity="0.9"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient><path d="M${x} ${y - 4}L${x - 80} ${y - 22}L${x - 80} ${y + 22}L${x} ${y + 4}Z" fill="url(#${id}-beam)"/>`;
     default:
@@ -483,7 +506,10 @@ function decal(kind: string, { x1, x2, y1, y2 }: Body['band']): string {
     case 'joker':
       return `<rect x="${door - 8}" y="${mid - 10}" width="16" height="20" rx="2" fill="#ffffff" stroke="${INK}" stroke-width="1.2" transform="rotate(-10 ${door} ${mid})"/><path d="M${door} ${mid - 5}L${door + 4} ${mid}L${door} ${mid + 5}L${door - 4} ${mid}Z" fill="#e0242f" transform="rotate(-10 ${door} ${mid})"/>`;
     case 'checkered':
-      return Array.from({ length: Math.floor((x2 - x1) / 6) }, (_, i) => `<rect x="${x1 + i * 6}" y="${(i % 2) * 4 + y1 + 2}" width="6" height="4" fill="#ffffff"/><rect x="${x1 + i * 6}" y="${((i + 1) % 2) * 4 + y1 + 2}" width="6" height="4" fill="#0b0e17"/>`).join('');
+      return Array.from(
+        { length: Math.floor((x2 - x1) / 6) },
+        (_, i) => `<rect x="${x1 + i * 6}" y="${(i % 2) * 4 + y1 + 2}" width="6" height="4" fill="#ffffff"/><rect x="${x1 + i * 6}" y="${((i + 1) % 2) * 4 + y1 + 2}" width="6" height="4" fill="#0b0e17"/>`,
+      ).join('');
     case 'redStripe':
       return `<rect x="${x1}" y="${mid - 3}" width="${x2 - x1}" height="6" fill="#e0242f"/><rect x="${x1}" y="${mid + 4}" width="${x2 - x1}" height="1.6" fill="#ffffff"/>`;
     case 'cameraFlash':
@@ -493,7 +519,10 @@ function decal(kind: string, { x1, x2, y1, y2 }: Body['band']): string {
     case 'crown':
       return `<path d="M${door - 10} ${mid + 6}L${door - 11} ${mid - 6}L${door - 5} ${mid - 1}L${door} ${mid - 8}L${door + 5} ${mid - 1}L${door + 11} ${mid - 6}L${door + 10} ${mid + 6}Z" fill="#ffcf3f" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
     case 'fourLeaf':
-      return [0, 90, 180, 270].map((angle) => `<circle cx="${door}" cy="${mid - 4}" r="4" fill="#2fd06a" stroke="${INK}" stroke-width="0.8" transform="rotate(${angle} ${door} ${mid})"/>`).join('') + `<path d="M${door} ${mid}q2 6 6 8" fill="none" stroke="#1f7a42" stroke-width="1.4"/>`;
+      return (
+        [0, 90, 180, 270].map((angle) => `<circle cx="${door}" cy="${mid - 4}" r="4" fill="#2fd06a" stroke="${INK}" stroke-width="0.8" transform="rotate(${angle} ${door} ${mid})"/>`).join('') +
+        `<path d="M${door} ${mid}q2 6 6 8" fill="none" stroke="#1f7a42" stroke-width="1.4"/>`
+      );
     case 'squad':
       return [-8, 0, 8].map((dx, i) => `<circle cx="${door + dx}" cy="${mid}" r="4.5" fill="${['#1f8bff', '#ffffff', '#ff8a1e'][i]}" stroke="${INK}" stroke-width="1"/>`).join('');
     case 'wantedPoster':
@@ -667,7 +696,9 @@ function trailStyle(style: string, color: string, [x, y]: [number, number]): str
     case 'rings':
       return [0, 1, 2].map((i) => `<ellipse cx="${x - 22 - i * 22}" cy="${y}" rx="${4 + i * 2}" ry="${8 + i * 3}" fill="none" stroke="${color}" stroke-width="${2.2 - i * 0.5}" opacity="${n(0.9 - i * 0.25)}"/>`).join('');
     case 'flames':
-      return [-6, 0, 6].map((dy, i) => `<path d="M${x} ${y + dy - 2}L${x - 30 - i * 6} ${y + dy - 6}L${x - 22 - i * 6} ${y + dy}L${x - 44 - i * 8} ${y + dy + 1}L${x - 20} ${y + dy + 4}L${x} ${y + dy + 2}Z" fill="${color}" opacity="${n(0.75 - i * 0.15)}"/>`).join('');
+      return [-6, 0, 6]
+        .map((dy, i) => `<path d="M${x} ${y + dy - 2}L${x - 30 - i * 6} ${y + dy - 6}L${x - 22 - i * 6} ${y + dy}L${x - 44 - i * 8} ${y + dy + 1}L${x - 20} ${y + dy + 4}L${x} ${y + dy + 2}Z" fill="${color}" opacity="${n(0.75 - i * 0.15)}"/>`)
+        .join('');
     default:
       return '';
   }

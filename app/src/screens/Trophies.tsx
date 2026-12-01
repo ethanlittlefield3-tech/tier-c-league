@@ -62,7 +62,11 @@ export function TrophyCase(props: { me: Me; name: (player: string) => string; /*
                     <Cup />
                     <span class="trophy-name">{trophy.name}</span>
                     <span class="trophy-who">
-                      {won ? `${won.winners.map(props.name).join(' and ')}${VALUE[trophy.id](won.value) ? `, ${VALUE[trophy.id](won.value)}` : ''}` : PLAYOFF_TROPHIES.includes(trophy.id) && props.playoffsPending === id ? 'Decided in the playoffs' : 'Nobody this season'}
+                      {won
+                        ? `${won.winners.map(props.name).join(' and ')}${VALUE[trophy.id](won.value) ? `, ${VALUE[trophy.id](won.value)}` : ''}`
+                        : PLAYOFF_TROPHIES.includes(trophy.id) && props.playoffsPending === id
+                          ? 'Decided in the playoffs'
+                          : 'Nobody this season'}
                     </span>
                   </li>
                 );

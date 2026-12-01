@@ -12,11 +12,7 @@ const TROUBLE: Record<Trouble, string> = {
   refused: 'The league did not accept that.',
 };
 
-type Pending =
-  | { kind: 'settle'; id: string; label: string }
-  | { kind: 'week'; id: string; label: string }
-  | { kind: 'dare'; id: string; label: string }
-  | { kind: 'starter'; index: number; off: boolean; label: string };
+type Pending = { kind: 'settle'; id: string; label: string } | { kind: 'week'; id: string; label: string } | { kind: 'dare'; id: string; label: string } | { kind: 'starter'; index: number; off: boolean; label: string };
 
 /**
  * Commish tools, weeks and moderation (SCOPE.md, "Commish tools"): settle a
@@ -158,10 +154,10 @@ export function CommishModeration(props: { me: Me; seasonId: string }) {
               {pending.kind === 'settle'
                 ? `Settle ${pending.label} now?`
                 : pending.kind === 'week'
-                ? `Unlock ${pending.label}?`
-                : pending.kind === 'starter'
-                  ? `${pending.off ? 'Put back' : 'Take off'} "${pending.label}"?`
-                  : `Take ${pending.label} off the Wheel?`}
+                  ? `Unlock ${pending.label}?`
+                  : pending.kind === 'starter'
+                    ? `${pending.off ? 'Put back' : 'Take off'} "${pending.label}"?`
+                    : `Take ${pending.label} off the Wheel?`}
             </strong>
           </p>
           <Field id="moderation-reason" label="Reason" value={reason} onInput={setReason} maxLength={500} help="Everyone sees it in the league log." />

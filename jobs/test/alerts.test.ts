@@ -36,7 +36,10 @@ function run(now: number, extra: Partial<AlertInput> = {}): AlertInput {
     ...extra,
   };
 }
-const keys = (input: AlertInput) => alertsDue(input).map((alert) => `${alert.player}:${alert.key}`).sort();
+const keys = (input: AlertInput) =>
+  alertsDue(input)
+    .map((alert) => `${alert.player}:${alert.key}`)
+    .sort();
 
 describe('Alerts: daily', () => {
   it('At 9 pm, everyone who has not logged today is reminded; a run that missed 9 pm still catches it in its window', () => {
@@ -52,7 +55,10 @@ describe('Alerts: daily', () => {
     // Full Boost already used this week, and both Rule Ones used: no such reminders.
     const spent = run(at('2027-01-14', 11, 5), {
       logged: { 'maya_2027-01-13': { goals: goals(true, false, true), screenMinutes: 30 } },
-      kit: [{ player: 'maya', item: 'fullBoost', period: 'w02', date: '2027-01-12' }, { player: 'alex', item: 'ruleOne', date: '2027-01-05' }],
+      kit: [
+        { player: 'maya', item: 'fullBoost', period: 'w02', date: '2027-01-12' },
+        { player: 'alex', item: 'ruleOne', date: '2027-01-05' },
+      ],
     });
     expect(keys(spent)).toEqual(['alex:lastcall-2027-01-13']);
   });
@@ -70,12 +76,19 @@ describe('Alerts: daily', () => {
 
   it("On Monday at 9 am, everyone hears this week's rest day: Sunday, or the day they moved it to", () => {
     const input = run(at('2027-01-11', 9, 4), { kit: [{ player: 'maya', item: 'rest', period: 'w02', date: '2027-01-13' }] });
-    expect(alertsDue(input).map((alert) => `${alert.player}:${alert.title}`).sort()).toEqual(['alex:Rest day: Sun Jan 17', 'maya:Rest day: Wed Jan 13']);
+    expect(
+      alertsDue(input)
+        .map((alert) => `${alert.player}:${alert.title}`)
+        .sort(),
+    ).toEqual(['alex:Rest day: Sun Jan 17', 'maya:Rest day: Wed Jan 13']);
   });
 
   it("At 7 pm on the Sunday before a group-play week, everyone hears next week's mode and their part in it", () => {
     const sunday = at('2027-01-17', 19, 4);
-    const told = (nextWeek: AlertInput['nextWeek']) => alertsDue(run(sunday, { nextWeek })).filter((alert) => alert.key.startsWith('mode-')).map((alert) => [alert.player, alert.title, alert.body]);
+    const told = (nextWeek: AlertInput['nextWeek']) =>
+      alertsDue(run(sunday, { nextWeek }))
+        .filter((alert) => alert.key.startsWith('mode-'))
+        .map((alert) => [alert.player, alert.title, alert.body]);
     expect(told({ id: 'w03', week: 3, mode: 'teamWeek', teams: { blue: ['alex'], orange: ['maya'] } })).toEqual([
       ['alex', 'Next week: Team Week', "The league split in half, blue against orange. +3 each on the winning team. You're on Blue."],
       ['maya', 'Next week: Team Week', "The league split in half, blue against orange. +3 each on the winning team. You're on Orange."],
@@ -87,7 +100,7 @@ describe('Alerts: daily', () => {
     expect(alertsDue(run(at('2027-01-17', 18, 4), { nextWeek: { id: 'w03', week: 3, mode: 'alley' } })).filter((alert) => alert.key.startsWith('mode-'))).toEqual([]);
   });
 
-  it("At 8 am in a Rumble week, each player hears their item for the day", () => {
+  it('At 8 am in a Rumble week, each player hears their item for the day', () => {
     const rumbleDays = calendar.map((day) => ({ ...day, mode: 'rumble' }));
     const input = run(at('2027-01-13', 8, 4), { calendar: rumbleDays, rumbleItems: { '2027-01-13_alex': 'boot', '2027-01-13_maya': 'magnet' } });
     expect(alertsDue(input).map((alert) => [alert.player, alert.title, alert.body])).toEqual([
@@ -151,7 +164,7 @@ describe('Alerts: things that happen', () => {
     expect(alertsDue(run(now, { weeks: missed })).map((alert) => `${alert.player}:${alert.title}`)).toEqual(['maya:Your Demolition missed']);
   });
 
-  it("When a week goes final, each player hears their result with the MVP and Bust, and a spinner hears they spin", () => {
+  it('When a week goes final, each player hears their result with the MVP and Bust, and a spinner hears they spin', () => {
     const weeks = [
       {
         id: 'w02',
@@ -190,7 +203,15 @@ describe('Alerts: things that happen', () => {
   });
 
   it('A Bounty, Alley or Drop Shot result says how the mode went', () => {
-    const week = (id: string, n: number, alex: Record<string, unknown>, group?: { mode: string; target?: { kind: string } }) => ({ id, week: n, status: 'final', finalAt: now - 60_000, results: { alex: { opponent: 'GROUP', points: 30, opponentPoints: 0, ...alex } as never }, awards: { mvp: [], bust: [], wheel: [] }, ...(group ? { group } : {}) });
+    const week = (id: string, n: number, alex: Record<string, unknown>, group?: { mode: string; target?: { kind: string } }) => ({
+      id,
+      week: n,
+      status: 'final',
+      finalAt: now - 60_000,
+      results: { alex: { opponent: 'GROUP', points: 30, opponentPoints: 0, ...alex } as never },
+      awards: { mvp: [], bust: [], wheel: [] },
+      ...(group ? { group } : {}),
+    });
     const weeks = [
       week('w03', 3, { outcome: 'none', mode: 'bounty', bonus: 3, bounty: { counted: 9, broke: false, hit: true } }, { mode: 'bounty', target: { kind: 'hits' } }),
       week('w04', 4, { outcome: 'none', mode: 'bounty', bonus: 0, bounty: { counted: 0, broke: true, hit: false } }, { mode: 'bounty', target: { kind: 'dry' } }),
@@ -219,14 +240,23 @@ describe('Alerts: things that happen', () => {
   });
 
   it('A playoff round says so: a semifinal result comes as a playoff result', () => {
-    const weeks = [{ id: 'p01', week: 7, round: 'semi', status: 'final', finalAt: now - 60_000, results: { alex: { opponent: 'maya', points: 20, opponentPoints: 14, outcome: 'win' as const }, maya: { opponent: 'alex', points: 14, opponentPoints: 20, outcome: 'loss' as const } } }];
+    const weeks = [
+      {
+        id: 'p01',
+        week: 7,
+        round: 'semi',
+        status: 'final',
+        finalAt: now - 60_000,
+        results: { alex: { opponent: 'maya', points: 20, opponentPoints: 14, outcome: 'win' as const }, maya: { opponent: 'alex', points: 14, opponentPoints: 20, outcome: 'loss' as const } },
+      },
+    ];
     expect(alertsDue(run(now, { weeks })).map((alert) => [alert.player, alert.title, alert.body])).toEqual([
       ['alex', 'Playoffs: you won', '20–14 against Maya.'],
       ['maya', 'Playoffs: you lost', '14–20 against Alex.'],
     ]);
   });
 
-  it("The champion is news for everyone, with the finalist and who does the Season Dare", () => {
+  it('The champion is news for everyone, with the finalist and who does the Season Dare', () => {
     const news: AlertInput['news'] = [{ id: 'champion_s1', kind: 'champion', player: 'maya', at: now - 60_000, data: { season: 's1', finalist: 'alex', whiffLoser: 'alex' } }];
     expect(alertsDue(run(now, { news })).map((alert) => [alert.player, alert.category, alert.title, alert.body])).toEqual([
       ['alex', 'league', 'Maya won Season 1', 'Finalist: Alex. Alex was last in the Whiff Bowl and does the Season Dare.'],

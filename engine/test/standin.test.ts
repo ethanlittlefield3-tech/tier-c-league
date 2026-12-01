@@ -56,7 +56,7 @@ describe('A player added to a week after it started (ruling R45)', () => {
     expect(stand[MONDAY]).toEqual({ points: maya.cells[0]!.score!.total, beers: 0 });
   });
 
-  it("In the Alley a stand-in day never hits the wall, and in Bounty Week it adds nothing and breaks nothing", () => {
+  it('In the Alley a stand-in day never hits the wall, and in Bounty Week it adds nothing and breaks nothing', () => {
     const stood = withStandIns(casey, standInDays({ weeks, days: WEEK, cutoff, leaveOut: ['casey'] }));
     expect(alleyRace({ casey: stood.cells }).find((row) => row.player === 'casey')!.walls).toBe(0);
     const dry = bountyProgress({ kind: 'dry', date: MONDAY }, { casey: stood.cells });

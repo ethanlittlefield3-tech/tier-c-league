@@ -48,7 +48,13 @@ describe('Folding a player who joined late into the schedule (ruling R44)', () =
 
   it('Before kickoff, Week 1 changes too', () => {
     const result = foldIn({ members: members(5, 'p6'), circle: null, weeks: season(5), now: NOW })!;
-    expect(update(result, 'w01')).toMatchObject({ pairs: [{ a: 'p1', b: 'p2' }, { a: 'p3', b: 'p4' }, { a: 'p5', b: 'p6' }] });
+    expect(update(result, 'w01')).toMatchObject({
+      pairs: [
+        { a: 'p1', b: 'p2' },
+        { a: 'p3', b: 'p4' },
+        { a: 'p5', b: 'p6' },
+      ],
+    });
   });
 
   it('In 6, the newcomer and The House join the rotation: everyone still plays once a week, one player a week against The House', () => {
@@ -105,7 +111,6 @@ describe('Folding a player who joined late into the schedule (ruling R44)', () =
       expect(seats).toHaveLength(8);
     }
   });
-
 });
 
 describe('A newcomer in the week under way (ruling R45)', () => {
@@ -143,8 +148,23 @@ describe('A newcomer in the week under way (ruling R45)', () => {
     const result = foldIn({ members: members(5, 'p6'), circle: null, weeks, now: NOW })!;
     expect(update(result, 'w02')).toMatchObject({ duos: [{ a: ['p1', 'p2', 'p6'], b: ['p3', 'p4', 'p5'] }], roster: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], joined: { p6: NOW } });
     expect((update(result, 'w02') as { targets: Record<string, string[]> }).targets.p6).toEqual(['p3', 'p4', 'p5']);
-    const house = season(6, { started: 2, modes: { 2: 'twoVTwo' } }).map((week) => (week.id === 'w02' ? { ...week, duos: [{ a: ['p1', 'p2'], b: ['p3', 'p4'] }, { a: ['p5', 'p6'], b: [HOUSE] }] } : week));
-    expect(update(foldIn({ members: members(6, 'p7'), circle: null, weeks: house, now: NOW }), 'w02')).toMatchObject({ duos: [{ a: ['p1', 'p2'], b: ['p3', 'p4'] }, { a: ['p5', 'p6', 'p7'], b: [HOUSE] }] });
+    const house = season(6, { started: 2, modes: { 2: 'twoVTwo' } }).map((week) =>
+      week.id === 'w02'
+        ? {
+            ...week,
+            duos: [
+              { a: ['p1', 'p2'], b: ['p3', 'p4'] },
+              { a: ['p5', 'p6'], b: [HOUSE] },
+            ],
+          }
+        : week,
+    );
+    expect(update(foldIn({ members: members(6, 'p7'), circle: null, weeks: house, now: NOW }), 'w02')).toMatchObject({
+      duos: [
+        { a: ['p1', 'p2'], b: ['p3', 'p4'] },
+        { a: ['p5', 'p6', 'p7'], b: [HOUSE] },
+      ],
+    });
   });
 
   it('Bounty Week and the Alley under way: on the roster, from now', () => {

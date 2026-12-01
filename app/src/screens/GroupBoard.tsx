@@ -199,7 +199,16 @@ function BountyBoard(props: BoardProps) {
     <>
       <p class="group-target">{bountyText(target)}</p>
       <div class="group-bounty">
-        <div class="group-bar" data-broken={progress.broke.length > 0} role="progressbar" aria-label="The Bounty" aria-valuemin={0} aria-valuemax={progress.needed} aria-valuenow={progress.total} aria-valuetext={`${progress.total} of ${progress.needed}`}>
+        <div
+          class="group-bar"
+          data-broken={progress.broke.length > 0}
+          role="progressbar"
+          aria-label="The Bounty"
+          aria-valuemin={0}
+          aria-valuemax={progress.needed}
+          aria-valuenow={progress.total}
+          aria-valuetext={`${progress.total} of ${progress.needed}`}
+        >
           <span style={{ transform: `scaleX(${share})` }} />
         </div>
         <strong class="group-bounty-share">{Math.round(share * 100)}%</strong>
@@ -358,9 +367,7 @@ export function DropShotFloors(props: { mine: DayCell[]; theirs: DayCell[]; name
         You've landed {mine} hit{mine === 1 ? '' : 's'}; {props.name} has landed {theirs}.
         {live && (live.a[0]! > 0 || live.b[0]! > 0) ? ` As today stands, ${live.a[0]! > 0 ? `you land ${live.a[0]}` : `${props.name} lands ${live.b[0]}`} more at the lock.` : ''}
       </p>
-      <p class="fine-print">
-        Each day the higher score lands hits on the other floor equal to the margin, up to {RULES.dropShotDailyHits}. Each tile takes 2 hits. Most tiles broken by Sunday wins, then most hits, then fewer beers.
-      </p>
+      <p class="fine-print">Each day the higher score lands hits on the other floor equal to the margin, up to {RULES.dropShotDailyHits}. Each tile takes 2 hits. Most tiles broken by Sunday wins, then most hits, then fewer beers.</p>
     </section>
   );
 }

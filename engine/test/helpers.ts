@@ -1,12 +1,4 @@
-import {
-  scoreDay,
-  wallTimeToInstant,
-  type DayInput,
-  type DayLog,
-  type DayScore,
-  type Instant,
-  type SeasonClock,
-} from '../src/index.ts';
+import { scoreDay, wallTimeToInstant, type DayInput, type DayLog, type DayScore, type Instant, type SeasonClock } from '../src/index.ts';
 
 /** The season every timing test uses: Season 1 as proposed, 6 weeks from Monday, January 4, 2027. */
 export const SEASON: SeasonClock = {

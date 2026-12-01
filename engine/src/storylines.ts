@@ -50,7 +50,11 @@ export function storylines(weeks: readonly StoryWeek[], week: number): Story[] {
   const oneOnOne = (result: StoryResult | undefined) => result !== undefined && againstPlayer(result.opponent) && result.outcome !== 'none';
 
   /** A player's 1v1 outcomes before this week, oldest first. */
-  const pastOf = (player: string) => before.map((each) => each.results[player]).filter(oneOnOne).map((result) => result!.outcome);
+  const pastOf = (player: string) =>
+    before
+      .map((each) => each.results[player])
+      .filter(oneOnOne)
+      .map((result) => result!.outcome);
   const winsInARow = (outcomes: string[]) => {
     let count = 0;
     for (let at = outcomes.length - 1; at >= 0 && outcomes[at] === 'win'; at -= 1) count += 1;

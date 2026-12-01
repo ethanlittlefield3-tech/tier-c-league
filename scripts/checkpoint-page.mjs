@@ -41,7 +41,12 @@ const find = (prefix) => {
 
 const rulings = find('Rulings from the commish')
   .filter((l) => /^\| R\d/.test(l))
-  .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
+  .map((l) =>
+    l
+      .split('|')
+      .slice(1, -1)
+      .map((c) => c.trim()),
+  )
   .map(([id, , ruling, why]) => ({ id, ruling, why }));
 
 const callGroups = [];
@@ -53,7 +58,9 @@ for (const line of find('Calls I made')) {
 }
 const callCount = callGroups.reduce((n, g) => n + g.items.length, 0);
 
-const open = find('Still open').filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+const open = find('Still open')
+  .filter((l) => l.startsWith('- '))
+  .map((l) => l.slice(2));
 const headsUp = find('Things the commish should know')
   .map((l) => /^(\d+)\. (.+)$/.exec(l.trim()))
   .filter(Boolean)
@@ -77,13 +84,7 @@ function dayRow(day) {
   const facts = [];
   if (day.kind === 'noShow' || day.kind === 'restNoLog') facts.push('<span class="fact muted">Nothing logged</span>');
   else {
-    facts.push(
-      day.screenState === 'voided'
-        ? `<span class="fact struck">${esc(day.screen)} screen</span>`
-        : day.screen === null
-          ? '<span class="fact muted">No screen time</span>'
-          : `<span class="fact">${esc(day.screen)} screen</span>`,
-    );
+    facts.push(day.screenState === 'voided' ? `<span class="fact struck">${esc(day.screen)} screen</span>` : day.screen === null ? '<span class="fact muted">No screen time</span>' : `<span class="fact">${esc(day.screen)} screen</span>`);
     facts.push(`<span class="fact${day.beers ? '' : ' muted'}">${plural(day.beers, 'beer')}</span>`);
   }
   const tags = [];
@@ -131,9 +132,7 @@ function weekHtml(week, index) {
 </div>`;
     })
     .join('');
-  const bust = week.awards.bust.length
-    ? `${esc(names(week.awards.bust))}${week.awards.bustDrop !== null ? ` (${week.awards.bustDrop} below average)` : ''}`
-    : 'nobody';
+  const bust = week.awards.bust.length ? `${esc(names(week.awards.bust))}${week.awards.bustDrop !== null ? ` (${week.awards.bustDrop} below average)` : ''}` : 'nobody';
   const players = week.players
     .map(
       (p) => `<section class="player">

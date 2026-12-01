@@ -16,9 +16,17 @@ describe('The trophy case', () => {
   });
 
   it('Only the weekly job awards trophies: not a player, and not the commish', async () => {
-    await assertFails(dev3().doc(trophies).set({ season: 's1', name: 'Season 1', trophies: { leader: { winners: ['p3'], value: 999 } } }));
+    await assertFails(
+      dev3()
+        .doc(trophies)
+        .set({ season: 's1', name: 'Season 1', trophies: { leader: { winners: ['p3'], value: 999 } } }),
+    );
     await asJob((db) => db.doc(trophies).set({ season: 's1', name: 'Season 1', trophies: {} }));
-    await assertFails(dev1().doc(trophies).update({ trophies: { leader: { winners: ['p1'], value: 999 } } }));
+    await assertFails(
+      dev1()
+        .doc(trophies)
+        .update({ trophies: { leader: { winners: ['p1'], value: 999 } } }),
+    );
     await assertFails(dev1().doc(trophies).delete());
   });
 });

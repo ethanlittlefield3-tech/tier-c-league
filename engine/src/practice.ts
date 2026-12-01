@@ -80,7 +80,10 @@ export const PRACTICE_MODES: readonly PracticeMode[] = ['regular', ...GROUP_MODE
  * on the roster for 2v2 (whose duos the weekly job draws when the week
  * starts), Bounty Week (with the league-wide target) and the Alley.
  */
-export function practiceWeek(mode: PracticeMode, order: readonly string[]): {
+export function practiceWeek(
+  mode: PracticeMode,
+  order: readonly string[],
+): {
   pairs: { a: string; b: string }[];
   targets: Record<string, string[]>;
   teams?: { blue: string[]; orange: string[] };

@@ -129,7 +129,17 @@ export function demoDocs(input: DemoInput): SeedDoc[] {
     const id = `${league.commish}_${yesterday}_body`;
     docs.push({
       path: `${season}/receipts/${id}`,
-      data: { target: league.commish, date: yesterday, square: 'body', by: input.fakes[0].id, slot: `${period}_${input.fakes[0].id}_1`, requestedAt: new Date(now - 3_600_000), deadline: new Date(now + 8 * 3_600_000), proofAt: null, backedDownAt: null },
+      data: {
+        target: league.commish,
+        date: yesterday,
+        square: 'body',
+        by: input.fakes[0].id,
+        slot: `${period}_${input.fakes[0].id}_1`,
+        requestedAt: new Date(now - 3_600_000),
+        deadline: new Date(now + 8 * 3_600_000),
+        proofAt: null,
+        backedDownAt: null,
+      },
     });
     docs.push({ path: `${season}/receiptSlots/${period}_${input.fakes[0].id}_1`, data: { receipt: id } });
   }

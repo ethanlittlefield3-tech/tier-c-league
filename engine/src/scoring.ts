@@ -64,12 +64,7 @@ export function isValidBeers(beers: number): boolean {
 }
 
 export function isValidScreenMinutes(minutes: number): boolean {
-  return (
-    Number.isInteger(minutes) &&
-    minutes >= 0 &&
-    minutes <= RULES.screenMaxMinutes &&
-    minutes % RULES.screenStepMinutes === 0
-  );
+  return Number.isInteger(minutes) && minutes >= 0 && minutes <= RULES.screenMaxMinutes && minutes % RULES.screenStepMinutes === 0;
 }
 
 /**
@@ -360,8 +355,7 @@ export function scoreDay(input: DayInput, options: ScoreOptions = {}): DayScore 
   const rumblePoints = items.reduce((total, item) => total + item.points, 0);
 
   const goalsAllIn = LANES.every((lane) => goals[lane] === 'hit' || goals[lane] === 'boosted' || goals[lane] === 'swappedIn');
-  const perfect =
-    kind === 'played' && goalsAllIn && screen.state === 'logged' && screen.points >= 0 && beers === 0;
+  const perfect = kind === 'played' && goalsAllIn && screen.state === 'logged' && screen.points >= 0 && beers === 0;
 
   // Step 6. Docks and corrections last, never doubled.
   return {

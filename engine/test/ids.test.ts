@@ -1,21 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CODE_ALPHABET,
-  dayId,
-  formatLeagueCode,
-  isLeagueCode,
-  isRecoveryKey,
-  kitId,
-  makeLeagueCode,
-  makeRecoveryKey,
-  normalizeLeagueCode,
-  normalizeRecoveryKey,
-  receiptId,
-  restId,
-  ruleOneId,
-  sealedDemolitionId,
-  weekPeriod,
-} from '../src/index.ts';
+import { CODE_ALPHABET, dayId, formatLeagueCode, isLeagueCode, isRecoveryKey, kitId, makeLeagueCode, makeRecoveryKey, normalizeLeagueCode, normalizeRecoveryKey, receiptId, restId, ruleOneId, sealedDemolitionId, weekPeriod } from '../src/index.ts';
 
 /** Bytes 0, 1, 2 ... so a test can see exactly which characters come out. */
 const counting = (length: number, from = 0) => Uint8Array.from({ length }, (_, i) => (from + i) % 256);

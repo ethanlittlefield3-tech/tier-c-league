@@ -17,8 +17,7 @@ async function inTheApp(page: Page, request: Parameters<typeof createLeague>[0],
 }
 
 /** The player id a key belongs to. */
-const playerOf = async (request: Parameters<typeof createLeague>[0], league: TestLeague, key: string) =>
-  String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
+const playerOf = async (request: Parameters<typeof createLeague>[0], league: TestLeague, key: string) => String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
 
 test.describe('The app frame', () => {
   test('Once in, the app opens on Game Day, with five tabs along the bottom: Game Day, Feed, League, Garage and Telemetry', async ({ page, request }) => {

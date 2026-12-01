@@ -155,12 +155,18 @@ export function earnedBadges(facts: BadgeFacts): string[] {
 
   // Streaks
   earn('hatTrick', longestRun(days, (day) => (day.rest ? 'skip' : day.perfect)) >= 3);
-  earn('perfectWeek', fullWeeks.some((week) => sixGoalDays(week) && goalDays(week).every((day) => day.perfect)));
+  earn(
+    'perfectWeek',
+    fullWeeks.some((week) => sixGoalDays(week) && goalDays(week).every((day) => day.perfect)),
+  );
   const checkIns = longestRun(days, (day) => (day.mark === 'skip' ? 'skip' : day.mark === 'in'));
   earn('ironStreak', checkIns >= 30);
   earn('century', checkIns >= 100);
   earn('earlyBird', longestRun(days, (day) => day.early) >= 7);
-  earn('cleanSheet', fullWeeks.some((week) => week.every((day) => !day.noShow && !day.ruleOne && day.screenMinutes !== null)));
+  earn(
+    'cleanSheet',
+    fullWeeks.some((week) => week.every((day) => !day.noShow && !day.ruleOne && day.screenMinutes !== null)),
+  );
 
   // Lanes
   const laneWeek = (lane: (typeof LANES)[number]) => fullWeeks.some((week) => sixGoalDays(week) && goalDays(week).every((day) => day.hit[lane]));
@@ -171,8 +177,14 @@ export function earnedBadges(facts: BadgeFacts): string[] {
 
   // Screen time
   earn('ghost', longestRun(days, (day) => day.screenMinutes !== null && day.screenMinutes < 60) >= 7);
-  earn('touchGrass', days.some((day) => day.screenMinutes !== null && day.screenMinutes < 30));
-  earn('monkMode', days.some((day) => day.screenMinutes === 0));
+  earn(
+    'touchGrass',
+    days.some((day) => day.screenMinutes !== null && day.screenMinutes < 30),
+  );
+  earn(
+    'monkMode',
+    days.some((day) => day.screenMinutes === 0),
+  );
   const averages = fullWeeks.map((week) => {
     const logged = week.filter((day) => day.screenMinutes !== null).map((day) => day.screenMinutes!);
     return logged.length ? logged.reduce((sum, minutes) => sum + minutes, 0) / logged.length : null;
@@ -196,8 +208,14 @@ export function earnedBadges(facts: BadgeFacts): string[] {
       return Boolean(friday?.logged && saturday?.logged && friday.beers === 0 && saturday.beers === 0);
     }),
   );
-  earn('brewmaster', facts.finishedSeasons.some((season) => season.mostBeers));
-  earn('happyHour', fullWeeks.some((week) => week.reduce((sum, day) => sum + day.beers, 0) >= 10));
+  earn(
+    'brewmaster',
+    facts.finishedSeasons.some((season) => season.mostBeers),
+  );
+  earn(
+    'happyHour',
+    fullWeeks.some((week) => week.reduce((sum, day) => sum + day.beers, 0) >= 10),
+  );
 
   // Matchups: 1v1 means against a player, not The House.
   const duels = weeks.filter((week) => week.opponent !== null);
@@ -211,25 +229,53 @@ export function earnedBadges(facts: BadgeFacts): string[] {
       return theirs.length > 0 && theirs.every((week) => week.outcome === 'win');
     }),
   );
-  earn('comeback', wins.some((week) => week.trailedThursday));
-  earn('blowout', wins.some((week) => week.margin >= 20));
-  earn('photoFinish', wins.some((week) => week.margin === 1));
-  earn('giantKiller', wins.some((week) => week.beatLeader));
+  earn(
+    'comeback',
+    wins.some((week) => week.trailedThursday),
+  );
+  earn(
+    'blowout',
+    wins.some((week) => week.margin >= 20),
+  );
+  earn(
+    'photoFinish',
+    wins.some((week) => week.margin === 1),
+  );
+  earn(
+    'giantKiller',
+    wins.some((week) => week.beatLeader),
+  );
   const winsOver = new Map<string, number>();
   for (const week of wins) winsOver.set(week.opponent!, (winsOver.get(week.opponent!) ?? 0) + 1);
-  earn('rivalryKing', [...winsOver.values()].some((count) => count >= 5));
+  earn(
+    'rivalryKing',
+    [...winsOver.values()].some((count) => count >= 5),
+  );
   earn('payback', (facts.rematchesWon ?? 0) >= 1);
   earn('prophet', facts.bestPicker === true);
 
   // Group play: each from a feat in one week.
-  for (const feat of GROUP_FEATS) earn(feat, weeks.some((week) => week.feats?.includes(feat)));
+  for (const feat of GROUP_FEATS)
+    earn(
+      feat,
+      weeks.some((week) => week.feats?.includes(feat)),
+    );
 
   // Power-ups
   earn('demolisher', weeks.reduce((sum, week) => sum + week.demolitionsLanded, 0) >= 3);
-  earn('untouchable', days.some((day) => day.blocked > 0));
-  earn('airMail', days.some((day) => day.aerial && day.total >= 10));
+  earn(
+    'untouchable',
+    days.some((day) => day.blocked > 0),
+  );
+  earn(
+    'airMail',
+    days.some((day) => day.aerial && day.total >= 10),
+  );
   // Any week won counts here, The House's included.
-  earn('clutch', weeks.some((week) => week.outcome === 'win' && days.some((day) => day.season === week.season && day.period === week.period && day.ruleOne)));
+  earn(
+    'clutch',
+    weeks.some((week) => week.outcome === 'win' && days.some((day) => day.season === week.season && day.period === week.period && day.ruleOne)),
+  );
 
   // Social
   earn('trashTalker', facts.tauntsSent >= 50);
@@ -241,8 +287,14 @@ export function earnedBadges(facts: BadgeFacts): string[] {
   earn('foundingMember', seasons.has('s1'));
   earn('veteran', seasons.size >= 3);
   const perSeason = (count: (week: BadgeWeek) => boolean) => [...seasons].some((season) => weeks.filter((week) => week.season === season && count(week)).length >= 3);
-  earn('mvpMagnet', perSeason((week) => week.mvp));
-  earn('bustCollector', perSeason((week) => week.bust));
+  earn(
+    'mvpMagnet',
+    perSeason((week) => week.mvp),
+  );
+  earn(
+    'bustCollector',
+    perSeason((week) => week.bust),
+  );
   earn('wheelSurvivor', facts.daresCompleted >= 3);
   earn('grandChamp', facts.reachedGrandChamp);
   earn('finalist', facts.reachedFinal === true);

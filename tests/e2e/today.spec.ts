@@ -18,8 +18,7 @@ async function logScreen(page: Page, stepName: string, times: number) {
 }
 const HOUR = 3_600_000;
 
-const playerOf = async (request: APIRequestContext, league: TestLeague, key: string) =>
-  String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
+const playerOf = async (request: APIRequestContext, league: TestLeague, key: string) => String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
 
 /** A league in Week 2 of a season, with Riley joined, goals set, and on Today. */
 async function onToday(page: Page, request: APIRequestContext, options: { goals?: boolean } = {}) {

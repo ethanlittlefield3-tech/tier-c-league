@@ -1,22 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import {
-  MON2,
-  THU2,
-  TUE2,
-  WED2,
-  asJob,
-  assertFails,
-  assertSucceeds,
-  dayLog,
-  dayPath,
-  dev1,
-  dev2,
-  now,
-  seedLeague,
-  startEmulator,
-  stopEmulator,
-  stranger,
-} from './harness.ts';
+import { MON2, THU2, TUE2, WED2, asJob, assertFails, assertSucceeds, dayLog, dayPath, dev1, dev2, now, seedLeague, startEmulator, stopEmulator, stranger } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -81,8 +64,16 @@ describe('Logging a day', () => {
 
   it('The time a day was saved comes from the server, not the phone', async () => {
     const yesterday = new Date(Date.now() - 24 * 3_600_000);
-    await assertFails(dev2().doc(dayPath('p2', WED2)).set(dayLog('p2', WED2, { updatedAt: yesterday })));
-    await assertFails(dev2().doc(dayPath('p2', WED2)).set(dayLog('p2', WED2, { firstAt: yesterday })));
+    await assertFails(
+      dev2()
+        .doc(dayPath('p2', WED2))
+        .set(dayLog('p2', WED2, { updatedAt: yesterday })),
+    );
+    await assertFails(
+      dev2()
+        .doc(dayPath('p2', WED2))
+        .set(dayLog('p2', WED2, { firstAt: yesterday })),
+    );
   });
 });
 

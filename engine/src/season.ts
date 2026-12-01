@@ -7,18 +7,7 @@
  * disagree about when a day starts, locks, or stops taking a power-up.
  */
 
-import {
-  addDays,
-  dayEnd,
-  dayLock,
-  dayStart,
-  seasonDay,
-  wallTimeToInstant,
-  weekDates,
-  weekStart,
-  type DateStr,
-  type Instant,
-} from './calendar.ts';
+import { addDays, dayEnd, dayLock, dayStart, seasonDay, wallTimeToInstant, weekDates, weekStart, type DateStr, type Instant } from './calendar.ts';
 import { weekPeriod } from './ids.ts';
 import type { SeasonClock } from './kit.ts';
 import { LATE_REQUEST_HOUR } from './receipts.ts';

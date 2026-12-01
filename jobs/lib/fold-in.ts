@@ -64,7 +64,11 @@ const targetsOf = (pairs: readonly Pair[]) => {
 /** Whether anyone in the league is missing from any regular-season week: the job's quick check before reading the calendar. */
 export function anyMissing(members: readonly string[], weeks: readonly Pick<FoldWeek, 'phase' | 'pairs' | 'teams' | 'roster' | 'duos'>[]): boolean {
   const regular = weeks.filter((week) => week.phase !== 'playoff');
-  return members.some((player) => regular.some((week) => ![...week.pairs.flatMap((pair) => [pair.a, pair.b]), ...(week.teams ? [...week.teams.blue, ...week.teams.orange] : []), ...(week.roster ?? []), ...(week.duos ?? []).flatMap((match) => [...match.a, ...match.b])].includes(player)));
+  return members.some((player) =>
+    regular.some(
+      (week) => ![...week.pairs.flatMap((pair) => [pair.a, pair.b]), ...(week.teams ? [...week.teams.blue, ...week.teams.orange] : []), ...(week.roster ?? []), ...(week.duos ?? []).flatMap((match) => [...match.a, ...match.b])].includes(player),
+    ),
+  );
 }
 
 export function foldIn(input: {
@@ -131,10 +135,7 @@ export function foldIn(input: {
       const duos = current.duos.map((match) => ({ a: [...match.a], b: [...match.b] }));
       for (const player of missing) {
         // The smallest side of real players; on a tie, the one facing a House duo, then the first.
-        const sides = duos.flatMap((match) => [
-          { side: match.a, facesHouse: match.b.includes(HOUSE) },
-          ...(match.b.includes(HOUSE) ? [] : [{ side: match.b, facesHouse: false }]),
-        ]);
+        const sides = duos.flatMap((match) => [{ side: match.a, facesHouse: match.b.includes(HOUSE) }, ...(match.b.includes(HOUSE) ? [] : [{ side: match.b, facesHouse: false }])]);
         sides.sort((x, y) => x.side.length - y.side.length || Number(y.facesHouse) - Number(x.facesHouse));
         sides[0]!.side.push(player);
       }

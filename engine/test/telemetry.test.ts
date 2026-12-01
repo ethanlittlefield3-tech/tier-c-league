@@ -15,14 +15,7 @@ describe('Telemetry: your days, as habits', () => {
   });
 
   it('Where the points go, against a best normal day: each missed goal, screen time short of its best, each beer, and days with nothing logged', () => {
-    const stats = habitStats(
-      [
-        day(0, { goals: { mind: true, body: false, wildcard: true }, screenMinutes: 200, beers: 1 }),
-        day(1, null),
-        day(6, { goals: none, screenMinutes: 30, beers: 2 }, true),
-      ],
-      PAR,
-    );
+    const stats = habitStats([day(0, { goals: { mind: true, body: false, wildcard: true }, screenMinutes: 200, beers: 1 }), day(1, null), day(6, { goals: none, screenMinutes: 30, beers: 2 }, true)], PAR);
     // Day 1: one missed goal, 3h20 at par 3 scores 0 (3 short), a beer. Day 2: nothing logged, 6 short of +6 and down to -5: 11.
     // The rest day: screen time at its best, 2 beers.
     expect(stats.leaks).toEqual({ goals: 1, screen: 3, beers: 3, noShows: 11 });
@@ -31,9 +24,15 @@ describe('Telemetry: your days, as habits', () => {
   });
 
   it('Names the biggest leak, as points a week, and the weakest lane when it is missed goals', () => {
-    const goals = habitStats([0, 1, 2, 3, 4, 5].map((index) => day(index, { goals: { mind: true, body: index < 3, wildcard: false }, screenMinutes: 30, beers: 0 })), PAR);
+    const goals = habitStats(
+      [0, 1, 2, 3, 4, 5].map((index) => day(index, { goals: { mind: true, body: index < 3, wildcard: false }, screenMinutes: 30, beers: 0 })),
+      PAR,
+    );
     expect(biggestLeak(goals)).toEqual({ kind: 'goals', perWeek: 10.5, lane: 'wildcard' });
-    const screen = habitStats([0, 1, 2, 3, 4, 5].map((index) => day(index, { goals: all, screenMinutes: 330, beers: 0 })), PAR);
+    const screen = habitStats(
+      [0, 1, 2, 3, 4, 5].map((index) => day(index, { goals: all, screenMinutes: 330, beers: 0 })),
+      PAR,
+    );
     expect(biggestLeak(screen)).toMatchObject({ kind: 'screen', perWeek: 35 });
     expect(biggestLeak(habitStats([day(0, { goals: all, screenMinutes: 0, beers: 0 })], PAR))).toBeNull();
   });
@@ -48,7 +47,12 @@ describe('Telemetry: your days, as habits', () => {
 
 describe('Telemetry: your form, the one number', () => {
   it('Form is your rank measure as a score out of 100: your last 4 final weeks against the most each could score', () => {
-    expect(formScore([{ points: 39, max: 39 }, { points: 19.5, max: 39 }])).toBe(75);
+    expect(
+      formScore([
+        { points: 39, max: 39 },
+        { points: 19.5, max: 39 },
+      ]),
+    ).toBe(75);
     expect(formScore([1, 2, 3, 4, 5].map(() => ({ points: 26, max: 39 })))).toBe(67);
     expect(formScore([])).toBeNull();
   });

@@ -61,9 +61,7 @@ export function Reel(props: { title: string; text: string; file: string; draw: (
     <div class="reel" role="dialog" aria-modal="true" aria-labelledby="reel-title">
       <div class="reel-sheet">
         <h2 id="reel-title">{title}</h2>
-        <div class="reel-card">
-          {picture ? <img src={picture.url} alt={props.text} width={1080} height={1350} /> : <div class="waiting-ring" aria-label="Drawing the card" />}
-        </div>
+        <div class="reel-card">{picture ? <img src={picture.url} alt={props.text} width={1080} height={1350} /> : <div class="waiting-ring" aria-label="Drawing the card" />}</div>
         {note && (
           <p class="fine-print" role="status">
             {note}

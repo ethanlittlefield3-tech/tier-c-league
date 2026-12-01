@@ -41,9 +41,7 @@ export function DraftControls(props: { me: Me; seasonId: string; status: string;
   const league = useDoc<{ commish?: string }>(`leagues/${props.me.league}`);
   const modeVotes = useWhere<{ voter: string; ranking?: string[] }>(`leagues/${props.me.league}/seasons/${props.seasonId}/votes`, 'kind', 'modes');
   // Team Week won a slot in the group-play vote.
-  const teamWeek = Object.values(
-    groupWeekModes(props.groupWeeks ?? [], modeStandings(Object.fromEntries(modeVotes.docs.map((found) => [found.data.voter, found.data.ranking])), league.data?.commish ?? null)),
-  ).includes('teamWeek');
+  const teamWeek = Object.values(groupWeekModes(props.groupWeeks ?? [], modeStandings(Object.fromEntries(modeVotes.docs.map((found) => [found.data.voter, found.data.ranking])), league.data?.commish ?? null))).includes('teamWeek');
   const players = useAll<{ displayName?: string }>(`leagues/${props.me.league}/players`);
   const now = useNow(draft.data?.step === 'rivals' ? 1000 : 30_000);
   // The commish's phone makes a missed pick at random, here as well as on the Draft screen.
@@ -165,7 +163,12 @@ export function DraftControls(props: { me: Me; seasonId: string; status: string;
                 type="button"
                 class="btn btn-second"
                 disabled={busy}
-                onClick={() => run((api) => api.setVotesClose(props.me, props.seasonId, moreTime(), votesOpen ? `Gave goals and votes ${REVOTE_HOURS} more hours` : `Reopened goals and votes for ${REVOTE_HOURS} hours`), votesOpen ? 'More time given.' : 'Reopened.')}
+                onClick={() =>
+                  run(
+                    (api) => api.setVotesClose(props.me, props.seasonId, moreTime(), votesOpen ? `Gave goals and votes ${REVOTE_HOURS} more hours` : `Reopened goals and votes for ${REVOTE_HOURS} hours`),
+                    votesOpen ? 'More time given.' : 'Reopened.',
+                  )
+                }
               >
                 {votesOpen ? `Give ${REVOTE_HOURS} more hours` : `Reopen for ${REVOTE_HOURS} hours`}
               </button>

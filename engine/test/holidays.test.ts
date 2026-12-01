@@ -55,7 +55,7 @@ describe('Holiday events: Holiday Pass', () => {
     expect(points(log('---', '6:00', 1), { event: 'pass' })).toBe(0);
   });
 
-  it("Every goal still counts as missed on a no-show, so a Demolition lands, and docks still count", () => {
+  it('Every goal still counts as missed on a no-show, so a Demolition lands, and docks still count', () => {
     expect(points(null, { event: 'pass', demolitions: ['body'], adjustments: [-1] })).toBe(-3);
   });
 
@@ -68,7 +68,7 @@ describe('Holiday events: Holiday Pass', () => {
 });
 
 describe('Holiday events: on the calendar', () => {
-  it("Only the three events count: anything else on a calendar day is no event", () => {
+  it('Only the three events count: anything else on a calendar day is no event', () => {
     expect(holidayOf('double')).toBe('double');
     expect(holidayOf('dry')).toBe('dry');
     expect(holidayOf('pass')).toBe('pass');

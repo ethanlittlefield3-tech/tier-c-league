@@ -17,12 +17,19 @@ async function withFour(page: Page, request: APIRequestContext) {
   const key = await joinAs(page, league, 'Riley');
   const me = String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
   await setGoals(request, season, me, { mind: 'Read 20 pages', body: '10k steps', wildcard: 'No vaping' });
-  for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam'], ['jo', 'Jo'], ['kim', 'Kim'], ['lee', 'Lee']] as const) await addPlayer(request, league, season, id, name);
+  for (const [id, name] of [
+    ['maya', 'Maya'],
+    ['sam', 'Sam'],
+    ['jo', 'Jo'],
+    ['kim', 'Kim'],
+    ['lee', 'Lee'],
+  ] as const)
+    await addPlayer(request, league, season, id, name);
   return { league, season, me };
 }
 
 test.describe('The playoffs on the phone', () => {
-  test("In a semifinal, Today names your opponent, and the #1 seed has a second Full Boost that counts too", async ({ page, request }) => {
+  test('In a semifinal, Today names your opponent, and the #1 seed has a second Full Boost that counts too', async ({ page, request }) => {
     const { season, me } = await withFour(page, request);
     // This week is the semifinal round, and Riley is the #1 seed.
     for (const date of thisWeek(season).dates) await patchDoc(request, `${season.path}/calendar/${date}`, { period: 'p01', phase: 'playoff' });
@@ -30,7 +37,10 @@ test.describe('The playoffs on the phone', () => {
       size: 4,
       seeds: [me, 'maya', 'sam', 'jo'],
       outside: ['kim', 'lee'],
-      semis: [{ a: me, b: 'jo' }, { a: 'maya', b: 'sam' }],
+      semis: [
+        { a: me, b: 'jo' },
+        { a: 'maya', b: 'sam' },
+      ],
       final: null,
       suddenDeath: false,
       whiff: { pairs: [{ a: 'kim', b: 'lee' }], safe: [], racers: [], loser: null },
@@ -43,7 +53,11 @@ test.describe('The playoffs on the phone', () => {
       phase: 'playoff',
       round: 'semi',
       mode: 'regular',
-      pairs: [{ a: me, b: 'jo' }, { a: 'maya', b: 'sam' }, { a: 'kim', b: 'lee' }],
+      pairs: [
+        { a: me, b: 'jo' },
+        { a: 'maya', b: 'sam' },
+        { a: 'kim', b: 'lee' },
+      ],
       targets: { [me]: ['jo'], jo: [me], maya: ['sam'], sam: ['maya'], kim: ['lee'], lee: ['kim'] },
     });
     await button(page, "I've saved it").click();
@@ -51,7 +65,11 @@ test.describe('The playoffs on the phone', () => {
     await expect(page.locator('.mode-banner')).toContainText('You face Jo: the winner plays in the final.');
 
     await tile(page, 'fullBoost').click();
-    await page.locator('.power-boost-day').filter({ hasText: short(season.today) }).getByRole('button', { name: /Count Body/ }).click();
+    await page
+      .locator('.power-boost-day')
+      .filter({ hasText: short(season.today) })
+      .getByRole('button', { name: /Count Body/ })
+      .click();
     await expect(goal(page, 'body')).toHaveAttribute('data-state', 'boosted');
     const second = page.getByRole('group', { name: 'Your second Full Boost' });
     await expect(second).toContainText('As the #1 seed, you have a second Full Boost this round.');

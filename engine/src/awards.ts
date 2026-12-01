@@ -37,11 +37,7 @@ export function recentAverage(earlierWeeks: readonly number[]): number | null {
  * @param lines    Every real player's line for this week.
  * @param earlier  Each player's points in earlier weeks, oldest first.
  */
-export function weeklyAwards(
-  week: number,
-  lines: readonly WeekLine[],
-  earlier: Readonly<Record<string, readonly number[]>> = {},
-): Awards {
+export function weeklyAwards(week: number, lines: readonly WeekLine[], earlier: Readonly<Record<string, readonly number[]>> = {}): Awards {
   if (lines.length === 0) return { mvp: [], bust: [], bustDrop: null, wheel: [] };
 
   // MVP: most points, and fewer beers breaks a tie.
@@ -71,8 +67,7 @@ export function weeklyAwards(
       for (const points of recent) total += points;
       const drop = { numerator: total - line.points * recent.length, weeks: recent.length };
       if (drop.numerator <= 0) continue;
-      const versus =
-        biggest === null ? 1 : drop.numerator * biggest.weeks - biggest.numerator * drop.weeks;
+      const versus = biggest === null ? 1 : drop.numerator * biggest.weeks - biggest.numerator * drop.weeks;
       if (versus > 0) {
         biggest = drop;
         candidates = [line];

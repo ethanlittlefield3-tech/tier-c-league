@@ -45,7 +45,16 @@ export function reelCard(input: { league: string; weeks: readonly ReelWeek[]; we
     if (told.has(player) || result.outcome === 'none') continue;
     told.add(player);
     told.add(result.opponent);
-    const [first, second] = result.outcome === 'loss' ? [[result.opponent, result.opponentPoints], [player, result.points]] : [[player, result.points], [result.opponent, result.opponentPoints]];
+    const [first, second] =
+      result.outcome === 'loss'
+        ? [
+            [result.opponent, result.opponentPoints],
+            [player, result.points],
+          ]
+        : [
+            [player, result.points],
+            [result.opponent, result.opponentPoints],
+          ];
     results.push(`${input.name(String(first[0]))} ${points(Number(first[1]))}–${points(Number(second[1]))} ${input.name(String(second[0]))}`);
   }
   const settled = input.weeks.filter((each) => each.results).map((each) => ({ week: each.week, results: each.results! }));
@@ -53,13 +62,7 @@ export function reelCard(input: { league: string; weeks: readonly ReelWeek[]; we
   const mvpId = now.awards?.mvp[0] ?? null;
   const mvp = mvpId ? { name: input.name(mvpId), car: input.carOf(mvpId), points: now.results[mvpId]?.points ?? 0 } : null;
   const bust = now.awards?.bust[0] ? input.name(now.awards.bust[0]) : null;
-  const text = [
-    `${input.league}: Week ${input.week} highlights`,
-    ...(mvp ? [`MVP: ${mvp.name}, ${points(mvp.points)} points`] : []),
-    ...headlines,
-    ...results,
-    ...(bust ? [`Bust: ${bust}`] : []),
-  ].join('\n');
+  const text = [`${input.league}: Week ${input.week} highlights`, ...(mvp ? [`MVP: ${mvp.name}, ${points(mvp.points)} points`] : []), ...headlines, ...results, ...(bust ? [`Bust: ${bust}`] : [])].join('\n');
   return { league: input.league, week: input.week, mvp, bust, headlines, results, text };
 }
 

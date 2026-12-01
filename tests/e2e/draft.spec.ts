@@ -237,9 +237,7 @@ test.describe('The draft', () => {
     // More time: 12 hours on top of the 24.
     await panel.getByRole('button', { name: 'Give 12 more hours' }).click();
     await expect(panel.locator('.draft-votes-line')).toContainText(/close in 3[56] h/);
-    await expect
-      .poll(async () => Date.parse(String((await readDoc(request, `${season.path}/draft/state`))?.votesCloseAt)) - Date.now())
-      .toBeGreaterThan(35.5 * HOUR);
+    await expect.poll(async () => Date.parse(String((await readDoc(request, `${season.path}/draft/state`))?.votesCloseAt)) - Date.now()).toBeGreaterThan(35.5 * HOUR);
 
     // Then the commish closes them.
     await panel.getByRole('button', { name: 'Close goals and votes now' }).click();

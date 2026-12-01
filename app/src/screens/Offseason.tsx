@@ -69,9 +69,7 @@ export function Offseason(props: { me: Me; seasonId: string; season: { name?: st
               </button>
             </div>
             <p class="fine-print">
-              {commish
-                ? 'You run the league, so you stay. To leave, hand the commish role to someone first, in Commish tools.'
-                : 'Leaving keeps your car, badges and history, and the commish can bring you back in a later season.'}
+              {commish ? 'You run the league, so you stay. To leave, hand the commish role to someone first, in Commish tools.' : 'Leaving keeps your car, badges and history, and the commish can bring you back in a later season.'}
             </p>
           </>
         ) : (

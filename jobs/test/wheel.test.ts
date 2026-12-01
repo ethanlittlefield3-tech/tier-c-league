@@ -5,7 +5,10 @@ import { zoneClock } from '../../engine/src/clock.ts';
 const NY = 'America/New_York';
 const FINAL = Date.UTC(2027, 0, 19, 5); // Week 2 goes final: midnight on Tuesday Jan 19
 const pool = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-const rolls = (...values: number[]) => () => values.shift() ?? 0;
+const rolls =
+  (...values: number[]) =>
+  () =>
+    values.shift() ?? 0;
 
 describe("The Wheel's draws", () => {
   it('Only dares from the draft that stand go on the wheel: vetoed ones and old versions stay off', () => {

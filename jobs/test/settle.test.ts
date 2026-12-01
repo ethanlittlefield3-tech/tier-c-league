@@ -41,7 +41,15 @@ describe('Settling a week', () => {
 
   it('Each 1v1 is decided by points, the winner gets 5 more Season Points, and a draw gets 2 each', () => {
     const worse = { ...full, goals: { mind: true, body: true, wildcard: false } };
-    const due = settleDue({ ...base, pairs: [{ a: 'p1', b: 'p2' }, { a: 'p3', b: 'p4' }], players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full), p4: everyDay(full) }, now: SUNDAY_LOCK })!;
+    const due = settleDue({
+      ...base,
+      pairs: [
+        { a: 'p1', b: 'p2' },
+        { a: 'p3', b: 'p4' },
+      ],
+      players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full), p4: everyDay(full) },
+      now: SUNDAY_LOCK,
+    })!;
     // p1: 6 a day for 6 days plus a +3 rest day = 39. p2 loses a goal a day: 33.
     expect(due.results.p1).toMatchObject({ points: 39, outcome: 'win', bonus: 5, seasonPoints: 44 });
     expect(due.results.p2).toMatchObject({ points: 33, outcome: 'loss', bonus: 0, seasonPoints: 33 });
@@ -51,7 +59,15 @@ describe('Settling a week', () => {
 
   it('A bye week is played against The House, which scores the league average', () => {
     const worse = { ...full, goals: { mind: true, body: false, wildcard: false } };
-    const due = settleDue({ ...base, pairs: [{ a: 'p1', b: 'p2' }, { a: 'p3', b: 'HOUSE' }], players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full) }, now: SUNDAY_LOCK })!;
+    const due = settleDue({
+      ...base,
+      pairs: [
+        { a: 'p1', b: 'p2' },
+        { a: 'p3', b: 'HOUSE' },
+      ],
+      players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full) },
+      now: SUNDAY_LOCK,
+    })!;
     // The House is the average of p1 (39) and p2 (27): 33.
     expect(due.house).toEqual({ points: 33, beers: 0 });
     expect(due.results.p3).toMatchObject({ opponent: 'HOUSE', outcome: 'win' });
@@ -80,7 +96,16 @@ describe('Settling a week', () => {
 
   it('A player marked as left plays on as if they did nothing: every day is a no-show, their opponent wins, and they never take MVP, the Bust or the Wheel', () => {
     const worse = { ...full, goals: { mind: true, body: false, wildcard: false } };
-    const due = settleDue({ ...base, pairs: [{ a: 'p1', b: 'gone' }, { a: 'p2', b: 'p3' }], players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full) }, away: ['gone'], now: SUNDAY_LOCK })!;
+    const due = settleDue({
+      ...base,
+      pairs: [
+        { a: 'p1', b: 'gone' },
+        { a: 'p2', b: 'p3' },
+      ],
+      players: { p1: everyDay(full), p2: everyDay(worse), p3: everyDay(full) },
+      away: ['gone'],
+      now: SUNDAY_LOCK,
+    })!;
     // Six no-shows (-30) and a blank rest day (-3).
     expect(due.results.gone).toMatchObject({ points: -33, outcome: 'loss' });
     expect(due.results.p1).toMatchObject({ outcome: 'win' });

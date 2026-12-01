@@ -138,7 +138,10 @@ describe('A Rumble week', () => {
       earlier: {},
       now: AFTER,
       mode: 'rumble',
-      pairs: [{ a: 'a', b: 'b' }, { a: 'c', b: 'HOUSE' }],
+      pairs: [
+        { a: 'a', b: 'b' },
+        { a: 'c', b: 'HOUSE' },
+      ],
       players: { a: week(SIX), b: week(SIX), c: week(SIX) },
       rumble: rumbleData,
     })!;

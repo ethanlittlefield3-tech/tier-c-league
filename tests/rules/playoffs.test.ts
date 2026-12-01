@@ -19,7 +19,20 @@ async function playoffsUnderway() {
     await db.doc(`${season}/calendar/${RESET}`).set({ ...open, date: RESET, period: 'p02', phase: 'playoff', kind: 'reset', kit: [] });
     await db.doc(`${season}/calendar/${FINAL}`).set({ ...open, date: FINAL, period: 'p02', phase: 'playoff', kind: 'play' });
     await db.doc(`${season}/weeks/p01`).set({ week: 9, period: 'p01', phase: 'playoff', round: 'semi', mode: 'regular', pairs: [{ a: 'p1', b: 'p2' }], targets: { p1: ['p2'], p2: ['p1'] } });
-    await db.doc(bracket).set({ size: 4, seeds: ['p1', 'p2', 'p3'], outside: [], semis: [{ a: 'p1', b: null }, { a: 'p2', b: 'p3' }], final: null, suddenDeath: false, whiff: null, champion: null, finalist: null });
+    await db.doc(bracket).set({
+      size: 4,
+      seeds: ['p1', 'p2', 'p3'],
+      outside: [],
+      semis: [
+        { a: 'p1', b: null },
+        { a: 'p2', b: 'p3' },
+      ],
+      final: null,
+      suddenDeath: false,
+      whiff: null,
+      champion: null,
+      finalist: null,
+    });
     await db.doc(dayPath('p2', SEMI)).set({ ...dayLog('p2', SEMI), firstAt: new Date(), updatedAt: new Date() });
   });
 }
@@ -60,9 +73,21 @@ describe('Playing the playoffs', () => {
 
   it('The #1 seed gets a second Full Boost in the semifinal; nobody else does, and not in the final', async () => {
     const boost = (player: string, period: string, date: string) => ({ player, item: 'fullBoost2', period, date, lane: 'body', at: now() });
-    await assertSucceeds(dev1().doc(kitPath('p01_p1_fullBoost2')).set(boost('p1', 'p01', SEMI)));
-    await assertFails(dev2().doc(kitPath('p01_p2_fullBoost2')).set(boost('p2', 'p01', SEMI)));
-    await assertFails(dev1().doc(kitPath('p02_p1_fullBoost2')).set(boost('p1', 'p02', FINAL)));
+    await assertSucceeds(
+      dev1()
+        .doc(kitPath('p01_p1_fullBoost2'))
+        .set(boost('p1', 'p01', SEMI)),
+    );
+    await assertFails(
+      dev2()
+        .doc(kitPath('p01_p2_fullBoost2'))
+        .set(boost('p2', 'p01', SEMI)),
+    );
+    await assertFails(
+      dev1()
+        .doc(kitPath('p02_p1_fullBoost2'))
+        .set(boost('p1', 'p02', FINAL)),
+    );
     // It can be taken back until its day locks, like the first.
     await assertSucceeds(dev1().doc(kitPath('p01_p1_fullBoost2')).delete());
   });

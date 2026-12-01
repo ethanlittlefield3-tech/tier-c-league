@@ -18,10 +18,7 @@
   padding: 18px 14px 14px;
   border-radius: 22px;
   border: 1px solid rgba(196, 216, 255, 0.16);
-  background:
-    radial-gradient(80% 120% at 0% 0%, rgba(31, 139, 255, 0.28), transparent 60%),
-    radial-gradient(80% 120% at 100% 0%, rgba(255, 138, 30, 0.24), transparent 60%),
-    linear-gradient(180deg, #13245a, #0a1330);
+  background: radial-gradient(80% 120% at 0% 0%, rgba(31, 139, 255, 0.28), transparent 60%), radial-gradient(80% 120% at 100% 0%, rgba(255, 138, 30, 0.24), transparent 60%), linear-gradient(180deg, #13245a, #0a1330);
 }
 
 /* Both sides line up from the top, so the cars sit level even when one side has a nemesis tag. */

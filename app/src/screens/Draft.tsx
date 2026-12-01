@@ -70,14 +70,7 @@ function tally(votes: Vote[], player: string, lane: Lane, version: number | unde
 }
 
 /** Everyone's goals and how their votes ended, once the votes close. */
-function Results(props: {
-  members: string[];
-  rosters: { id: string; data: { goals?: Goals } }[];
-  votes: Vote[];
-  eligible: number;
-  name: (player: string) => string;
-  me: string;
-}) {
+function Results(props: { members: string[]; rosters: { id: string; data: { goals?: Goals } }[]; votes: Vote[]; eligible: number; name: (player: string) => string; me: string }) {
   const order = [props.me, ...props.members.filter((player) => player !== props.me)];
   return (
     <section class="panel" aria-labelledby="results-title">
@@ -193,11 +186,11 @@ export function Draft(props: { me: Me; onBack: () => void }) {
                 ? "Set your three goals, then vote on everyone else's. A goal vetoed by more than half the league needs new words."
                 : step === 'modes'
                   ? 'Rank the group-play modes. Goals and their votes stay open meanwhile.'
-                : step === 'done'
-                  ? 'The draft is done.'
-                  : step === 'dares'
-                    ? "Add one dare for the Wheel, and vote on everyone else's. A dare vetoed by more than half the league stays off the Wheel."
-                    : `The live draft has moved on to ${STEP[step ?? 'goals']}.`}
+                  : step === 'done'
+                    ? 'The draft is done.'
+                    : step === 'dares'
+                      ? "Add one dare for the Wheel, and vote on everyone else's. A dare vetoed by more than half the league stays off the Wheel."
+                      : `The live draft has moved on to ${STEP[step ?? 'goals']}.`}
             </p>
             {step === 'modes' && seasonId && groupWeeks.length > 0 && <ModeVote me={props.me} seasonId={seasonId} groupWeeks={groupWeeks} rankings={rankings} commish={league.data?.commish ?? null} />}
             {step !== 'goals' && step !== 'modes' && groupWeeks.length > 0 && Object.keys(rankings).length > 0 && (
@@ -239,9 +232,7 @@ export function Draft(props: { me: Me; onBack: () => void }) {
               />
             )}
             {draft.data.left && seasonId && <RivalPicks me={props.me} seasonId={seasonId} state={draft.data} name={name} isCommish={isCommish} />}
-            {(step === 'dares' || step === 'done') && seasonId && (
-              <Dares me={props.me} seasonId={seasonId} open={!closed} members={members} votes={votes.docs.map((found) => found.data as unknown as DareVote)} eligible={eligible} name={name} />
-            )}
+            {(step === 'dares' || step === 'done') && seasonId && <Dares me={props.me} seasonId={seasonId} open={!closed} members={members} votes={votes.docs.map((found) => found.data as unknown as DareVote)} eligible={eligible} name={name} />}
             {closed ? (
               <Results members={members} rosters={rosters.docs} votes={allVotes} eligible={eligible} name={name} me={props.me.player} />
             ) : (

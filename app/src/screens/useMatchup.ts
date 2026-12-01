@@ -61,10 +61,7 @@ export function useMatchup(me: Me, now: number) {
   // Rumble: each day's items, and the Boots revealed so far.
   const rumble = useRumble({ seasonPath, active: mode === 'rumble', days: week.docs.map((found) => found.data), me: me.player, opponent: opponentId, now });
   const lockedSoFar = week.docs.filter((found) => now >= found.data.lock).length;
-  const onMe = usePeek<{ target: string; date: string; lane: Lane }>(
-    seasonPath && period && opponentId ? `${seasonPath}/sealed/${period}_${opponentId}_demolition` : null,
-    lockedSoFar,
-  );
+  const onMe = usePeek<{ target: string; date: string; lane: Lane }>(seasonPath && period && opponentId ? `${seasonPath}/sealed/${period}_${opponentId}_demolition` : null, lockedSoFar);
 
   const loading = league.loading || season.loading || (seasonPath !== null && todayCal.loading) || week.loading || weekDoc.loading;
   const days = week.docs.map((found) => found.data);
@@ -84,7 +81,13 @@ export function useMatchup(me: Me, now: number) {
               ? [{ date: onMe.date, lane: onMe.lane }]
               : []
             : (weekDoc.data?.reveals ?? []).filter((hit) => hit.target === me.player).map((hit) => ({ date: hit.date, lane: hit.lane })),
-          adjustments: [...myChanges.docs.map((found) => found.data), ...receiptFixes(myReceipts.docs.map((found) => found.data), now)],
+          adjustments: [
+            ...myChanges.docs.map((found) => found.data),
+            ...receiptFixes(
+              myReceipts.docs.map((found) => found.data),
+              now,
+            ),
+          ],
           now,
           timeZone: season.data.timeZone,
           today: dates?.today,
@@ -98,15 +101,37 @@ export function useMatchup(me: Me, now: number) {
           logs: logsOf(theirDays.docs),
           kit: theirKit.docs.map((found) => found.data),
           demolitionsOn: mine ? [{ date: mine.date, lane: mine.lane }] : [],
-          adjustments: [...theirChanges.docs.map((found) => found.data), ...receiptFixes(theirReceipts.docs.map((found) => found.data), now)],
+          adjustments: [
+            ...theirChanges.docs.map((found) => found.data),
+            ...receiptFixes(
+              theirReceipts.docs.map((found) => found.data),
+              now,
+            ),
+          ],
           now,
           timeZone: season.data.timeZone,
           today: dates?.today,
         }
       : null;
   // In Rumble both weeks are scored together, with the items played.
-  const myBoots = mySealed.docs.map((found) => found.data).filter((play) => play.kind === 'boot' && play.lane).map((play) => ({ date: play.date, lane: play.lane }));
-  const rumbled = mode === 'rumble' && myInput && theirInput && opponentId ? rumbleWeek(myInput, theirInput, rumbleDraws(rumble, me.player, opponentId, myBoots, days.map((each) => each.date))) : null;
+  const myBoots = mySealed.docs
+    .map((found) => found.data)
+    .filter((play) => play.kind === 'boot' && play.lane)
+    .map((play) => ({ date: play.date, lane: play.lane }));
+  const rumbled =
+    mode === 'rumble' && myInput && theirInput && opponentId
+      ? rumbleWeek(
+          myInput,
+          theirInput,
+          rumbleDraws(
+            rumble,
+            me.player,
+            opponentId,
+            myBoots,
+            days.map((each) => each.date),
+          ),
+        )
+      : null;
   // Anyone added after the week started (ruling R45) scores The House's points on the days before, from everyone's days.
   const joined = weekDoc.data?.joined ?? null;
   const standingIn = !!joined && (me.player in joined || (opponentId !== null && opponentId in joined));

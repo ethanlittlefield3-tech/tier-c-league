@@ -80,7 +80,10 @@ test.describe('Settling a week, and the League tab', () => {
     await expect(schedule.locator('.result-awards')).toContainText('Wheel Maya');
     // Everyone's rank emblem is in the standings, and a name opens their card.
     await expect(page.locator('.standings tbody svg.standings-rank-badge')).toHaveCount(2);
-    await page.locator('.standings tbody').getByRole('button', { name: /^Maya, / }).click();
+    await page
+      .locator('.standings tbody')
+      .getByRole('button', { name: /^Maya, / })
+      .click();
     const card = page.getByRole('dialog', { name: 'Maya' });
     await expect(card.locator('.player-card-rank')).not.toHaveText('Unranked');
     // The showroom: Maya's car on the backdrop she picked.
@@ -177,9 +180,21 @@ test.describe('Settling a week, and the League tab', () => {
     const season = await startSeason(request, league);
     const key = await joinAs(page, league, 'Riley');
     const me = String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
-    for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam']] as const) await addPlayer(request, league, season, id, name);
+    for (const [id, name] of [
+      ['maya', 'Maya'],
+      ['sam', 'Sam'],
+    ] as const)
+      await addPlayer(request, league, season, id, name);
     const { period } = thisWeek(season);
-    await writeDoc(request, `${season.path}/weeks/${period}`, { week: 2, mode: 'regular', pairs: [{ a: 'maya', b: 'sam' }, { a: me, b: 'HOUSE' }], targets: { maya: ['sam'], sam: ['maya'], [me]: ['HOUSE'] } });
+    await writeDoc(request, `${season.path}/weeks/${period}`, {
+      week: 2,
+      mode: 'regular',
+      pairs: [
+        { a: 'maya', b: 'sam' },
+        { a: me, b: 'HOUSE' },
+      ],
+      targets: { maya: ['sam'], sam: ['maya'], [me]: ['HOUSE'] },
+    });
     await page.getByRole('button', { name: "I've saved it", exact: true }).click();
     await tab(page, 'League').click();
 

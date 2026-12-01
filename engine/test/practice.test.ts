@@ -66,7 +66,13 @@ describe('The practice week, in any mode', () => {
 
   it('A 1v1 mode (regular, Rumble, Drop Shot) pairs everyone off, the odd one out against The House', () => {
     for (const mode of ['regular', 'rumble', 'dropShot'] as const) {
-      expect(practiceWeek(mode, ['a', 'b', 'c'])).toEqual({ pairs: [{ a: 'a', b: 'b' }, { a: 'c', b: HOUSE }], targets: { a: ['b'], b: ['a'], c: [HOUSE] } });
+      expect(practiceWeek(mode, ['a', 'b', 'c'])).toEqual({
+        pairs: [
+          { a: 'a', b: 'b' },
+          { a: 'c', b: HOUSE },
+        ],
+        targets: { a: ['b'], b: ['a'], c: [HOUSE] },
+      });
     }
   });
 

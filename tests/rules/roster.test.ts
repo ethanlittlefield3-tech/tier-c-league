@@ -15,7 +15,7 @@ describe('Goals for the season', () => {
     await assertSucceeds(dev3().collection(`${season}/roster`).get());
   });
 
-  it('Someone outside the league cannot see anyone\'s goals', async () => {
+  it("Someone outside the league cannot see anyone's goals", async () => {
     await assertFails(stranger().doc(roster('p2')).get());
     await assertFails(stranger().collection(`${season}/roster`).get());
     await assertFails(visitor().doc(roster('p2')).get());
@@ -45,7 +45,7 @@ function edit(db: Db, player: string, goals: Record<string, unknown>, options: {
 const swapped = { mind: { text: 'Read 20 pages', version: 1 }, body: { text: 'A swim', version: 2 }, wildcard: { text: 'No vaping', version: 1 } };
 
 describe('The commish changing goals during the season', () => {
-  it('The commish changes a player\'s goals during the season, with an entry in the league log', async () => {
+  it("The commish changes a player's goals during the season, with an entry in the league log", async () => {
     await assertSucceeds(edit(dev1(), 'p2', swapped));
   });
 

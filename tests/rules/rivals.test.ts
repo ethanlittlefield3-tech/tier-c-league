@@ -15,7 +15,7 @@ describe('Rivalry records', () => {
     await assertFails(stranger().doc(profile).get());
   });
 
-  it('Only the weekly job writes them: nobody can change their own record, or anyone else\'s', async () => {
+  it("Only the weekly job writes them: nobody can change their own record, or anyone else's", async () => {
     await asJob((db) => db.doc(profile).update({ rivals: record }));
     await assertFails(dev2().doc(profile).update({ rivals: {} }));
     await assertFails(dev2().doc(profile).update({ 'rivals.p3.loss': 0 }));

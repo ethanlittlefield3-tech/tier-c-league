@@ -45,7 +45,7 @@ describe('Making the fast test league', () => {
     expect(at(`${season}/roster/${league.commish}`).goals).toBeTruthy();
   });
 
-  it("The fast clock only ever counts in a demo league, or a practice week the practice job made", () => {
+  it('The fast clock only ever counts in a demo league, or a practice week the practice job made', () => {
     expect(fastClockOf({ demo: true }, { fast: { startsAt: 5, dayMinutes: 8, bots: ['bot1'] } })).toEqual({ startsAt: 5, dayMinutes: 8, bots: ['bot1'] });
     expect(fastClockOf({}, { fast: { startsAt: 5, dayMinutes: 8, bots: ['bot1'] } })).toBeNull();
     expect(fastClockOf({}, { fast: { startsAt: 5, dayMinutes: 4 }, practice: true })).toEqual({ startsAt: 5, dayMinutes: 4, bots: [] });
@@ -146,17 +146,17 @@ describe('The made-up players', () => {
     expect(paths(botMoves(state(T + 2.4 * DAY)))).not.toContain('receipts/me_2027-01-06_body');
   });
 
-  it("A made-up player drawn for the Wheel spins it, proves the dare with a photo, and everyone else votes it counts", () => {
+  it('A made-up player drawn for the Wheel spins it, proves the dare with a photo, and everyone else votes it counts', () => {
     const draw = { id: 'w01_bot3_1', player: 'bot3', period: 'w01', drawnAt: T + 8 * DAY, dueAt: T + 14 * DAY };
     expect(botMoves(state(T + 8.1 * DAY, { draws: [draw] })).find((move) => move.path === 'spins/w01_bot3_1')).toBeUndefined();
     expect(botMoves(state(T + 8.3 * DAY, { draws: [draw] })).find((move) => move.path === 'spins/w01_bot3_1')?.data).toEqual({ player: 'bot3', period: 'w01', at: new Date(T + 8.3 * DAY), proofAt: null });
 
-    const spun = { 'w01_bot3_1': { at: T + 8.3 * DAY, proofAt: null } };
+    const spun = { w01_bot3_1: { at: T + 8.3 * DAY, proofAt: null } };
     const proving = botMoves(state(T + 8.7 * DAY, { draws: [draw], spins: spun }));
     expect(proving.find((move) => move.path === 'dareProofs/w01_bot3_1')?.data).toEqual({ photo: BOT_PHOTO, at: new Date(T + 8.7 * DAY) });
     expect(proving.find((move) => move.path === 'spins/w01_bot3_1')).toMatchObject({ merge: true, data: { proofAt: new Date(T + 8.7 * DAY) } });
 
-    const proven = { 'w01_bot3_1': { at: T + 8.3 * DAY, proofAt: T + 8.7 * DAY } };
+    const proven = { w01_bot3_1: { at: T + 8.3 * DAY, proofAt: T + 8.7 * DAY } };
     const voting = botMoves(state(T + 8.9 * DAY, { draws: [draw], spins: proven }));
     expect(paths(voting)).toEqual(expect.arrayContaining(['votes/bot1_proof_w01_bot3_1', 'votes/bot2_proof_w01_bot3_1']));
     expect(paths(voting)).not.toContain('votes/bot3_proof_w01_bot3_1');
@@ -166,7 +166,7 @@ describe('The made-up players', () => {
   it("They vote on the commish's dare proof too, but never spin for the commish", () => {
     const draw = { id: 'w01_me_1', player: 'me', period: 'w01', drawnAt: T + 8 * DAY, dueAt: T + 14 * DAY };
     expect(paths(botMoves(state(T + 9 * DAY, { draws: [draw] })))).not.toContain('spins/w01_me_1');
-    const proven = { 'w01_me_1': { at: T + 8.5 * DAY, proofAt: T + 8.8 * DAY } };
+    const proven = { w01_me_1: { at: T + 8.5 * DAY, proofAt: T + 8.8 * DAY } };
     expect(paths(botMoves(state(T + 9 * DAY, { draws: [draw], spins: proven })))).toEqual(expect.arrayContaining(['votes/bot1_proof_w01_me_1', 'votes/bot2_proof_w01_me_1', 'votes/bot3_proof_w01_me_1']));
   });
 

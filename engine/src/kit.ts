@@ -9,15 +9,7 @@
  * Boost can still be used on Monday morning, before Sunday locks at noon.
  */
 
-import {
-  addDays,
-  dayLock,
-  dayStart,
-  seasonDay,
-  weekStart,
-  type DateStr,
-  type Instant,
-} from './calendar.ts';
+import { addDays, dayLock, dayStart, seasonDay, weekStart, type DateStr, type Instant } from './calendar.ts';
 
 export interface SeasonClock {
   /** The kickoff Monday. */
@@ -56,18 +48,11 @@ export function ruleOneIssueWeeks(regularWeeks: number): number[] {
 
 /** How many Rule Ones a player has been handed so far. Unused ones carry to the end of the season. */
 export function ruleOnesIssued(season: SeasonClock, now: Instant): number {
-  return ruleOneIssueWeeks(season.regularWeeks).filter(
-    (week) => now >= weekStart(season.kickoff, week, season.timeZone),
-  ).length;
+  return ruleOneIssueWeeks(season.regularWeeks).filter((week) => now >= weekStart(season.kickoff, week, season.timeZone)).length;
 }
 
 /** Declare from the start of the day until it locks at 12:00 pm the next day. Regular season only. */
-export function canDeclareRuleOne(
-  season: SeasonClock,
-  target: DateStr,
-  now: Instant,
-  state: { used: number },
-): Verdict {
+export function canDeclareRuleOne(season: SeasonClock, target: DateStr, now: Instant, state: { used: number }): Verdict {
   if (regularWeekOf(season, target) === null) return no('Rule One works in the regular season only.');
   if (now < dayStart(target, season.timeZone)) return no("That day hasn't started yet.");
   if (now >= dayLock(target, season.timeZone)) return no('That day locked at 12:00 pm.');
@@ -106,12 +91,7 @@ export function canCancelAerial(season: SeasonClock, target: DateStr, now: Insta
   return OK;
 }
 
-export function canSetDemolition(
-  season: SeasonClock,
-  target: DateStr,
-  now: Instant,
-  opponent: { isHouse: boolean; restDay: DateStr | null },
-): Verdict {
+export function canSetDemolition(season: SeasonClock, target: DateStr, now: Instant, opponent: { isHouse: boolean; restDay: DateStr | null }): Verdict {
   if (opponent.isHouse) return no('The House has no goals to demolish.');
   const window = beforeDayStarts(season, target, now, 'Demolition');
   if (!window.ok) return window;
@@ -120,12 +100,7 @@ export function canSetDemolition(
 }
 
 /** From the start of the day until it locks at 12:00 pm the next day. */
-export function canUseFullBoost(
-  season: SeasonClock,
-  target: DateStr,
-  now: Instant,
-  state: { restDay: boolean },
-): Verdict {
+export function canUseFullBoost(season: SeasonClock, target: DateStr, now: Instant, state: { restDay: boolean }): Verdict {
   if (regularWeekOf(season, target) === null) return no('Full Boost works on regular-season days only.');
   if (state.restDay) return no('Full Boost has nothing to fix on a rest day.');
   if (now < dayStart(target, season.timeZone)) return no("That day hasn't started yet.");
@@ -147,11 +122,7 @@ export function defaultRestDay(kickoff: DateStr, week: number): DateStr {
  * ahead. There is no limit on how many times (commish ruling, 2026-11-25). This week's
  * and next week's can be set; anything further out has to wait.
  */
-export function canMoveRestDay(
-  season: SeasonClock,
-  move: { from: DateStr; to: DateStr },
-  now: Instant,
-): Verdict {
+export function canMoveRestDay(season: SeasonClock, move: { from: DateStr; to: DateStr }, now: Instant): Verdict {
   const week = regularWeekOf(season, move.from);
   if (week === null) return no('Rest days exist in the regular season only.');
   if (regularWeekOf(season, move.to) !== week) return no('A rest day stays inside its own week.');

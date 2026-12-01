@@ -68,7 +68,13 @@ async function setUp(id: string): Promise<{ startsAt: number; finalAt: number } 
   const request = plain((await requestRef.get()).data());
   const realId = league.get('season');
   const real = typeof realId === 'string' ? await league.ref.collection('seasons').doc(realId).get() : null;
-  const kickoff = real?.exists && typeof real.get('kickoff') === 'string' ? await real.ref.collection('calendar').doc(String(real.get('kickoff'))).get() : null;
+  const kickoff =
+    real?.exists && typeof real.get('kickoff') === 'string'
+      ? await real.ref
+          .collection('calendar')
+          .doc(String(real.get('kickoff')))
+          .get()
+      : null;
   // A late start moves the whole week on, so every day keeps its length.
   const startsAt = Math.max(Number(request.startsAt), Date.now() + 2 * MIN);
   const dayMinutes = Number(request.dayMinutes);

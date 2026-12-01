@@ -24,7 +24,12 @@ export function WheelArt(props: { pool: string[]; landed: number | null; animate
             const middle = sliceMiddle(index, count);
             return (
               <g key={index}>
-                <path d={`M0 0 L${from.x.toFixed(2)} ${from.y.toFixed(2)} A${R} ${R} 0 ${large} 1 ${to.x.toFixed(2)} ${to.y.toFixed(2)} Z`} fill={FILLS[index % 2 === 0 ? (index % 4 === 0 ? 0 : 2) : index % 4 === 1 ? 1 : 3]} stroke="#050914" stroke-width="2" />
+                <path
+                  d={`M0 0 L${from.x.toFixed(2)} ${from.y.toFixed(2)} A${R} ${R} 0 ${large} 1 ${to.x.toFixed(2)} ${to.y.toFixed(2)} Z`}
+                  fill={FILLS[index % 2 === 0 ? (index % 4 === 0 ? 0 : 2) : index % 4 === 1 ? 1 : 3]}
+                  stroke="#050914"
+                  stroke-width="2"
+                />
                 <text class="wheel-label" transform={`rotate(${(middle - 90).toFixed(2)}) translate(${R * 0.52} 0)`} font-size={fontSize} text-anchor="middle" dominant-baseline="central">
                   {sliceLabel(dare)}
                 </text>

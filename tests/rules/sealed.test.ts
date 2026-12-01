@@ -1,27 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import {
-  FRI2,
-  MON2,
-  SUN2,
-  THU2,
-  TUE2,
-  TUE3,
-  WED2,
-  asJob,
-  assertFails,
-  assertSucceeds,
-  demolition,
-  dev1,
-  dev2,
-  dev3,
-  restDay,
-  kitPath,
-  sealedPath,
-  season,
-  seedLeague,
-  startEmulator,
-  stopEmulator,
-} from './harness.ts';
+import { FRI2, MON2, SUN2, THU2, TUE2, TUE3, WED2, asJob, assertFails, assertSucceeds, demolition, dev1, dev2, dev3, restDay, kitPath, sealedPath, season, seedLeague, startEmulator, stopEmulator } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -51,7 +29,7 @@ describe('Setting a Demolition', () => {
     await assertFails(db.doc(sealedPath('w02_p1_demolition')).set(await demolition(db, 'p1', 2, 'p2', SUN2)));
   });
 
-  it("Cannot be aimed at a rest day the opponent has moved, and their old Sunday becomes fair game", async () => {
+  it('Cannot be aimed at a rest day the opponent has moved, and their old Sunday becomes fair game', async () => {
     await asJob((admin) => admin.doc(kitPath('w02_p2_rest')).set({ ...restDay('p2', 2, FRI2), at: new Date() }));
     const db = dev1();
     await assertFails(db.doc(sealedPath('w02_p1_demolition')).set(await demolition(db, 'p1', 2, 'p2', FRI2)));
@@ -91,12 +69,12 @@ describe('Setting a Demolition', () => {
     await assertFails(db.doc(sealedPath('w03_p1_demolition')).set(await demolition(db, 'p1', 3, 'p3', TUE3)));
   });
 
-  it('Nobody can set a Demolition in another player\'s name', async () => {
+  it("Nobody can set a Demolition in another player's name", async () => {
     const db = dev3();
     await assertFails(db.doc(sealedPath('w02_p1_demolition')).set(await demolition(db, 'p1', 2, 'p2', THU2)));
   });
 
-  it('The reveal time is the day\'s lock, and cannot be set to anything else', async () => {
+  it("The reveal time is the day's lock, and cannot be set to anything else", async () => {
     const db = dev1();
     const honest = await demolition(db, 'p1', 2, 'p2', THU2);
     await assertFails(db.doc(sealedPath('w02_p1_demolition')).set({ ...honest, revealAt: new Date(Date.now() + 999 * 24 * 3_600_000) }));

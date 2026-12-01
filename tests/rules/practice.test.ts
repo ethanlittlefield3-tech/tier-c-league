@@ -59,7 +59,7 @@ describe('The practice week', () => {
     await assertFails(ask(dev1(), { extra: true }));
   });
 
-  it("Not once the season has started, and not during the draft", async () => {
+  it('Not once the season has started, and not during the draft', async () => {
     // The tests' season is in its second week.
     await assertFails(ask(dev1()));
     await asJob((db) => db.doc(season).update({ status: 'draft' }));
@@ -110,7 +110,7 @@ describe('The practice week', () => {
     await assertSucceeds(dev1().doc(request).delete());
   });
 
-  it("Everyone in the league can see it; nobody else can", async () => {
+  it('Everyone in the league can see it; nobody else can', async () => {
     await inSetup();
     await assertSucceeds(ask(dev1()));
     await assertSucceeds(dev2().doc(request).get());
@@ -119,7 +119,21 @@ describe('The practice week', () => {
 
   it('No phone makes a season called "practice", or marks any season as practice or gives it a fast clock', async () => {
     await asJob((db) => db.doc(season).update({ status: 'finished' }));
-    const settings = { name: 'Season 2', status: 'setup', regularWeeks: 6, playoffs: 'oneWeek', playoffSize: 4, par: 3, groupWeeks: [], timeZone: 'America/New_York', kickoff: '2027-06-07', draftAt: null, joinMidSeason: false, holidayEvents: true, updatedAt: now() };
+    const settings = {
+      name: 'Season 2',
+      status: 'setup',
+      regularWeeks: 6,
+      playoffs: 'oneWeek',
+      playoffSize: 4,
+      par: 3,
+      groupWeeks: [],
+      timeZone: 'America/New_York',
+      kickoff: '2027-06-07',
+      draftAt: null,
+      joinMidSeason: false,
+      holidayEvents: true,
+      updatedAt: now(),
+    };
     const create = (id: string) => {
       const audit = `a-season-${id}`;
       const db = dev1();

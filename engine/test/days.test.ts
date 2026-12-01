@@ -82,7 +82,14 @@ describe("A player's week, day by day", () => {
 
   it('A Demolition counts only once its day has locked', () => {
     const logs = { '2027-01-11': log(true, false, true, 30, 0), '2027-01-12': log(true, false, true, 30, 0) };
-    const week = playerWeek({ ...base, logs, demolitionsOn: [{ date: '2027-01-11', lane: 'body' }, { date: '2027-01-12', lane: 'body' }] });
+    const week = playerWeek({
+      ...base,
+      logs,
+      demolitionsOn: [
+        { date: '2027-01-11', lane: 'body' },
+        { date: '2027-01-12', lane: 'body' },
+      ],
+    });
     // Monday is locked and Body was missed: 2 goals, +3, -2 = 3. Tuesday is still open: no -2 yet.
     expect(week.cells[0]?.score?.total).toBe(3);
     expect(week.cells[1]?.score?.total).toBe(5);

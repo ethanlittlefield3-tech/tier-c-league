@@ -19,12 +19,10 @@ async function attempt<T>(work: (db: Firestore) => Promise<T>): Promise<T> {
 }
 
 /** Posts an idea in your name. */
-export const postIdea = (me: Me, text: string) =>
-  attempt((db) => setDoc(doc(collection(db, 'leagues', me.league, 'suggestions')), { by: me.player, text, at: serverTimestamp(), tag: null, votes: {}, deleted: false }));
+export const postIdea = (me: Me, text: string) => attempt((db) => setDoc(doc(collection(db, 'leagues', me.league, 'suggestions')), { by: me.player, text, at: serverTimestamp(), tag: null, votes: {}, deleted: false }));
 
 /** Your upvote on someone else's idea, on or taken back. */
-export const upvoteIdea = (me: Me, idea: string, on: boolean) =>
-  attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'suggestions', idea), { [`votes.${me.player}`]: on ? true : deleteField() }));
+export const upvoteIdea = (me: Me, idea: string, on: boolean) => attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'suggestions', idea), { [`votes.${me.player}`]: on ? true : deleteField() }));
 
 /** The commish's tag on an idea, or none. */
 export const tagIdea = (me: Me, idea: string, tag: IdeaTag | null) => attempt((db) => updateDoc(doc(db, 'leagues', me.league, 'suggestions', idea), { tag }));

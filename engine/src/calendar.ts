@@ -20,15 +20,7 @@ export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
 /** Index 0 is Monday, because league weeks run Monday to Sunday. */
-export const WEEKDAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const;
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
 // ---------------------------------------------------------------------------
 // Calendar dates (no time zone involved)
@@ -45,11 +37,7 @@ function civil(date: DateStr): number {
     const day = Number(match[3]);
     const ms = Date.UTC(year, month - 1, day);
     const back = new Date(ms);
-    if (
-      back.getUTCFullYear() === year &&
-      back.getUTCMonth() === month - 1 &&
-      back.getUTCDate() === day
-    ) {
+    if (back.getUTCFullYear() === year && back.getUTCMonth() === month - 1 && back.getUTCDate() === day) {
       return ms;
     }
   }
@@ -164,12 +152,7 @@ function offsetAt(instant: Instant, timeZone: string): number {
  * - a skipped time (clocks go forward) resolves to the same distance past the
  *   jump, so a skipped midnight becomes the moment the jump lands.
  */
-export function wallTimeToInstant(
-  date: DateStr,
-  hour: number,
-  minute: number,
-  timeZone: string,
-): Instant {
+export function wallTimeToInstant(date: DateStr, hour: number, minute: number, timeZone: string): Instant {
   const wall = civil(date) + hour * HOUR + minute * MINUTE;
   const offsetBefore = offsetAt(wall - DAY, timeZone);
   const offsetAfter = offsetAt(wall + DAY, timeZone);

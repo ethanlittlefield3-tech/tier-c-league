@@ -114,18 +114,7 @@ const PROOF_TROUBLE: Record<Trouble, string> = {
   refused: 'That was not accepted. The deadline may have passed.',
 };
 
-function DrawCard(props: {
-  me: Me;
-  seasonId: string;
-  seasonPath: string;
-  period: string;
-  draw: Draw;
-  spin: Spin | null;
-  votes: ProofVote[];
-  eligible: number;
-  name: (player: string) => string;
-  season: SeasonClockDoc;
-}) {
+function DrawCard(props: { me: Me; seasonId: string; seasonPath: string; period: string; draw: Draw; spin: Spin | null; votes: ProofVote[]; eligible: number; name: (player: string) => string; season: SeasonClockDoc }) {
   const now = useNow();
   const spun = props.spin !== null;
   const mine = props.draw.player === props.me.player;
@@ -236,9 +225,7 @@ function DrawCard(props: {
       )}
       {status === 'dodged' && (
         <p class="wheel-dodged">
-          {props.draw.id.startsWith('p')
-            ? `No proof by the deadline: ${mine ? 'you dodged' : `${who} dodged`} the Season Dare.`
-            : `No proof by the deadline: ${mine ? 'you lose' : `${who} loses`} ${-DODGE_PENALTY} Season Points.`}
+          {props.draw.id.startsWith('p') ? `No proof by the deadline: ${mine ? 'you dodged' : `${who} dodged`} the Season Dare.` : `No proof by the deadline: ${mine ? 'you lose' : `${who} loses`} ${-DODGE_PENALTY} Season Points.`}
         </p>
       )}
       {error && (

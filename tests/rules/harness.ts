@@ -18,12 +18,7 @@
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import {
-  assertFails,
-  assertSucceeds,
-  initializeTestEnvironment,
-  type RulesTestEnvironment,
-} from '@firebase/rules-unit-testing';
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import { addDays, weekPeriod } from '../../engine/src/index.ts';
@@ -189,7 +184,10 @@ export async function seedLeague(): Promise<void> {
     const openNow = { start: stamp(-HOUR), end: stamp(23 * HOUR), lock: stamp(35 * HOUR), periodStart: stamp(-HOUR) };
     batch.set(db.doc(`${season}/calendar/${PLAYOFF_DAY}`), calendarDay(9, 0, { date: PLAYOFF_DAY, phase: 'playoff', ...openNow }));
     batch.set(db.doc(`${season}/calendar/${NO_KIT_DAY}`), calendarDay(9, 1, { date: NO_KIT_DAY, kit: [], start: stamp(20 * HOUR), lock: stamp(56 * HOUR), periodStart: stamp(-HOUR) }));
-    batch.set(db.doc(`${season}/calendar/${PLAYOFF_TOMORROW}`), calendarDay(9, 2, { date: PLAYOFF_TOMORROW, phase: 'playoff', start: stamp(20 * HOUR), lock: stamp(56 * HOUR), periodStart: stamp(-HOUR), sundayStart: stamp(100 * HOUR), restOpens: stamp(-HOUR) }));
+    batch.set(
+      db.doc(`${season}/calendar/${PLAYOFF_TOMORROW}`),
+      calendarDay(9, 2, { date: PLAYOFF_TOMORROW, phase: 'playoff', start: stamp(20 * HOUR), lock: stamp(56 * HOUR), periodStart: stamp(-HOUR), sundayStart: stamp(100 * HOUR), restOpens: stamp(-HOUR) }),
+    );
     // Each player's three approved goals for the season.
     const goals = (mind: string, body: string, wildcard: string) => ({
       goals: { mind: { text: mind, status: 'approved' }, body: { text: body, status: 'approved' }, wildcard: { text: wildcard, status: 'approved' } },

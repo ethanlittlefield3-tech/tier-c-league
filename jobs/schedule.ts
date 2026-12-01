@@ -104,7 +104,13 @@ for (const found of leagues) {
     // Nobody new: nothing more to read.
     const now = Date.now();
     // Nobody missing from any week: nothing more to read.
-    if (!anyMissing(members, weeksWith(() => false))) return null;
+    if (
+      !anyMissing(
+        members,
+        weeksWith(() => false),
+      )
+    )
+      return null;
 
     // A week has started once its Monday has, and is over once its Sunday has locked, by the season's calendar.
     const mondays = [...new Set(weekDocs.map(mondayOf).filter(Boolean))];
@@ -129,7 +135,17 @@ for (const found of leagues) {
     if (!plan || plan.updates.length === 0) return null;
     // Rumble under way: items for the days still to come, for whoever's matchup just changed.
     const topUps = plan.updates.filter((update) => update.topUp?.length);
-    const periodDays = topUps.length ? (await tx.get(seasonRef.collection('calendar').where('period', 'in', topUps.map((update) => update.id)))).docs : [];
+    const periodDays = topUps.length
+      ? (
+          await tx.get(
+            seasonRef.collection('calendar').where(
+              'period',
+              'in',
+              topUps.map((update) => update.id),
+            ),
+          )
+        ).docs
+      : [];
     for (const update of plan.updates) {
       const joined = update.data.joined as Record<string, number> | undefined;
       tx.update(seasonRef.collection('weeks').doc(update.id), {

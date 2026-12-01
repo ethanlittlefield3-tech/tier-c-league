@@ -76,13 +76,7 @@ export function CommishPlayers(props: { me: Me; league: { commish?: string; coCo
         <p class="panel-text">Who can join with the league code. With your approval, each new player asks first and you let them in.</p>
         <div class="choice" role="group" aria-label="Joining">
           {(['open', 'approval', 'closed'] as const).map((value) => (
-            <button
-              type="button"
-              class="choice-option"
-              aria-pressed={props.league.joining === value}
-              disabled={busy}
-              onClick={() => run((api) => api.editLeague(props.me, { joining: value }, JOINING[value].reason), JOINING[value].done)}
-            >
+            <button type="button" class="choice-option" aria-pressed={props.league.joining === value} disabled={busy} onClick={() => run((api) => api.editLeague(props.me, { joining: value }, JOINING[value].reason), JOINING[value].done)}>
               {JOINING[value].label}
             </button>
           ))}
@@ -155,9 +149,22 @@ export function CommishPlayers(props: { me: Me; league: { commish?: string; coCo
                     {confirm?.player === id ? (
                       <div class="person-confirm">
                         <p class="panel-text">
-                          {confirm.kind === 'reissue' && <><strong>Reissue {data.displayName}'s key?</strong> Every phone they are on is signed out, a lost one included. They get back in with the new key.</>}
-                          {confirm.kind === 'handOver' && <><strong>Hand the commish role to {data.displayName}?</strong> You become co-commish.</>}
-                          {confirm.kind === 'remove' && <><strong>Mark {data.displayName} as left?</strong> Their phones are signed out at once. Their matchups stay and score as if they did nothing, so their opponents win, and they're out of MVP, the Bust and the Wheel. You can bring them back from Former players.</>}
+                          {confirm.kind === 'reissue' && (
+                            <>
+                              <strong>Reissue {data.displayName}'s key?</strong> Every phone they are on is signed out, a lost one included. They get back in with the new key.
+                            </>
+                          )}
+                          {confirm.kind === 'handOver' && (
+                            <>
+                              <strong>Hand the commish role to {data.displayName}?</strong> You become co-commish.
+                            </>
+                          )}
+                          {confirm.kind === 'remove' && (
+                            <>
+                              <strong>Mark {data.displayName} as left?</strong> Their phones are signed out at once. Their matchups stay and score as if they did nothing, so their opponents win, and they're out of MVP, the Bust and the Wheel. You can
+                              bring them back from Former players.
+                            </>
+                          )}
                         </p>
                         <button
                           type="button"
@@ -232,11 +239,14 @@ export function CommishPlayers(props: { me: Me; league: { commish?: string; coCo
                     class="btn btn-second"
                     disabled={busy || full}
                     onClick={() =>
-                      run(async (api) => {
-                        const key = await api.bringBack(props.me, id, nameOf(id));
-                        setKeys((before) => ({ ...before, [id]: key }));
-                        setOpen(id);
-                      }, `${nameOf(id)} is back in the league, with a new key, shown above. Send it to them.`)
+                      run(
+                        async (api) => {
+                          const key = await api.bringBack(props.me, id, nameOf(id));
+                          setKeys((before) => ({ ...before, [id]: key }));
+                          setOpen(id);
+                        },
+                        `${nameOf(id)} is back in the league, with a new key, shown above. Send it to them.`,
+                      )
                     }
                   >
                     Bring back

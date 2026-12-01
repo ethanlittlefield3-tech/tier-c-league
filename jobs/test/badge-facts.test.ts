@@ -47,7 +47,17 @@ describe("A season's badge history", () => {
   });
 
   it("A group-play week carries each player's group-play feats, for the badges", () => {
-    const alley = season({ weeks: [{ period: 'w01', results: { alex: { ...result('GROUP', 30, 0, 'win'), outcome: 'none', mode: 'alley', race: { points: 30, walls: 0, place: 1 } }, maya: { ...result('GROUP', 10, 0, 'loss'), outcome: 'none', mode: 'alley', race: { points: 6, walls: 2, place: 2 } } } }] });
+    const alley = season({
+      weeks: [
+        {
+          period: 'w01',
+          results: {
+            alex: { ...result('GROUP', 30, 0, 'win'), outcome: 'none', mode: 'alley', race: { points: 30, walls: 0, place: 1 } },
+            maya: { ...result('GROUP', 10, 0, 'loss'), outcome: 'none', mode: 'alley', race: { points: 6, walls: 2, place: 2 } },
+          },
+        },
+      ],
+    });
     expect(seasonBadgeData(alley).alex!.weeks[0]).toMatchObject({ feats: ['alleyCat'] });
     expect(seasonBadgeData(alley).maya!.weeks[0]).toMatchObject({ feats: [] });
   });
@@ -73,7 +83,17 @@ describe("A season's badge history", () => {
   });
 
   it('Badges are only ever added: what a player had stays, and the newly earned are named', () => {
-    const facts = { days: seasonBadgeData(season()).alex!.days, weeks: seasonBadgeData(season()).alex!.weeks, finishedSeasons: [], commishSeasons: 0, tauntsSent: 0, bragReactions: [], reactionsReceived: 0, daresCompleted: 0, reachedGrandChamp: false };
+    const facts = {
+      days: seasonBadgeData(season()).alex!.days,
+      weeks: seasonBadgeData(season()).alex!.weeks,
+      finishedSeasons: [],
+      commishSeasons: 0,
+      tauntsSent: 0,
+      bragReactions: [],
+      reactionsReceived: 0,
+      daresCompleted: 0,
+      reachedGrandChamp: false,
+    };
     const update = badgeUpdate(['century'], facts);
     expect(update.all).toEqual(expect.arrayContaining(['century', 'firstBlood', 'perfectWeek', 'touchGrass', 'blowout']));
     expect(update.fresh).not.toContain('century');

@@ -80,11 +80,7 @@ const perWeek = (value: number, days: number) => (days > 0 ? Math.round((value /
 
 export function telemetryModel(input: TelemetryInput): TelemetryModel {
   const par = input.season?.par ?? 3;
-  const calendar = input.season
-    ? Array.from({ length: input.season.regularWeeks }, (_, index) => index + 1).flatMap((week) =>
-        weekDates(input.season!.kickoff, week).map((date, dayIndex) => ({ date, dayIndex, period: weekPeriod(week), week })),
-      )
-    : [];
+  const calendar = input.season ? Array.from({ length: input.season.regularWeeks }, (_, index) => index + 1).flatMap((week) => weekDates(input.season!.kickoff, week).map((date, dayIndex) => ({ date, dayIndex, period: weekPeriod(week), week }))) : [];
   const finished = calendar.filter((day) => day.date < input.today);
   const restByPeriod = Object.fromEntries(input.kit.filter((play) => play.item === 'rest' && play.period && play.date).map((play) => [play.period!, play.date!]));
   const days: (HabitDay & { week: number })[] = habitDays({ par, days: finished, logs: input.logs, restByPeriod }).map((day, index) => ({ ...day, week: finished[index]!.week }));
@@ -104,7 +100,6 @@ export function telemetryModel(input: TelemetryInput): TelemetryModel {
 
   const form = formScore(input.history);
   const formBefore = input.history.length > 1 ? formScore(input.history.slice(0, -1)) : null;
-
 
   const weekNumbers = [...new Set(calendar.map((day) => day.week))];
   const screenWeeks = weekNumbers

@@ -13,17 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  HOUSE,
-  LANES,
-  WEEKDAYS,
-  scoreDay,
-  settleWeek,
-  totalWeek,
-  weeklyAwards,
-  type DayScore,
-  type WeekTotals,
-} from '../engine/src/index.ts';
+import { HOUSE, LANES, WEEKDAYS, scoreDay, settleWeek, totalWeek, weeklyAwards, type DayScore, type WeekTotals } from '../engine/src/index.ts';
 import { WORKED_WEEKS, type WorkedDay } from '../engine/test/worked-weeks.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,9 +45,7 @@ const leadingNumber = (title: string) => {
   const match = /^(\d+)\./.exec(title);
   return match ? Number(match[1]) : 99;
 };
-const groups = [...groupMap.values()].sort(
-  (a, b) => leadingNumber(a.title) - leadingNumber(b.title) || a.title.localeCompare(b.title),
-);
+const groups = [...groupMap.values()].sort((a, b) => leadingNumber(a.title) - leadingNumber(b.title) || a.title.localeCompare(b.title));
 
 // ---------------------------------------------------------------------------
 // Worked weeks, run through the engine
@@ -74,9 +62,7 @@ const title = (lane: string) => lane.charAt(0).toUpperCase() + lane.slice(1);
 function working(score: DayScore): string {
   const penalties = score.adjustmentPoints !== 0 ? `, penalty ${signed(score.adjustmentPoints)}` : '';
   if (score.kind === 'ruleOne') {
-    return score.adjustmentPoints !== 0
-      ? `Rule One: the play scores 0${penalties} still counts = ${plain(score.total)}`
-      : 'Rule One: the day scores 0';
+    return score.adjustmentPoints !== 0 ? `Rule One: the play scores 0${penalties} still counts = ${plain(score.total)}` : 'Rule One: the day scores 0';
   }
   let text: string;
   if (score.kind === 'noShow') text = `No-show ${signed(score.base)}`;
@@ -178,10 +164,7 @@ const weeks = WORKED_WEEKS.map((example) => {
         const leftWon = left.outcome === 'win';
         const winner = leftWon ? a : rightName;
         const [fewer, more] = leftWon ? [left.beers, left.opponentBeers] : [left.opponentBeers, left.beers];
-        verdict =
-          left.decidedBy === 'beers'
-            ? `Level on points, so ${winner} wins on fewer beers (${plain(fewer)} against ${plain(more)}).`
-            : `${winner} wins on points.`;
+        verdict = left.decidedBy === 'beers' ? `Level on points, so ${winner} wins on fewer beers (${plain(fewer)} against ${plain(more)}).` : `${winner} wins on points.`;
       }
       return {
         left: { name: a, points: left.points, beers: left.beers, outcome: left.outcome, bonus: left.bonus, seasonPoints: left.seasonPoints },
@@ -236,8 +219,7 @@ for (const week of weeks) {
   md.push('**Result**');
   md.push('');
   for (const match of week.matchups) {
-    const side = (s: (typeof match)['left'] | (typeof match)['right']) =>
-      `${s.name} ${plain(s.points)} (${plural(s.beers, 'beer')})`;
+    const side = (s: (typeof match)['left'] | (typeof match)['right']) => `${s.name} ${plain(s.points)} (${plural(s.beers, 'beer')})`;
     md.push(`- ${side(match.left)} against ${side(match.right)}. ${match.verdict}`);
     for (const s of [match.left, match.right]) {
       if (s.seasonPoints === null) continue;

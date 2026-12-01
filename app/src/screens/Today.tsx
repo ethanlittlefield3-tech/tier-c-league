@@ -2,27 +2,34 @@ import { ItemIcon } from '../art/itemIcons.tsx';
 import { createPortal } from 'preact/compat';
 import type { CarParts } from '../art/car/draw.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { LANES, addDays, daysLeft, holidayOf, isPairedMode, nemesisOf, recordText, type Rival, paceSoFar, receiptFixes, receiptStatus, recentDailyAverage, weekPeriod, winMeter, type BountyTarget, type Lane, type Square, type StoredReceipt, type WeekMode } from '@tcl/engine';
+import {
+  LANES,
+  addDays,
+  daysLeft,
+  holidayOf,
+  isPairedMode,
+  nemesisOf,
+  recordText,
+  type Rival,
+  paceSoFar,
+  receiptFixes,
+  receiptStatus,
+  recentDailyAverage,
+  weekPeriod,
+  winMeter,
+  type BountyTarget,
+  type Lane,
+  type Square,
+  type StoredReceipt,
+  type WeekMode,
+} from '@tcl/engine';
 import { GoalExplosion } from '../art/car/GoalExplosion.tsx';
 import { BeerMug, ScreenClock } from '../art/dayIcons.tsx';
 import { useAll, useDoc, useNow, useWhere } from '../data/hooks.ts';
 import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
-import {
-  BEERS_MAX,
-  breakdown,
-  formatPoints,
-  formatScreen,
-  formatScreenShort,
-  isRestDay,
-  fastOf,
-  seasonDates,
-  liveDayScore,
-  pointsChip,
-  windowOf,
-  type DayEntry,
-} from '../today/model.ts';
+import { BEERS_MAX, breakdown, formatPoints, formatScreen, formatScreenShort, isRestDay, fastOf, seasonDates, liveDayScore, pointsChip, windowOf, type DayEntry } from '../today/model.ts';
 import type { CalDay } from '../today/kit.ts';
 import { playerWeek, type KitPlay } from '../today/week.ts';
 import { PowerUps, type Play } from './PowerUps.tsx';
@@ -91,7 +98,6 @@ const EMPTY: DayEntry = { goals: { mind: false, body: false, wildcard: false }, 
 
 /** A goal that counts: hit, or counted by a power-up. */
 const GOAL_IN = new Set<string>(['hit', 'boosted', 'swappedIn']);
-
 
 /** "Thu", for the scoreboard. */
 const weekdayShort = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
@@ -172,8 +178,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   // Receipts asked of you. They count like the commish's fixes once backed down from, or failed.
   const myReceipts = useWhere<StoredReceipt>(seasonPath ? `${seasonPath}/receipts` : null, 'target', props.me.player);
   // Ruling R6: while a receipt on a day's screen time is open, that number can still be fixed, even after the day locks.
-  const screenFixOn = (day: string | null) =>
-    day !== null && myReceipts.docs.some((found) => found.data.date === day && found.data.square === 'screen' && receiptStatus({ ...found.data, now }) === 'pending');
+  const screenFixOn = (day: string | null) => day !== null && myReceipts.docs.some((found) => found.data.date === day && found.data.square === 'screen' && receiptStatus({ ...found.data, now }) === 'pending');
   const yesterdayOpen = windowOf(yesterdayCal.data, now) === 'open';
   const yesterdayShown = yesterdayOpen || (yesterdayCal.data !== null && screenFixOn(dates?.yesterday ?? null));
   const showing = picked === 'yesterday' && yesterdayShown ? 'yesterday' : 'today';
@@ -234,14 +239,19 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   // Your docks, corrections and failed receipts, for the day shown.
   type Change = { date: string; amount: number; void: Square | null; receipt?: boolean };
   const myChanges = useWhere<Change>(seasonPath ? `${seasonPath}/adjustments` : null, 'player', me);
-  const myFixes: Change[] = [...myChanges.docs.map((found) => found.data), ...receiptFixes(myReceipts.docs.map((found) => found.data), now).map((fix) => ({ ...fix, receipt: true }))];
+  const myFixes: Change[] = [
+    ...myChanges.docs.map((found) => found.data),
+    ...receiptFixes(
+      myReceipts.docs.map((found) => found.data),
+      now,
+    ).map((fix) => ({ ...fix, receipt: true })),
+  ];
 
   // The playoffs: the bracket, and the #1 seed's second Full Boost in the semifinal.
   const playoffs = weekDoc.data?.phase === 'playoff';
   const bracket = useDoc<{ seeds: string[]; outside: string[]; semis: { a: string; b: string | null }[] }>(seasonPath && playoffs ? `${seasonPath}/playoffs/bracket` : null);
   const topSeed = playoffs && period === 'p01' && bracket.data?.seeds[0] === me;
   const secondBoost = useDoc<Play>(seasonPath && topSeed ? `${seasonPath}/kit/p01_${me}_fullBoost2` : null);
-
 
   // Once the server has every save, the screen is the truth again.
   useEffect(() => {
@@ -269,8 +279,8 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
           : draftState.data?.step === 'dares'
             ? "Add your dare for the Wheel, and vote on everyone else's."
             : draftVotesOpen
-            ? `Goals and votes are open for ${timeLeft((draftState.data?.votesCloseAt ?? now) - now)} more.`
-            : 'Follow the draft as it happens.'}
+              ? `Goals and votes are open for ${timeLeft((draftState.data?.votesCloseAt ?? now) - now)} more.`
+              : 'Follow the draft as it happens.'}
       </p>
       <button type="button" class="btn" onClick={props.onDraft}>
         Open the draft
@@ -391,8 +401,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
     screenCard.current?.focus({ preventScroll: true });
   };
 
-  const totalNote =
-    dayWindow === 'locked' ? 'Final' : score.kind === 'open' ? 'Nothing logged yet' : restDay ? 'So far, on your rest day' : 'So far';
+  const totalNote = dayWindow === 'locked' ? 'Final' : score.kind === 'open' ? 'Nothing logged yet' : restDay ? 'So far, on your rest day' : 'So far';
   const status = error ?? (day.pending ? (online ? 'Saving' : 'Saved on this phone. It goes through when you are back online.') : day.data ? 'Saved' : '');
   const lateRisk = lateSyncRisk({ online, pending: day.pending, lock: cal?.lock ?? null, now });
   const weekDays = week.docs.map((found) => found.data);
@@ -432,48 +441,48 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
       <ReceiptsDue me={props.me} seasonId={seasonId} now={now} receipts={myReceipts.docs} />
       {paired && opponentId && theirWeek && weekDays.length > 0 && todayCal.data ? (
         <div class="board-stack">
-        <Scoreboard
-          week={todayCal.data.week}
-          mode={mode === 'rumble' || mode === 'dropShot' ? mode : null}
-          items={mode === 'rumble' ? { mine: match.rumbleItems[`${dates.today}_${me}`] ?? null, theirs: match.rumbleItems[`${dates.today}_${opponentId}`] ?? null } : null}
-          status={daysLeft(myWeek.cells) > 0 ? `${weekdayShort(dates.today)} \u00b7 Live` : 'Week over'}
-          me={{ name: 'You', car: myProfile.data?.car, stickers: myProfile.data?.stickers, points: myWeek.totals.points, beers: myWeek.totals.beers, boost: boostOf(myWeek.cells) }}
-          them={{
-            name: opponent?.name ?? 'Your opponent',
-            car: opponent?.car ?? undefined,
-            stickers: opponent?.stickers,
-            points: theirWeek.totals.points,
-            beers: theirWeek.totals.beers,
-            boost: boostOf(theirWeek.cells),
-            nemesis: nemesisOf(myProfile.data?.rivals) === opponentId,
-          }}
-          meter={meter}
-          record={practice ? "Practice: this one doesn't count." : `All-time against ${opponent?.name ?? 'your opponent'}: ${recordText(myProfile.data?.rivals?.[opponentId])}`}
-          cells={myWeek.cells}
-          onOpponent={() => setTheirDayOpen(true)}
-        />
-        {mode === 'rumble' && todayCal.data && dates && (
-          <RumblePanel
-            where={{ league: props.me.league, season: seasonId, player: me }}
-            now={now}
-            today={todayCal.data as CalendarDoc & { noon?: number }}
-            vsHouse={targets.includes('HOUSE')}
-            mine={match.rumbleItems[`${dates.today}_${me}`] ?? null}
-            theirs={opponentId ? (match.rumbleItems[`${dates.today}_${opponentId}`] ?? null) : null}
-            opponent={
-              opponentId
-                ? {
-                    id: opponentId,
-                    name: opponent?.name ?? 'Your opponent',
-                    goals: Object.fromEntries(LANES.map((lane) => [lane, opponent?.goals?.[lane]?.text ?? ''])) as Partial<Record<Lane, string>>,
-                    resting: isRestDay({ date: dates.today, calendar: todayCal.data, restDate: opponent?.rest ?? null }),
-                  }
-                : null
-            }
-            myBoot={match.myBoots.find((boot) => boot.date === dates.today)?.lane ?? null}
+          <Scoreboard
+            week={todayCal.data.week}
+            mode={mode === 'rumble' || mode === 'dropShot' ? mode : null}
+            items={mode === 'rumble' ? { mine: match.rumbleItems[`${dates.today}_${me}`] ?? null, theirs: match.rumbleItems[`${dates.today}_${opponentId}`] ?? null } : null}
+            status={daysLeft(myWeek.cells) > 0 ? `${weekdayShort(dates.today)} \u00b7 Live` : 'Week over'}
+            me={{ name: 'You', car: myProfile.data?.car, stickers: myProfile.data?.stickers, points: myWeek.totals.points, beers: myWeek.totals.beers, boost: boostOf(myWeek.cells) }}
+            them={{
+              name: opponent?.name ?? 'Your opponent',
+              car: opponent?.car ?? undefined,
+              stickers: opponent?.stickers,
+              points: theirWeek.totals.points,
+              beers: theirWeek.totals.beers,
+              boost: boostOf(theirWeek.cells),
+              nemesis: nemesisOf(myProfile.data?.rivals) === opponentId,
+            }}
+            meter={meter}
+            record={practice ? "Practice: this one doesn't count." : `All-time against ${opponent?.name ?? 'your opponent'}: ${recordText(myProfile.data?.rivals?.[opponentId])}`}
+            cells={myWeek.cells}
+            onOpponent={() => setTheirDayOpen(true)}
           />
-        )}
-        {mode === 'dropShot' && <DropShotFloors mine={myWeek.cells} theirs={theirWeek.cells} name={opponent?.name ?? 'Your opponent'} />}
+          {mode === 'rumble' && todayCal.data && dates && (
+            <RumblePanel
+              where={{ league: props.me.league, season: seasonId, player: me }}
+              now={now}
+              today={todayCal.data as CalendarDoc & { noon?: number }}
+              vsHouse={targets.includes('HOUSE')}
+              mine={match.rumbleItems[`${dates.today}_${me}`] ?? null}
+              theirs={opponentId ? (match.rumbleItems[`${dates.today}_${opponentId}`] ?? null) : null}
+              opponent={
+                opponentId
+                  ? {
+                      id: opponentId,
+                      name: opponent?.name ?? 'Your opponent',
+                      goals: Object.fromEntries(LANES.map((lane) => [lane, opponent?.goals?.[lane]?.text ?? ''])) as Partial<Record<Lane, string>>,
+                      resting: isRestDay({ date: dates.today, calendar: todayCal.data, restDate: opponent?.rest ?? null }),
+                    }
+                  : null
+              }
+              myBoot={match.myBoots.find((boot) => boot.date === dates.today)?.lane ?? null}
+            />
+          )}
+          {mode === 'dropShot' && <DropShotFloors mine={myWeek.cells} theirs={theirWeek.cells} name={opponent?.name ?? 'Your opponent'} />}
         </div>
       ) : !paired ? (
         <GroupBoardFor me={props.me} now={now} match={match} />
@@ -507,14 +516,8 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
         ))}
 
       {playoffs && weekDoc.data && (
-        <PlayoffBanner
-          me={me}
-          week={weekDoc.data}
-          bracket={bracket.data}
-          name={(player) => (player === me ? 'You' : (everyone.docs.find((found) => found.id === player)?.data.displayName ?? opponent?.name ?? 'your opponent'))}
-        />
+        <PlayoffBanner me={me} week={weekDoc.data} bracket={bracket.data} name={(player) => (player === me ? 'You' : (everyone.docs.find((found) => found.id === player)?.data.displayName ?? opponent?.name ?? 'your opponent'))} />
       )}
-
 
       <section class="checklist" aria-label="Your day">
         <div class="checklist-head">
@@ -659,7 +662,6 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
           Get a signal before then, or what you logged on this phone won't count.
         </p>
       )}
-
 
       {period && week.docs.length > 0 && (
         <PowerUps

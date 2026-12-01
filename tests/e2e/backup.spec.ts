@@ -53,7 +53,7 @@ test.describe('Backups', () => {
     expect(await readDoc(request, `leagues/${id}/wall/late`)).toBeNull();
   });
 
-  test("A restore needs the word \"restore\", and a backup won't overwrite a folder that isn't a backup", async () => {
+  test('A restore needs the word "restore", and a backup won\'t overwrite a folder that isn\'t a backup', async () => {
     const folder = mkdtempSync(join(tmpdir(), 'tcl-backup-'));
     await expect(runJob('restore.ts', { BACKUP_DIR: folder })).rejects.toThrow(/RESTORE_CONFIRM/);
     writeFileSync(join(folder, 'notes.txt'), 'Something else');

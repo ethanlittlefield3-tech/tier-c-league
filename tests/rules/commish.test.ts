@@ -1,25 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import {
-  KEYS,
-  NEW_KEY,
-  WED2,
-  asJob,
-  assertFails,
-  assertSucceeds,
-  auditEntry,
-  dev1,
-  dev2,
-  dev3,
-  device,
-  league,
-  now,
-  season,
-  seedLeague,
-  startEmulator,
-  stopEmulator,
-  stranger,
-  type Db,
-} from './harness.ts';
+import { KEYS, NEW_KEY, WED2, asJob, assertFails, assertSucceeds, auditEntry, dev1, dev2, dev3, device, league, now, season, seedLeague, startEmulator, stopEmulator, stranger, type Db } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -67,8 +47,7 @@ function reissue(db: Db, player: string, oldKey: string, newKey: string, skip: '
   return batch.commit();
 }
 
-const createSeason = (db: Db, overrides: Record<string, unknown> = {}, auditId = 'a1') =>
-  withAudit(db, NEXT, 'set', settings(overrides), auditId, 'season.settings', 'seasons/s2');
+const createSeason = (db: Db, overrides: Record<string, unknown> = {}, auditId = 'a1') => withAudit(db, NEXT, 'set', settings(overrides), auditId, 'season.settings', 'seasons/s2');
 
 /** Everything the app writes when the commish starts a new season: the season, and the league pointing at it, each with its own audit entry. */
 function startSeason(db: Db, overrides: Record<string, unknown> = {}) {
@@ -130,7 +109,11 @@ describe('Season settings', () => {
 
   it('The commish cannot change settings without an audit entry in the same save', async () => {
     await assertFails(dev1().doc(NEXT).set(settings()));
-    await assertFails(dev1().doc(NEXT).set({ ...settings(), audit: 'a-missing' }));
+    await assertFails(
+      dev1()
+        .doc(NEXT)
+        .set({ ...settings(), audit: 'a-missing' }),
+    );
     await createSeason(dev1());
     await assertFails(dev1().doc(NEXT).update({ par: 4, updatedAt: now() }));
     // Pointing at an old audit entry is not enough: each change needs its own.
@@ -181,10 +164,22 @@ describe('Season settings', () => {
   });
 
   it('Nobody can write the calendar or the week results from a phone, the commish included', async () => {
-    await assertFails(dev1().doc(`${season}/calendar/${WED2}`).update({ lock: new Date(Date.now() + 999 * 3_600_000) }));
+    await assertFails(
+      dev1()
+        .doc(`${season}/calendar/${WED2}`)
+        .update({ lock: new Date(Date.now() + 999 * 3_600_000) }),
+    );
     await assertFails(dev1().doc(`${season}/calendar/2027-06-01`).set({ date: '2027-06-01' }));
-    await assertFails(dev1().doc(`${season}/weeks/w02`).update({ results: { p1: { points: 99 } } }));
-    await assertFails(dev2().doc(`${season}/weeks/w02`).update({ targets: { p2: ['p3'] } }));
+    await assertFails(
+      dev1()
+        .doc(`${season}/weeks/w02`)
+        .update({ results: { p1: { points: 99 } } }),
+    );
+    await assertFails(
+      dev2()
+        .doc(`${season}/weeks/w02`)
+        .update({ targets: { p2: ['p3'] } }),
+    );
   });
 });
 
@@ -199,8 +194,7 @@ describe('Docks, voids and corrections', () => {
     at: now(),
     ...overrides,
   });
-  const dock = (db: Db, id: string, overrides: Record<string, unknown> = {}, by = 'p1') =>
-    withAudit(db, `${season}/adjustments/${id}`, 'set', adjustment({ by, ...overrides }), `audit-${id}`, 'score.adjust', `adjustments/${id}`, by);
+  const dock = (db: Db, id: string, overrides: Record<string, unknown> = {}, by = 'p1') => withAudit(db, `${season}/adjustments/${id}`, 'set', adjustment({ by, ...overrides }), `audit-${id}`, 'score.adjust', `adjustments/${id}`, by);
 
   it('The commish can dock a point with a reason, and it lands in the audit log', async () => {
     await assertSucceeds(dock(dev1(), 'adj1'));
@@ -219,12 +213,20 @@ describe('Docks, voids and corrections', () => {
 
   it('It is refused without an audit entry in the same save', async () => {
     await assertFails(dev1().doc(`${season}/adjustments/adj5`).set(adjustment()));
-    await assertFails(dev1().doc(`${season}/adjustments/adj5`).set({ ...adjustment(), audit: 'nope' }));
+    await assertFails(
+      dev1()
+        .doc(`${season}/adjustments/adj5`)
+        .set({ ...adjustment(), audit: 'nope' }),
+    );
   });
 
   it('A player cannot dock anyone, with or without an audit entry', async () => {
     await assertFails(dock(dev2(), 'adj6', { player: 'p1' }, 'p2'));
-    await assertFails(dev2().doc(`${season}/adjustments/adj6`).set(adjustment({ player: 'p1', by: 'p2' })));
+    await assertFails(
+      dev2()
+        .doc(`${season}/adjustments/adj6`)
+        .set(adjustment({ player: 'p1', by: 'p2' })),
+    );
   });
 
   it('A dock cannot be edited or deleted afterwards: undoing one means entering a correction', async () => {
@@ -255,13 +257,25 @@ describe('The audit log', () => {
   });
 
   it('A player cannot write audit entries', async () => {
-    await assertFails(dev2().doc(`${league}/audit/fake`).set({ ...auditEntry('season.settings', 'seasons/s1'), by: 'p2' }));
+    await assertFails(
+      dev2()
+        .doc(`${league}/audit/fake`)
+        .set({ ...auditEntry('season.settings', 'seasons/s1'), by: 'p2' }),
+    );
     await assertFails(dev2().doc(`${league}/audit/fake`).set(auditEntry('season.settings', 'seasons/s1')));
   });
 
   it('An entry is stamped with the commish who made it and the server time, and neither can be faked', async () => {
-    await assertFails(dev1().doc(`${league}/audit/x1`).set({ ...auditEntry('note', 'league'), by: 'p2' }));
-    await assertFails(dev1().doc(`${league}/audit/x2`).set({ ...auditEntry('note', 'league'), at: new Date(0) }));
+    await assertFails(
+      dev1()
+        .doc(`${league}/audit/x1`)
+        .set({ ...auditEntry('note', 'league'), by: 'p2' }),
+    );
+    await assertFails(
+      dev1()
+        .doc(`${league}/audit/x2`)
+        .set({ ...auditEntry('note', 'league'), at: new Date(0) }),
+    );
   });
 });
 

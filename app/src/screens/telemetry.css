@@ -19,10 +19,8 @@
   border-radius: 22px;
   overflow: hidden;
   background:
-    radial-gradient(90% 70% at 50% 40%, rgba(31, 139, 255, 0.22), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px),
-    repeating-linear-gradient(90deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px),
-    linear-gradient(180deg, #0c1a45, #070f2b);
+    radial-gradient(90% 70% at 50% 40%, rgba(31, 139, 255, 0.22), transparent 70%), repeating-linear-gradient(0deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px), linear-gradient(180deg, #0c1a45, #070f2b);
 }
 
 /* Corner brackets, like a viewfinder. */
@@ -150,13 +148,27 @@
   color: var(--tm-cyan);
 }
 
-.tm-rank[data-rank='bronze'] { color: #d9945f; }
-.tm-rank[data-rank='silver'] { color: #c9d3e6; }
-.tm-rank[data-rank='gold'] { color: #ffcf3f; }
-.tm-rank[data-rank='platinum'] { color: #7fe0d8; }
-.tm-rank[data-rank='diamond'] { color: #6fb6ff; }
-.tm-rank[data-rank='champion'] { color: #c9a2ff; }
-.tm-rank[data-rank='grandChamp'] { color: #ff8fa6; }
+.tm-rank[data-rank='bronze'] {
+  color: #d9945f;
+}
+.tm-rank[data-rank='silver'] {
+  color: #c9d3e6;
+}
+.tm-rank[data-rank='gold'] {
+  color: #ffcf3f;
+}
+.tm-rank[data-rank='platinum'] {
+  color: #7fe0d8;
+}
+.tm-rank[data-rank='diamond'] {
+  color: #6fb6ff;
+}
+.tm-rank[data-rank='champion'] {
+  color: #c9a2ff;
+}
+.tm-rank[data-rank='grandChamp'] {
+  color: #ff8fa6;
+}
 
 .tm-hero-note {
   margin: 6px auto 0;
@@ -589,9 +601,7 @@
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
-  background:
-    radial-gradient(80% 60% at 50% 0%, rgba(31, 139, 255, 0.2), transparent 70%),
-    linear-gradient(180deg, rgba(17, 30, 73, 0.92), rgba(8, 15, 40, 0.94));
+  background: radial-gradient(80% 60% at 50% 0%, rgba(31, 139, 255, 0.2), transparent 70%), linear-gradient(180deg, rgba(17, 30, 73, 0.92), rgba(8, 15, 40, 0.94));
 }
 
 .today .wrapped {

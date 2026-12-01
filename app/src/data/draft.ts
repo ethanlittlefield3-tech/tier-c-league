@@ -189,8 +189,7 @@ export const voteOnDare = (me: Me, season: string, input: { player: string; vers
   });
 
 /** Your ranking of the six group-play modes, while the live draft is at the group-play vote. */
-export const voteModes = (me: Me, season: string, ranking: string[]) =>
-  attempt((db) => setDoc(doc(db, 'leagues', me.league, 'seasons', season, 'votes', `${me.player}_modes`), { voter: me.player, kind: 'modes', ranking, at: serverTimestamp() }));
+export const voteModes = (me: Me, season: string, ranking: string[]) => attempt((db) => setDoc(doc(db, 'leagues', me.league, 'seasons', season, 'votes', `${me.player}_modes`), { voter: me.player, kind: 'modes', ranking, at: serverTimestamp() }));
 
 /**
  * Moves the live draft on to team captains (SCOPE.md, draft step 6): last

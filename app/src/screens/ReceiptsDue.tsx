@@ -71,8 +71,7 @@ function DueCard(props: { me: Me; seasonId: string; now: number; id: string; rec
   return (
     <div class="receipt-due" role="group" aria-label={`Receipts on ${WHAT[receipt.square]}`}>
       <p class="receipt-due-text">
-        <strong>{asker.data?.displayName ?? 'Someone'}</strong> wants proof of {WHAT[receipt.square]} for {weekday(receipt.date)}. Due in{' '}
-        <strong>{timeLeft(receipt.deadline - props.now)}</strong>.
+        <strong>{asker.data?.displayName ?? 'Someone'}</strong> wants proof of {WHAT[receipt.square]} for {weekday(receipt.date)}. Due in <strong>{timeLeft(receipt.deadline - props.now)}</strong>.
       </p>
       {receipt.square === 'screen' && <p class="receipt-due-hint">If the number is off, fix it first: tap Screen time.</p>}
       {confirm ? (

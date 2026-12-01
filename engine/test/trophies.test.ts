@@ -36,8 +36,20 @@ describe('The season trophy case', () => {
       leader: null,
       prophets: none,
       players: {
-        maya: player([day(30, 2), day(30, 0), day(30, 0, 'out'), day(30, 1)], [{ mvp: true, demolitionsLanded: 2 }, { mvp: true, demolitionsLanded: 0 }]),
-        sam: player([day(30, 3), day(30, 0), day(30, 0, 'skip'), day(30, 0)], [{ mvp: false, demolitionsLanded: 2 }, { mvp: true, demolitionsLanded: 0 }]),
+        maya: player(
+          [day(30, 2), day(30, 0), day(30, 0, 'out'), day(30, 1)],
+          [
+            { mvp: true, demolitionsLanded: 2 },
+            { mvp: true, demolitionsLanded: 0 },
+          ],
+        ),
+        sam: player(
+          [day(30, 3), day(30, 0), day(30, 0, 'skip'), day(30, 0)],
+          [
+            { mvp: false, demolitionsLanded: 2 },
+            { mvp: true, demolitionsLanded: 0 },
+          ],
+        ),
       },
     });
     expect(trophies.ironStreak).toEqual({ winners: ['sam'], value: 3 });

@@ -56,13 +56,7 @@ export function seasonSync(input: {
   const none: Sync = { skip: null, write: [], remove: [], ruleOneIssue: null };
   if (!LIVE.includes(settings.status)) return { ...none, skip: 'finished' };
   if (settings.fast === true) return { ...none, skip: 'fast test season' };
-  const valid =
-    isDate(settings.kickoff) &&
-    weekdayIndex(settings.kickoff) === 0 &&
-    Number.isInteger(settings.regularWeeks) &&
-    settings.regularWeeks >= 3 &&
-    settings.regularWeeks <= 12 &&
-    isValidTimeZone(settings.timeZone);
+  const valid = isDate(settings.kickoff) && weekdayIndex(settings.kickoff) === 0 && Number.isInteger(settings.regularWeeks) && settings.regularWeeks >= 3 && settings.regularWeeks <= 12 && isValidTimeZone(settings.timeZone);
   if (!valid) return { ...none, skip: 'bad settings' };
 
   const wanted = calendarDocs({ kickoff: settings.kickoff, regularWeeks: settings.regularWeeks, timeZone: settings.timeZone, modes: weekModes(settings.modes), playoffs: settings.playoffs, playoffSize: settings.playoffSize });
@@ -76,7 +70,10 @@ export function seasonSync(input: {
     return changed ? [{ ...doc, data }] : [];
   });
   const keep = new Set(wanted.map((doc) => doc.id));
-  const remove = input.existing.map((doc) => doc.id).filter((id) => !keep.has(id)).sort();
+  const remove = input.existing
+    .map((doc) => doc.id)
+    .filter((id) => !keep.has(id))
+    .sort();
 
   const issue = ruleOneIssueWeeks(settings.regularWeeks).map((week) => new Date(weekStart(settings.kickoff, week, settings.timeZone)));
   const issueChanged = !same(input.ruleOneIssue, issue);

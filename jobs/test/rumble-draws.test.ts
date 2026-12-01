@@ -4,7 +4,10 @@ import { rumbleDraws } from '../lib/rumble-draws.ts';
 const H = 3_600_000;
 const MONDAY = Date.UTC(2027, 0, 11, 5);
 const days = [0, 1, 2, 3, 4, 5, 6].map((index) => ({ date: `2027-01-${11 + index}`, start: MONDAY + index * 24 * H }));
-const pairs = [{ a: 'alex', b: 'maya' }, { a: 'sam', b: 'HOUSE' }];
+const pairs = [
+  { a: 'alex', b: 'maya' },
+  { a: 'sam', b: 'HOUSE' },
+];
 const draw = (extra: Partial<Parameters<typeof rumbleDraws>[0]> = {}) => rumbleDraws({ mode: 'rumble', drawnAt: undefined, period: 'w02', pairs, days, now: MONDAY - 3 * 24 * H, pick: () => 'tornado', ...extra });
 
 describe("A Rumble week's items", () => {

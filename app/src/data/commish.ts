@@ -3,7 +3,23 @@
  * whole league can read, and the security rules refuse any that doesn't
  * (firebase/firestore.rules, "audited").
  */
-import { bountyText, makeRecoveryKey, receiptFixes, settleDue, weekPlayers, type BountyTarget, type GroupWeekInput, type HolidayEvent, type Lane, type RumbleItem, type PlayerWeekData, type Square, type StoredReceipt, type WeekLineStored, type WeekMode } from '@tcl/engine';
+import {
+  bountyText,
+  makeRecoveryKey,
+  receiptFixes,
+  settleDue,
+  weekPlayers,
+  type BountyTarget,
+  type GroupWeekInput,
+  type HolidayEvent,
+  type Lane,
+  type RumbleItem,
+  type PlayerWeekData,
+  type Square,
+  type StoredReceipt,
+  type WeekLineStored,
+  type WeekMode,
+} from '@tcl/engine';
 import { Timestamp, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, where, writeBatch, type Firestore } from 'firebase/firestore';
 import { connect } from './firebase.ts';
 import { trouble, type Me } from './identity.ts';
@@ -25,8 +41,7 @@ function auditEntry(me: Me, action: string, target: string, reason: string) {
 }
 
 /** A player's current recovery key. Only the player and the commish can read it. */
-export const keyOf = (me: Me, player: string) =>
-  attempt(async (db) => String((await getDoc(doc(db, 'leagues', me.league, 'keys', player))).data()?.key ?? ''));
+export const keyOf = (me: Me, player: string) => attempt(async (db) => String((await getDoc(doc(db, 'leagues', me.league, 'keys', player))).data()?.key ?? ''));
 
 /**
  * Gives a player a new key. Every phone they are signed in on is signed out,
@@ -161,7 +176,10 @@ export const settleWeekNow = (me: Me, season: string, period: string, reason: st
           adjustments: [
             ...fixes.docs.map((fix) => plain(fix.data()) as PlayerWeekData['adjustments'][number]),
             // Receipts count like the commish's fixes: backed down, or failed once the deadline passes.
-            ...receiptFixes(asked.docs.map((receipt) => plain(receipt.data()) as StoredReceipt), now),
+            ...receiptFixes(
+              asked.docs.map((receipt) => plain(receipt.data()) as StoredReceipt),
+              now,
+            ),
           ],
         };
         if (demolition?.exists()) demolitions.push(plain(demolition.data()) as Demolition);
@@ -175,10 +193,7 @@ export const settleWeekNow = (me: Me, season: string, period: string, reason: st
       await Promise.all(
         days.flatMap((day) =>
           playing.map(async (player) => {
-            const [item, kicked] = await Promise.all([
-              getDoc(doc(seasonRef, 'rumble', `${day.date}_${player}`)).catch(() => null),
-              getDoc(doc(seasonRef, 'sealed', `boot_${day.date}_${player}`)).catch(() => null),
-            ]);
+            const [item, kicked] = await Promise.all([getDoc(doc(seasonRef, 'rumble', `${day.date}_${player}`)).catch(() => null), getDoc(doc(seasonRef, 'sealed', `boot_${day.date}_${player}`)).catch(() => null)]);
             if (item?.exists()) items[item.id] = item.get('item') as RumbleItem;
             if (kicked?.exists()) boots.push({ player, target: String(kicked.get('target')), date: day.date, lane: kicked.get('lane') as Lane });
           }),
@@ -189,7 +204,10 @@ export const settleWeekNow = (me: Me, season: string, period: string, reason: st
 
     // Each player's points in the earlier final weeks, oldest first, for the Bust.
     const earlier: Record<string, number[]> = {};
-    for (const found of weeks.docs.map((each) => each.data()).filter((each) => each.status === 'final' && Number(each.week) < Number(week.week)).sort((a, b) => Number(a.week) - Number(b.week))) {
+    for (const found of weeks.docs
+      .map((each) => each.data())
+      .filter((each) => each.status === 'final' && Number(each.week) < Number(week.week))
+      .sort((a, b) => Number(a.week) - Number(b.week))) {
       for (const line of (found.lines ?? []) as WeekLineStored[]) (earlier[line.player] ??= []).push(line.points);
     }
 

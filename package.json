@@ -17,7 +17,9 @@
     "test:all": "npm test && npm run test:rules && npm run test:e2e",
     "test:watch": "vitest --project engine --project app --project jobs",
     "typecheck": "tsc -p engine/tsconfig.json && tsc -p scripts/tsconfig.json && tsc -p jobs/tsconfig.json && tsc -p tests/tsconfig.json && tsc -p tests/e2e/tsconfig.json && tsc -p app/tsconfig.json",
-    "check": "npm run typecheck && npm run test:all",
+    "format": "prettier --write \"app/src/**/*.{ts,tsx,css}\" \"app/*.ts\" \"engine/**/*.ts\" \"jobs/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.{ts,mjs}\"",
+    "format:check": "prettier --check \"app/src/**/*.{ts,tsx,css}\" \"app/*.ts\" \"engine/**/*.ts\" \"jobs/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.{ts,mjs}\"",
+    "check": "npm run typecheck && npm run format:check && npm run test:all",
     "checkpoint:a": "vitest run --project engine --reporter=json --outputFile=.vitest/results.json && node scripts/checkpoint-a.ts",
     "checkpoint:b": "firebase --config firebase/firebase.json emulators:exec --only firestore --project demo-tier-c \"vitest run --project rules --no-file-parallelism --reporter=json --outputFile=.vitest/rules.json\" && node scripts/checkpoint-b.ts",
     "dev": "firebase --config firebase/firebase.json emulators:exec --only auth,firestore --project demo-tier-c \"npm run dev -w app -- --mode emulator\"",
@@ -34,6 +36,7 @@
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
     "firebase-tools": "^15.37.0",
+    "prettier": "3.8.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }

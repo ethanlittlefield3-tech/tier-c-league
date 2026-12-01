@@ -13,7 +13,7 @@ const stored = (settings: { kickoff: string; regularWeeks: number; timeZone: str
     data: Object.fromEntries(Object.entries(doc.data).map(([key, value]) => [key, value instanceof Date ? value.getTime() : value])),
   }));
 
-describe('Keeping a season\'s calendar in step with its settings', () => {
+describe("Keeping a season's calendar in step with its settings", () => {
   it('A new season gets every day of its regular season, and when each Rule One arrives', () => {
     const sync = seasonSync({ settings: SETTINGS, existing: [], ruleOneIssue: null });
     expect(sync.skip).toBeNull();
@@ -62,7 +62,7 @@ describe('Keeping a season\'s calendar in step with its settings', () => {
     expect(seasonSync({ settings: { ...SETTINGS, playoffs: 'none', playoffSize: 4 }, existing: [], ruleOneIssue: null }).write).toHaveLength(42);
   });
 
-  it("A holiday event the commish put on a day stays on it when the calendar is written again", () => {
+  it('A holiday event the commish put on a day stays on it when the calendar is written again', () => {
     const existing = stored(SETTINGS).map((doc) => (doc.id === '2027-01-13' ? { ...doc, data: { ...doc.data, event: 'double', audit: 'a1' } } : doc));
     expect(seasonSync({ settings: SETTINGS, existing, ruleOneIssue: null }).write).toEqual([]);
     // Group-play modes arrive, so Week 2's days are written again, with the event kept.

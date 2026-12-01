@@ -9,7 +9,7 @@ describe('Reactions and comments on your posts, bundled', () => {
     expect(reactionCount({ id: 'b1', by: 'alex', reactions: { alex: { fire: true }, maya: { fire: true, beer: true }, sam: { skull: false } } })).toBe(2);
   });
 
-  it("Each author hears one count of what others added since the last look, across all their posts", () => {
+  it('Each author hears one count of what others added since the last look, across all their posts', () => {
     const out = activityAlerts({
       posts: [
         { id: 'b1', by: 'alex', reactions: { maya: { fire: true }, sam: { fire: true, beer: true } } },

@@ -249,14 +249,7 @@ export function Join(props: {
   }
 
   if (step.at === 'waiting') {
-    return (
-      <WaitingToJoin
-        api={props.api}
-        waiting={step.waiting}
-        onJoined={(me, key) => go({ at: 'key', me, key, returning: false, car: step.waiting.car ?? null })}
-        onStartOver={() => go({ at: 'welcome' })}
-      />
-    );
+    return <WaitingToJoin api={props.api} waiting={step.waiting} onJoined={(me, key) => go({ at: 'key', me, key, returning: false, car: step.waiting.car ?? null })} onStartOver={() => go({ at: 'welcome' })} />;
   }
 
   if (step.at === 'recover') {
@@ -288,11 +281,7 @@ export function Join(props: {
       <div class="screen-body">
         <CarArt parts={step.car} class="join-car-art join-me" />
         <Heading>{step.returning ? `Welcome back, ${step.me.displayName}` : 'Save your recovery key'}</Heading>
-        <p class="lead">
-          {step.returning
-            ? 'Your recovery key has changed, and every other device is signed out. Save the new one.'
-            : `You are in, ${step.me.displayName}. This key is the only way back into your profile on a new phone.`}
-        </p>
+        <p class="lead">{step.returning ? 'Your recovery key has changed, and every other device is signed out. Save the new one.' : `You are in, ${step.me.displayName}. This key is the only way back into your profile on a new phone.`}</p>
         <p class="join-key" aria-label={`Your recovery key is ${step.key.split('').join(' ')}`}>
           {step.key}
         </p>

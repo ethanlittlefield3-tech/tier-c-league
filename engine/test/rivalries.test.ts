@@ -13,11 +13,7 @@ const week = (season: string, n: number, pairs: [string, string, 'win' | 'draw' 
 
 describe('Rivalry records', () => {
   it('A rivalry record counts every 1v1 week two players met, across seasons, from each side', () => {
-    const records = rivalRecords([
-      week('s1', 1, [['maya', 'jordan', 'win']]),
-      week('s1', 2, [['maya', 'jordan', 'draw']]),
-      week('s2', 1, [['jordan', 'maya', 'win']]),
-    ]);
+    const records = rivalRecords([week('s1', 1, [['maya', 'jordan', 'win']]), week('s1', 2, [['maya', 'jordan', 'draw']]), week('s2', 1, [['jordan', 'maya', 'win']])]);
     expect(records.maya?.jordan).toEqual({ win: 1, draw: 1, loss: 1, lastMet: { season: 's2', week: 1 } });
     expect(records.jordan?.maya).toEqual({ win: 1, draw: 1, loss: 1, lastMet: { season: 's2', week: 1 } });
     expect(recordText(records.maya?.jordan)).toBe('1–1–1');
@@ -31,10 +27,7 @@ describe('Rivalry records', () => {
   });
 
   it('Team Week, 2v2, Bounty and Alley weeks make no record; Rumble and Drop Shot are 1v1s, so they do', () => {
-    const records = rivalRecords([
-      { season: 's1', week: 2, results: { sam: { opponent: 'GROUP', outcome: 'win' }, maya: { opponent: 'GROUP', outcome: 'none' } } },
-      week('s1', 3, [['sam', 'maya', 'win']]),
-    ]);
+    const records = rivalRecords([{ season: 's1', week: 2, results: { sam: { opponent: 'GROUP', outcome: 'win' }, maya: { opponent: 'GROUP', outcome: 'none' } } }, week('s1', 3, [['sam', 'maya', 'win']])]);
     expect(records.sam).toEqual({ maya: { win: 1, draw: 0, loss: 0, lastMet: { season: 's1', week: 3 } } });
     expect(records.maya).toEqual({ sam: { win: 0, draw: 0, loss: 1, lastMet: { season: 's1', week: 3 } } });
   });

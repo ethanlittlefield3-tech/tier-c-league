@@ -111,31 +111,13 @@ export function PowerUps(props: {
   const aerialChoices = aerialDays(week, now);
   const aerialSetDay = props.aerial ? dayOf(props.aerial.date) : null;
   const aerialLocked = props.aerial !== null && aerialSetDay !== null && !canCancelAerial(aerialSetDay, now);
-  const aerialStatus = !kit.includes('aerial')
-    ? 'Not this week'
-    : props.aerial
-      ? aerialLocked
-        ? `Used: ${shortDay(props.aerial.date)}`
-        : `Set: ${shortDay(props.aerial.date)}`
-      : aerialChoices.length > 0
-        ? 'Ready'
-        : 'No days left';
+  const aerialStatus = !kit.includes('aerial') ? 'Not this week' : props.aerial ? (aerialLocked ? `Used: ${shortDay(props.aerial.date)}` : `Set: ${shortDay(props.aerial.date)}`) : aerialChoices.length > 0 ? 'Ready' : 'No days left';
 
   // With one opponent it is them; with a side to aim at, whoever is picked.
   const target = props.opponents.length === 1 ? props.opponents[0]! : (props.opponents.find((opponent) => opponent.id === demoWho) ?? null);
   const demoChoices = target ? demolitionDays(week, now, target.rest) : [];
   const anyDays = props.opponents.some((opponent) => demolitionDays(week, now, opponent.rest).length > 0);
-  const demoStatus = !kit.includes('demolition')
-    ? 'Not this week'
-    : props.demolition
-      ? `Set: ${shortDay(props.demolition.date)}`
-      : props.vsHouse
-        ? 'Bye week'
-        : props.opponents.length === 0
-          ? 'No opponent yet'
-          : anyDays
-            ? 'Ready'
-            : 'No days left';
+  const demoStatus = !kit.includes('demolition') ? 'Not this week' : props.demolition ? `Set: ${shortDay(props.demolition.date)}` : props.vsHouse ? 'Bye week' : props.opponents.length === 0 ? 'No opponent yet' : anyDays ? 'Ready' : 'No days left';
   const demolished = props.demolition ? (props.opponents.find((opponent) => opponent.id === props.demolition!.target)?.name ?? null) : null;
 
   // Each open day uses its own week's Full Boost and rest day.
@@ -146,13 +128,7 @@ export function PowerUps(props: {
   const boostHere = props.openDays.map((day) => ({ day, play: props.boosts[day.period] ?? null })).filter((found) => found.play !== null && found.play.date === found.day.date && canTakeBack(found.day, now));
   const boostSetDay = props.fullBoost ? dayOf(props.fullBoost.date) : null;
   const boostLocked = props.fullBoost !== null && (boostSetDay === null || !canTakeBack(boostSetDay, now));
-  const boostStatus = !kit.includes('fullBoost')
-    ? 'Not this week'
-    : props.fullBoost
-      ? `${boostLocked ? 'Used' : 'On'}: ${shortDay(props.fullBoost.date)}, ${LANE_NAMES[props.fullBoost.lane ?? 'mind']}`
-      : boostChoices.length > 0
-        ? 'Ready'
-        : 'Saved';
+  const boostStatus = !kit.includes('fullBoost') ? 'Not this week' : props.fullBoost ? `${boostLocked ? 'Used' : 'On'}: ${shortDay(props.fullBoost.date)}, ${LANE_NAMES[props.fullBoost.lane ?? 'mind']}` : boostChoices.length > 0 ? 'Ready' : 'Saved';
 
   const usedNumbers = props.ruleOnes.map((play) => play.number ?? 0);
   const ones = ruleOneCount(props.ruleOneIssue, usedNumbers, now);
@@ -220,7 +196,12 @@ export function PowerUps(props: {
           ) : (
             <>
               {aerialChoices.length > 0 ? (
-                dayButtons(aerialChoices, props.aerial?.date ?? null, (date) => act((api) => api.playAerial(props.where, period, date)), (date) => `Aerial on ${longDay(date)}`)
+                dayButtons(
+                  aerialChoices,
+                  props.aerial?.date ?? null,
+                  (date) => act((api) => api.playAerial(props.where, period, date)),
+                  (date) => `Aerial on ${longDay(date)}`,
+                )
               ) : (
                 <p class="power-done">No days left this week.</p>
               )}
@@ -257,9 +238,7 @@ export function PowerUps(props: {
             </>
           ) : (
             <>
-              <p>
-                Pick one of {target.name}'s goals on a day. If they miss it, they lose 2. Hidden from everyone, the commish too, until noon the next day. It can't be changed once set.
-              </p>
+              <p>Pick one of {target.name}'s goals on a day. If they miss it, they lose 2. Hidden from everyone, the commish too, until noon the next day. It can't be changed once set.</p>
               {props.opponents.length > 1 && (
                 <button
                   type="button"
@@ -276,7 +255,12 @@ export function PowerUps(props: {
               )}
               {demoChoices.length > 0 ? (
                 <>
-                  {dayButtons(demoChoices, demoDay, (date) => setDemoDay(date), (date) => `Demolition on ${longDay(date)}`)}
+                  {dayButtons(
+                    demoChoices,
+                    demoDay,
+                    (date) => setDemoDay(date),
+                    (date) => `Demolition on ${longDay(date)}`,
+                  )}
                   <div class="power-lanes">
                     {LANES.map((lane) => (
                       <button type="button" class="power-choice power-lane" aria-pressed={demoLane === lane} disabled={busy} onClick={() => setDemoLane(lane)}>
@@ -354,9 +338,7 @@ export function PowerUps(props: {
               </div>
             );
           })}
-          {boostHere.length === 0 && boostChoices.length === 0 && (
-            <p class="power-done">{props.fullBoost ? `Used on ${longDay(props.fullBoost.date)}.` : 'Nothing to boost right now. It keeps until the end of the week.'}</p>
-          )}
+          {boostHere.length === 0 && boostChoices.length === 0 && <p class="power-done">{props.fullBoost ? `Used on ${longDay(props.fullBoost.date)}.` : 'Nothing to boost right now. It keeps until the end of the week.'}</p>}
           {props.secondBoost && (
             <div class="power-second" role="group" aria-label="Your second Full Boost">
               <p>As the #1 seed, you have a second Full Boost this round.</p>
@@ -445,7 +427,12 @@ export function PowerUps(props: {
               {restWeek === 'this' ? 'This week' : 'Next week'}: {restCurrentDay ? longDay(restCurrentDay.date) : 'Sunday'}.
             </p>
             {restChoices.length > 0 ? (
-              dayButtons(restChoices, null, (date) => act((api) => api.moveRestDay(props.where, restWeek === 'this' ? period : nextPeriod, date)), (date) => `Rest on ${longDay(date)}`)
+              dayButtons(
+                restChoices,
+                null,
+                (date) => act((api) => api.moveRestDay(props.where, restWeek === 'this' ? period : nextPeriod, date)),
+                (date) => `Rest on ${longDay(date)}`,
+              )
             ) : (
               <p class="power-done">It can't move now: {restMovable ? 'no days left to move it to.' : 'that day has already started.'}</p>
             )}

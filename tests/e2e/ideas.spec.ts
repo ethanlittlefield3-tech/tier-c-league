@@ -29,7 +29,12 @@ test.describe('The suggestion box', () => {
     await riley.getByLabel('Your idea', { exact: true }).fill('Double points on birthdays');
     await button(riley, 'Post it').click();
     // Your own idea has no upvote button to press.
-    await expect(riley.getByRole('article', { name: 'Idea from You' }).first().getByRole('button', { name: /^Your idea/ })).toBeDisabled();
+    await expect(
+      riley
+        .getByRole('article', { name: 'Idea from You' })
+        .first()
+        .getByRole('button', { name: /^Your idea/ }),
+    ).toBeDisabled();
 
     await enterAsCommish(page, league);
     await openIdeas(page, 'Alex');

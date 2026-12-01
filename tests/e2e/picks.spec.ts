@@ -25,7 +25,14 @@ test.describe('Predictions', () => {
     // Today is this week's Monday: Maya plays Sam, and you play The House.
     const calendar = `${season.path}/calendar/${season.today}`;
     await patchDoc(request, calendar, { dayIndex: 0 });
-    await writeDoc(request, `${season.path}/weeks/w02`, { week: 2, mode: 'regular', pairs: [{ a: 'maya', b: 'sam' }, { a: me, b: 'HOUSE' }] });
+    await writeDoc(request, `${season.path}/weeks/w02`, {
+      week: 2,
+      mode: 'regular',
+      pairs: [
+        { a: 'maya', b: 'sam' },
+        { a: me, b: 'HOUSE' },
+      ],
+    });
     await button(page, "I've saved it").click();
 
     const card = picksCard(page);
@@ -85,7 +92,14 @@ test.describe('Predictions', () => {
     await addPlayer(request, league, season, 'sam', 'Sam');
     const calendar = `${season.path}/calendar/${season.today}`;
     await patchDoc(request, calendar, { dayIndex: 3 });
-    await writeDoc(request, `${season.path}/weeks/w02`, { week: 2, mode: 'regular', pairs: [{ a: 'maya', b: 'sam' }, { a: me, b: 'HOUSE' }] });
+    await writeDoc(request, `${season.path}/weeks/w02`, {
+      week: 2,
+      mode: 'regular',
+      pairs: [
+        { a: 'maya', b: 'sam' },
+        { a: me, b: 'HOUSE' },
+      ],
+    });
     await button(page, "I've saved it").click();
     await expect(page.locator('.today-points')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Week 2 picks' })).toHaveCount(0);

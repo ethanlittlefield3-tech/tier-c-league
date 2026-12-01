@@ -21,8 +21,16 @@ describe('The group-play vote', () => {
   it("A tie goes to the commish's own ranking, then to SCOPE.md's order", () => {
     // Maya puts Alley first and Drop Shot last; Alex, the commish, the other way round: 7 points each.
     const rankings = { maya: ranked('alley', 'rumble', 'teamWeek', 'twoVTwo', 'bounty', 'dropShot'), alex: ranked('dropShot', 'rumble', 'teamWeek', 'twoVTwo', 'bounty', 'alley') };
-    expect(modeStandings(rankings, 'alex').slice(0, 2).map((entry) => entry.mode)).toEqual(['rumble', 'teamWeek']);
-    expect(modeStandings(rankings, 'alex').filter((entry) => entry.points === 7).map((entry) => entry.mode)).toEqual(['dropShot', 'alley']);
+    expect(
+      modeStandings(rankings, 'alex')
+        .slice(0, 2)
+        .map((entry) => entry.mode),
+    ).toEqual(['rumble', 'teamWeek']);
+    expect(
+      modeStandings(rankings, 'alex')
+        .filter((entry) => entry.points === 7)
+        .map((entry) => entry.mode),
+    ).toEqual(['dropShot', 'alley']);
     expect(modeStandings({}, null).map((entry) => entry.mode)).toEqual([...GROUP_MODES]);
   });
 

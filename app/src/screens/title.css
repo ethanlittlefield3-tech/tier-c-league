@@ -66,9 +66,7 @@
   right: -10%;
   bottom: 8%;
   height: 34%;
-  background:
-    radial-gradient(closest-side at 30% 50%, rgba(31, 139, 255, 0.5), transparent),
-    radial-gradient(closest-side at 72% 56%, rgba(255, 138, 30, 0.45), transparent);
+  background: radial-gradient(closest-side at 30% 50%, rgba(31, 139, 255, 0.5), transparent), radial-gradient(closest-side at 72% 56%, rgba(255, 138, 30, 0.45), transparent);
   opacity: 0.55;
   pointer-events: none;
 }
@@ -331,130 +329,302 @@
 /* ---- The moves ----------------------------------------------------------- */
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes mark-spin {
-  0% { transform: rotate(-900deg) scale(0.08); opacity: 0; }
-  12% { opacity: 1; }
-  82% { transform: rotate(8deg) scale(1.14); }
-  92% { transform: rotate(-3deg) scale(0.95); }
-  100% { transform: rotate(0deg) scale(1); }
+  0% {
+    transform: rotate(-900deg) scale(0.08);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    transform: rotate(8deg) scale(1.14);
+  }
+  92% {
+    transform: rotate(-3deg) scale(0.95);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 @keyframes swing-a {
-  0% { transform: rotate(-80deg); }
-  72% { transform: rotate(-18deg); }
-  100% { transform: rotate(-27deg); }
+  0% {
+    transform: rotate(-80deg);
+  }
+  72% {
+    transform: rotate(-18deg);
+  }
+  100% {
+    transform: rotate(-27deg);
+  }
 }
 
 @keyframes swing-b {
-  0% { transform: rotate(80deg); }
-  72% { transform: rotate(18deg); }
-  100% { transform: rotate(27deg); }
+  0% {
+    transform: rotate(80deg);
+  }
+  72% {
+    transform: rotate(18deg);
+  }
+  100% {
+    transform: rotate(27deg);
+  }
 }
 
 @keyframes card-flash {
-  0% { opacity: 0; }
-  12% { opacity: 0.95; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes stamp {
-  0% { transform: scale(2.1); opacity: 0; }
-  70% { transform: scale(0.96); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes dim-clunk {
-  0%, 5.9% { opacity: 0.86; }
-  6%, 17.9% { opacity: 0.58; }
-  18%, 29.9% { opacity: 0.3; }
-  30%, 100% { opacity: 0; }
+  0%,
+  5.9% {
+    opacity: 0.86;
+  }
+  6%,
+  17.9% {
+    opacity: 0.58;
+  }
+  18%,
+  29.9% {
+    opacity: 0.3;
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes clunk-1 {
-  0%, 5.9% { opacity: 0; }
-  6% { opacity: 1; }
-  8% { opacity: 0.5; }
-  10%, 100% { opacity: 1; }
+  0%,
+  5.9% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.5;
+  }
+  10%,
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes clunk-2 {
-  0%, 17.9% { opacity: 0; }
-  18% { opacity: 1; }
-  20% { opacity: 0.5; }
-  22%, 100% { opacity: 1; }
+  0%,
+  17.9% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.5;
+  }
+  22%,
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes clunk-3 {
-  0%, 29.9% { opacity: 0; }
-  30% { opacity: 1; }
-  32% { opacity: 0.55; }
-  34%, 100% { opacity: 1; }
+  0%,
+  29.9% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0.55;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
 }
 
 /* The car comes in along the line of its own boost trail. */
 @keyframes car-in {
-  0%, 36% { transform: translate3d(-118%, 47%, 0); animation-timing-function: cubic-bezier(0.3, 0.55, 0.2, 1); }
-  66%, 100% { transform: translate3d(0, 0, 0); }
+  0%,
+  36% {
+    transform: translate3d(-118%, 47%, 0);
+    animation-timing-function: cubic-bezier(0.3, 0.55, 0.2, 1);
+  }
+  66%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* The ball waits by the car's path, then flies at the camera when it is hit. */
 @keyframes ball-fly {
-  0%, 66% { transform: translate3d(-3%, 5.5%, 0) scale(0.8); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
-  86% { transform: translate3d(-27%, 11%, 0) scale(7.5); }
-  100% { transform: translate3d(-27%, 11%, 0) scale(9); }
+  0%,
+  66% {
+    transform: translate3d(-3%, 5.5%, 0) scale(0.8);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  86% {
+    transform: translate3d(-27%, 11%, 0) scale(7.5);
+  }
+  100% {
+    transform: translate3d(-27%, 11%, 0) scale(9);
+  }
 }
 
 @keyframes impact-pop {
-  0%, 65.9% { opacity: 0; transform: scale(0.2); }
-  66% { opacity: 1; transform: scale(0.4); }
-  70% { opacity: 1; transform: scale(1.5); }
-  76% { opacity: 1; transform: scale(1); }
+  0%,
+  65.9% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  66% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  76% {
+    opacity: 1;
+    transform: scale(1);
+  }
   /* The burst goes out as the ball passes in front of it. */
-  83%, 100% { opacity: 0; transform: scale(1); }
+  83%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 @keyframes smash-flash {
-  0%, 78% { opacity: 0; }
-  88%, 100% { opacity: 1; }
+  0%,
+  78% {
+    opacity: 0;
+  }
+  88%,
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes slam {
-  0% { transform: scale(2.6); opacity: 0; }
-  55% { transform: scale(0.93); opacity: 1; }
-  78% { transform: scale(1.03); }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.93);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 @keyframes shake {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  15% { transform: translate3d(-7px, 4px, 0); }
-  30% { transform: translate3d(6px, -5px, 0); }
-  45% { transform: translate3d(-5px, -3px, 0); }
-  60% { transform: translate3d(4px, 3px, 0); }
-  80% { transform: translate3d(-2px, 1px, 0); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-7px, 4px, 0);
+  }
+  30% {
+    transform: translate3d(6px, -5px, 0);
+  }
+  45% {
+    transform: translate3d(-5px, -3px, 0);
+  }
+  60% {
+    transform: translate3d(4px, 3px, 0);
+  }
+  80% {
+    transform: translate3d(-2px, 1px, 0);
+  }
 }
 
 @keyframes glow {
-  0% { opacity: 0; transform: scale(0.6); }
-  30% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 0.55; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.9); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes ring {
-  0% { opacity: 0.7; transform: scale(1); }
-  70%, 100% { opacity: 0; transform: scale(1.22, 1.6); }
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22, 1.6);
+  }
 }

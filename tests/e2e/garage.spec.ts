@@ -53,7 +53,12 @@ test.describe('The Garage', () => {
     await enterAsCommish(page, league);
     await openGarage(page);
     const slots = page.getByRole('group', { name: 'Part' });
-    for (const [slot, part] of [['Accent', 'Racing Red'], ['Finish', 'Pearl'], ['Trail', 'Smoke rings'], ['Backdrop', 'Neon tunnel']] as const) {
+    for (const [slot, part] of [
+      ['Accent', 'Racing Red'],
+      ['Finish', 'Pearl'],
+      ['Trail', 'Smoke rings'],
+      ['Backdrop', 'Neon tunnel'],
+    ] as const) {
       await slots.getByRole('button', { name: slot, exact: true }).click();
       await page.getByRole('list', { name: slot }).getByRole('button', { name: part, exact: true }).click();
       await expect(page.getByRole('status')).toHaveText(`${part} is on your car.`);
@@ -157,7 +162,7 @@ test.describe('The Garage', () => {
     expect(stage!.y).toBeLessThan(120);
   });
 
-  test('Seven backdrops are everyone\'s, the new ones included, and each is a drawn scene', async ({ page, request }) => {
+  test("Seven backdrops are everyone's, the new ones included, and each is a drawn scene", async ({ page, request }) => {
     const league = await createLeague(request);
     await enterAsCommish(page, league);
     await openGarage(page);

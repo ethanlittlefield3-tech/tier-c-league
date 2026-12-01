@@ -94,7 +94,9 @@ async function turn(league: string, setup: Awaited<ReturnType<typeof open>>): Pr
 
   const weeks = await seasonRef.collection('weeks').get();
   const targets: BotState['targets'] = Object.fromEntries(weeks.docs.map((week) => [week.id, (week.get('targets') ?? {}) as Record<string, string[]>]));
-  const draws = weeks.docs.flatMap((week) => Object.values((week.get('wheel') ?? {}) as Record<string, DocumentData>).map((draw) => ({ id: String(draw.id), player: String(draw.player), period: week.id, drawnAt: Number(ms(draw.drawnAt)), dueAt: Number(ms(draw.dueAt)) })));
+  const draws = weeks.docs.flatMap((week) =>
+    Object.values((week.get('wheel') ?? {}) as Record<string, DocumentData>).map((draw) => ({ id: String(draw.id), player: String(draw.player), period: week.id, drawnAt: Number(ms(draw.drawnAt)), dueAt: Number(ms(draw.dueAt)) })),
+  );
   const rival = period ? targets[period]?.[watcher]?.[0] : undefined;
 
   const read = async (refs: DocumentReference[]) => (refs.length ? db.getAll(...refs) : []);

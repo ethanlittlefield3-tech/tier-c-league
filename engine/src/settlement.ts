@@ -8,21 +8,7 @@
 import { type Awards, weeklyAwards } from './awards.ts';
 import { type CalendarTimes, type DayCell, type KitPlay, type WeekInput, playerWeek, rumbleWeek } from './days.ts';
 import type { RumbleItem } from './rumble.ts';
-import {
-  alleyBonus,
-  alleyRace,
-  bountyProgress,
-  bountySpinners,
-  defaultBounty,
-  duoMatches,
-  randomDuos,
-  settleDropShot,
-  settleSides,
-  weekPlayers,
-  type BountyTarget,
-  type DuoMatch,
-  type GroupSummary,
-} from './group.ts';
+import { alleyBonus, alleyRace, bountyProgress, bountySpinners, defaultBounty, duoMatches, randomDuos, settleDropShot, settleSides, weekPlayers, type BountyTarget, type DuoMatch, type GroupSummary } from './group.ts';
 import { GROUP, HOUSE, againstPlayer, type WeekMode } from './schedule.ts';
 import { RULES, type DayLog, type Lane, type Square } from './scoring.ts';
 import { standInsFor, withStandIns } from './standin.ts';
@@ -69,32 +55,34 @@ export interface GroupWeekInput {
 }
 
 /** The week settled as of `now`, or `null` while its Sunday hasn't locked. */
-export function settleDue(input: GroupWeekInput & {
-  week: number;
-  period: string;
-  par: number;
-  timeZone: string;
-  /** The week's seven calendar days, with `nextEnd`: midnight after the lock. */
-  days: (CalendarTimes & { nextEnd: number })[];
-  pairs: { a: string; b: string }[];
-  players: Record<string, PlayerWeekData>;
-  /** This period's Demolitions: who set it, at whom, which day and lane. */
-  demolitions: { player: string; target: string; date: string; lane: Lane }[];
-  /** Each player's points in their earlier finished weeks, oldest first, for the Bust. */
-  earlier: Record<string, number[]>;
-  /**
-   * Players marked as left (ruling R14): their matchups stay and score as if
-   * they did nothing, but they never take MVP, the Bust or the Wheel.
-   */
-  away?: readonly string[];
-  /**
-   * Players added to the week after it started (ruling R45), with when: each
-   * day that had locked by then and that they logged nothing on scores The
-   * House's points that day.
-   */
-  joined?: Readonly<Record<string, number>>;
-  now: number;
-}): Settled | null {
+export function settleDue(
+  input: GroupWeekInput & {
+    week: number;
+    period: string;
+    par: number;
+    timeZone: string;
+    /** The week's seven calendar days, with `nextEnd`: midnight after the lock. */
+    days: (CalendarTimes & { nextEnd: number })[];
+    pairs: { a: string; b: string }[];
+    players: Record<string, PlayerWeekData>;
+    /** This period's Demolitions: who set it, at whom, which day and lane. */
+    demolitions: { player: string; target: string; date: string; lane: Lane }[];
+    /** Each player's points in their earlier finished weeks, oldest first, for the Bust. */
+    earlier: Record<string, number[]>;
+    /**
+     * Players marked as left (ruling R14): their matchups stay and score as if
+     * they did nothing, but they never take MVP, the Bust or the Wheel.
+     */
+    away?: readonly string[];
+    /**
+     * Players added to the week after it started (ruling R45), with when: each
+     * day that had locked by then and that they logged nothing on scores The
+     * House's points that day.
+     */
+    joined?: Readonly<Record<string, number>>;
+    now: number;
+  },
+): Settled | null {
   const last = [...input.days].sort((a, b) => (a.date < b.date ? -1 : 1)).at(-1);
   if (!last || input.now < last.lock) return null;
 
@@ -153,7 +141,11 @@ export function settleDue(input: GroupWeekInput & {
 
   const settled = settleMode(mode, input, players, totals, weeks);
   const here = (player: string) => !(input.away ?? []).includes(player);
-  const awards = weeklyAwards(input.week, lines.filter((line) => here(line.player)), input.earlier);
+  const awards = weeklyAwards(
+    input.week,
+    lines.filter((line) => here(line.player)),
+    input.earlier,
+  );
   if (settled.wheel) awards.wheel = settled.wheel.filter(here);
   return { status: input.now >= last.nextEnd ? 'final' : 'provisional', results: settled.results, house: settled.house, awards, lines, group: settled.group };
 }
@@ -170,7 +162,20 @@ function settleMode(
     Object.fromEntries(
       players.map((player) => {
         const own = totals[player]!;
-        const result: MatchResult = { player, opponent: GROUP, points: own.points, beers: own.beers, opponentPoints: 0, opponentBeers: 0, outcome: 'none', decidedBy: 'none', bonus: bonus(player), seasonPoints: own.points + bonus(player), mode, ...extra(player) };
+        const result: MatchResult = {
+          player,
+          opponent: GROUP,
+          points: own.points,
+          beers: own.beers,
+          opponentPoints: 0,
+          opponentBeers: 0,
+          outcome: 'none',
+          decidedBy: 'none',
+          bonus: bonus(player),
+          seasonPoints: own.points + bonus(player),
+          mode,
+          ...extra(player),
+        };
         return [player, result];
       }),
     );
@@ -183,7 +188,11 @@ function settleMode(
   if (mode === 'twoVTwo') {
     // The duos are drawn on the Monday; a week that somehow has none plays them in roster order.
     const matches = input.duos && input.duos.length > 0 ? input.duos : duoMatches(randomDuos(players));
-    const sides = settleSides(mode, matches.map((match) => ({ a: { name: 'duo', players: match.a }, b: { name: 'duo', players: match.b } })), totals);
+    const sides = settleSides(
+      mode,
+      matches.map((match) => ({ a: { name: 'duo', players: match.a }, b: { name: 'duo', players: match.b } })),
+      totals,
+    );
     return { results: sides.results, house: null, group: { mode, matches: sides.matches }, wheel: null };
   }
   if (mode === 'bounty') {

@@ -39,7 +39,7 @@ describe('The group-play vote', () => {
     await assertFails(rank(dev2(), 'p2', SIX));
   });
 
-  it("Everyone in the league can see the rankings; nobody outside it can", async () => {
+  it('Everyone in the league can see the rankings; nobody outside it can', async () => {
     await atStep('modes');
     await assertSucceeds(rank(dev2(), 'p2', SIX));
     await assertSucceeds(dev3().doc(`${season}/votes/p2_modes`).get());

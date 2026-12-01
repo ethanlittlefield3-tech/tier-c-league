@@ -51,9 +51,7 @@ export function Lockup(props: { class?: string }) {
         <path d="M196 112L352 2L362 10L206 120Z" fill="url(#lk-streak)" />
         <Word text="TIER" x={226} y={80} anchor="end" depth={BLUE_DEPTH} />
         <g transform="translate(279 52) skewX(-10) translate(-279 -52)">
-          {BRONZE_DEPTH.map((color, i) => (
-            <polygon points={HEX} transform={`translate(${i + 1} ${i + 1})`} fill={color} stroke={color} stroke-width="3" stroke-linejoin="round" />
-          )).reverse()}
+          {BRONZE_DEPTH.map((color, i) => <polygon points={HEX} transform={`translate(${i + 1} ${i + 1})`} fill={color} stroke={color} stroke-width="3" stroke-linejoin="round" />).reverse()}
           <polygon points={HEX} fill="url(#lk-gold)" stroke="#050914" stroke-width="3" stroke-linejoin="round" />
           <polygon points={HEX_INNER} fill="#0b1530" stroke="#7a4a12" stroke-width="1.5" stroke-linejoin="round" />
           <path d="M247.5 33.8L279 15.6" fill="none" stroke="#fffbe6" stroke-width="2" stroke-linecap="round" opacity="0.95" />

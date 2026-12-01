@@ -18,7 +18,7 @@ describe('Dares for the Wheel', () => {
 describe('Dares done on video', () => {
   it('A dare that says "video" is done on video: the video goes in the group chat, and a still from it is the proof the league votes on', () => {
     expect(STARTER_DARES.filter(isVideoDare)).toEqual(['50 push-ups, on video.', 'Cold shower, on video.']);
-    expect(isVideoDare('Wear a cape to work. Video or it didn\'t happen')).toBe(true);
+    expect(isVideoDare("Wear a cape to work. Video or it didn't happen")).toBe(true);
     expect(isVideoDare('Post a childhood photo.')).toBe(false);
   });
 });

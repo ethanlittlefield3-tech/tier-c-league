@@ -20,14 +20,35 @@ async function runSchedule(league: TestLeague): Promise<string> {
 const seatsOf = (week: Record<string, unknown> | null) => ((week?.pairs ?? []) as { a: string; b: string }[]).flatMap((pair) => [pair.a, pair.b]);
 
 test.describe('Joining after the draft', () => {
-  test('A sixth player who joined after the draft order was drawn is folded into every week still to come, in every mode: The House is gone from the 1v1s, Team Week puts them on the smaller squad, and 2v2, Bounty and the Alley list them', async ({ request }) => {
+  test('A sixth player who joined after the draft order was drawn is folded into every week still to come, in every mode: The House is gone from the 1v1s, Team Week puts them on the smaller squad, and 2v2, Bounty and the Alley list them', async ({
+    request,
+  }) => {
     const league = await createLeague(request, { name: 'Sunday Squad' });
     const path = `leagues/${league.id}/seasons/s1`;
     const kickoff = addDays(mondayOf(localDate(Date.now(), 'America/New_York')), 14);
     // Five in the draft: Alex (the commish) and four more. Week 1 from the rival picks, Sam against The House.
-    for (const [id, name] of [['maya', 'Maya'], ['riley', 'Riley'], ['jordan', 'Jordan'], ['sam', 'Sam']] as const) await quietPlayer(request, league, id, name);
+    for (const [id, name] of [
+      ['maya', 'Maya'],
+      ['riley', 'Riley'],
+      ['jordan', 'Jordan'],
+      ['sam', 'Sam'],
+    ] as const)
+      await quietPlayer(request, league, id, name);
     const order = [league.commish, 'maya', 'riley', 'jordan', 'sam'];
-    await writeDoc(request, path, { name: 'Season 1', status: 'draft', regularWeeks: 8, playoffs: 'none', playoffSize: 4, par: 3, groupWeeks: [2, 3, 4, 5], timeZone: 'America/New_York', kickoff, draftAt: null, joinMidSeason: true, holidayEvents: false });
+    await writeDoc(request, path, {
+      name: 'Season 1',
+      status: 'draft',
+      regularWeeks: 8,
+      playoffs: 'none',
+      playoffSize: 4,
+      par: 3,
+      groupWeeks: [2, 3, 4, 5],
+      timeZone: 'America/New_York',
+      kickoff,
+      draftAt: null,
+      joinMidSeason: true,
+      holidayEvents: false,
+    });
     await writeDoc(request, `${path}/draft/state`, { step: 'done', order, picks: { [league.commish]: 'maya', riley: 'jordan' }, left: ['sam'] });
     // The group-play vote put Team Week, 2v2, Bounty Week and the Alley in Weeks 2 to 5.
     for (const [voter, ranking] of order.map((voter) => [voter, ['teamWeek', 'twoVTwo', 'bounty', 'alley', 'rumble', 'dropShot']] as const)) await writeDoc(request, `${path}/votes/${voter}_modes`, { voter, kind: 'modes', ranking: [...ranking] });
@@ -42,7 +63,12 @@ test.describe('Joining after the draft', () => {
     // Week 1: Sam had The House; now Sam faces Casey, and the rival picks stand.
     const week1 = await readDoc(request, `${path}/weeks/w01`);
     expect(seatsOf(week1)).not.toContain(HOUSE);
-    expect(week1?.pairs).toEqual(expect.arrayContaining([{ a: league.commish, b: 'maya' }, { a: 'riley', b: 'jordan' }]));
+    expect(week1?.pairs).toEqual(
+      expect.arrayContaining([
+        { a: league.commish, b: 'maya' },
+        { a: 'riley', b: 'jordan' },
+      ]),
+    );
     expect(seatsOf(week1)).toEqual(expect.arrayContaining(['sam', 'casey']));
     expect((week1?.targets as Record<string, string[]>).casey).toEqual(['sam']);
 
@@ -67,12 +93,26 @@ test.describe('Joining after the draft', () => {
   test("Someone who joins mid-week plays the week they joined: they take The House's place now, and the days that locked before they joined score The House's points", async ({ page, request }) => {
     const league = await createLeague(request, { name: 'Sunday Squad' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['maya', 'Maya'], ['riley', 'Riley'], ['jordan', 'Jordan'], ['sam', 'Sam']] as const) await quietPlayer(request, league, id, name);
+    for (const [id, name] of [
+      ['maya', 'Maya'],
+      ['riley', 'Riley'],
+      ['jordan', 'Jordan'],
+      ['sam', 'Sam'],
+    ] as const)
+      await quietPlayer(request, league, id, name);
     // Week 2 is this week: Sam against The House, as in every week here.
     const { period, dates } = thisWeek(season);
-    const pairs = [{ a: league.commish, b: 'maya' }, { a: 'riley', b: 'jordan' }, { a: 'sam', b: HOUSE }];
+    const pairs = [
+      { a: league.commish, b: 'maya' },
+      { a: 'riley', b: 'jordan' },
+      { a: 'sam', b: HOUSE },
+    ];
     const targets = { [league.commish]: ['maya'], maya: [league.commish], riley: ['jordan'], jordan: ['riley'], sam: [HOUSE] };
-    for (const [week, offset] of [[1, -7], [2, 0], [3, 7]] as const) {
+    for (const [week, offset] of [
+      [1, -7],
+      [2, 0],
+      [3, 7],
+    ] as const) {
       await writeDoc(request, `${season.path}/weeks/w0${week}`, { week, period: `w0${week}`, mode: 'regular', pairs, targets, monday: addDays(dates[0]!, offset) });
     }
     expect(period).toBe('w02');

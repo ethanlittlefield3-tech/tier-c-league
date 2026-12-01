@@ -6,7 +6,16 @@ const NOW = Date.UTC(2026, 11, 1, 23, 0);
 const STARTS = NOW + 15 * MIN;
 
 const plan = (overrides: Partial<Parameters<typeof practiceDocs>[0]> = {}) =>
-  practiceDocs({ leagueId: 'L1', order: ['alex', 'maya', 'sam'], real: { par: 3, timeZone: 'America/New_York' }, goals: { alex: { mind: 'Study 1 hour', body: 'Gym', wildcard: 'Cook dinner' } }, startsAt: STARTS, dayMinutes: 4, now: NOW, ...overrides });
+  practiceDocs({
+    leagueId: 'L1',
+    order: ['alex', 'maya', 'sam'],
+    real: { par: 3, timeZone: 'America/New_York' },
+    goals: { alex: { mind: 'Study 1 hour', body: 'Gym', wildcard: 'Cook dinner' } },
+    startsAt: STARTS,
+    dayMinutes: 4,
+    now: NOW,
+    ...overrides,
+  });
 
 describe('The practice week, as the job sets it up', () => {
   it("Is a season of its own, 'practice', marked as practice, one week long with no playoffs, on a fast clock of the commish's day length", () => {
@@ -33,7 +42,15 @@ describe('The practice week, as the job sets it up', () => {
 
   it('Pairs everyone off for one 1v1 week, the odd one out against The House', () => {
     const week = plan().docs.find((doc) => doc.path === 'leagues/L1/seasons/practice/weeks/w01')!;
-    expect(week.data).toMatchObject({ week: 1, mode: 'regular', pairs: [{ a: 'alex', b: 'maya' }, { a: 'sam', b: 'HOUSE' }], targets: { alex: ['maya'], maya: ['alex'], sam: ['HOUSE'] } });
+    expect(week.data).toMatchObject({
+      week: 1,
+      mode: 'regular',
+      pairs: [
+        { a: 'alex', b: 'maya' },
+        { a: 'sam', b: 'HOUSE' },
+      ],
+      targets: { alex: ['maya'], maya: ['alex'], sam: ['HOUSE'] },
+    });
   });
 
   it('In a group-play mode, the week and its days follow the mode: Team Week has its squads, and Bounty Week has no Demolition', () => {
@@ -50,7 +67,7 @@ describe('The practice week, as the job sets it up', () => {
     for (const doc of plan().docs) expect(doc.path.startsWith('leagues/L1/seasons/practice')).toBe(true);
   });
 
-  it('Marks the league with its season, its start, and when its results go final: 8 days of the commish\'s length', () => {
+  it("Marks the league with its season, its start, and when its results go final: 8 days of the commish's length", () => {
     const { mark } = plan();
     expect(mark).toMatchObject({ season: 'practice', status: 'live', dayMinutes: 4, mode: 'regular', clearAt: null });
     expect(mark.finalAt.getTime()).toBe(STARTS + 32 * MIN);

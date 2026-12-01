@@ -28,7 +28,19 @@ function day(index: number, extra: Partial<BadgeDay> = {}): BadgeDay {
   };
 }
 const days = (count: number, extra: (index: number) => Partial<BadgeDay> = () => ({})) => Array.from({ length: count }, (_, index) => day(index, extra(index)));
-const week = (n: number, extra: Partial<BadgeWeek> = {}): BadgeWeek => ({ season: 's1', period: `w${String(n).padStart(2, '0')}`, opponent: 'maya', outcome: 'win', margin: 5, trailedThursday: false, beatLeader: false, mvp: false, bust: false, demolitionsLanded: 0, ...extra });
+const week = (n: number, extra: Partial<BadgeWeek> = {}): BadgeWeek => ({
+  season: 's1',
+  period: `w${String(n).padStart(2, '0')}`,
+  opponent: 'maya',
+  outcome: 'win',
+  margin: 5,
+  trailedThursday: false,
+  beatLeader: false,
+  mvp: false,
+  bust: false,
+  demolitionsLanded: 0,
+  ...extra,
+});
 const facts = (extra: Partial<BadgeFacts> = {}): BadgeFacts => ({ days: [], weeks: [], finishedSeasons: [], commishSeasons: 0, tauntsSent: 0, bragReactions: [], reactionsReceived: 0, daresCompleted: 0, reachedGrandChamp: false, ...extra });
 const has = (input: Partial<BadgeFacts>, badge: string) => earnedBadges(facts(input)).includes(badge);
 
@@ -180,7 +192,7 @@ describe('Badges: matchups', () => {
 describe('Badges: group play', () => {
   const result = (outcome: string, points: number, extra: Record<string, unknown> = {}) => ({ outcome, points, ...extra });
 
-  it("Rumble Royale: the most points in the league in a Rumble week, every tied player", () => {
+  it('Rumble Royale: the most points in the league in a Rumble week, every tied player', () => {
     const feats = groupFeats({ results: { a: result('win', 30, { mode: 'rumble' }), b: result('loss', 30, { mode: 'rumble' }), c: result('win', 12, { mode: 'rumble' }) } });
     expect(feats).toEqual({ a: ['rumbleRoyale'], b: ['rumbleRoyale'] });
   });
@@ -198,7 +210,10 @@ describe('Badges: group play', () => {
 
   it('Floor Breaker: the most tiles broken in a Drop Shot week, at least one; Alley Cat: 1st in the Alley', () => {
     const floor = (tiles: number) => ({ hits: tiles * 2, tiles, opponentHits: 0, opponentTiles: 0 });
-    expect(groupFeats({ results: { a: result('win', 20, { mode: 'dropShot', floor: floor(4) }), b: result('loss', 25, { mode: 'dropShot', floor: floor(2) }), c: result('win', 9, { mode: 'dropShot', floor: floor(4) }) } })).toEqual({ a: ['floorBreaker'], c: ['floorBreaker'] });
+    expect(groupFeats({ results: { a: result('win', 20, { mode: 'dropShot', floor: floor(4) }), b: result('loss', 25, { mode: 'dropShot', floor: floor(2) }), c: result('win', 9, { mode: 'dropShot', floor: floor(4) }) } })).toEqual({
+      a: ['floorBreaker'],
+      c: ['floorBreaker'],
+    });
     expect(groupFeats({ results: { a: result('none', 20, { mode: 'dropShot', floor: floor(0) }) } })).toEqual({});
     expect(groupFeats({ results: { a: result('none', 20, { mode: 'alley', race: { points: 20, walls: 0, place: 1 } }), b: result('none', 22, { mode: 'alley', race: { points: 18, walls: 2, place: 2 } }) } })).toEqual({ a: ['alleyCat'] });
   });

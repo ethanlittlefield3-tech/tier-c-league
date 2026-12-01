@@ -46,14 +46,10 @@ export interface Decision {
 /** Most points wins; a tie goes to fewer beers; still tied is a draw. */
 export function decideMatchup(a: Side, b: Side): Decision {
   if (a.points !== b.points) {
-    return a.points > b.points
-      ? { a: 'win', b: 'loss', decidedBy: 'points' }
-      : { a: 'loss', b: 'win', decidedBy: 'points' };
+    return a.points > b.points ? { a: 'win', b: 'loss', decidedBy: 'points' } : { a: 'loss', b: 'win', decidedBy: 'points' };
   }
   if (a.beers !== b.beers) {
-    return a.beers < b.beers
-      ? { a: 'win', b: 'loss', decidedBy: 'beers' }
-      : { a: 'loss', b: 'win', decidedBy: 'beers' };
+    return a.beers < b.beers ? { a: 'win', b: 'loss', decidedBy: 'beers' } : { a: 'loss', b: 'win', decidedBy: 'beers' };
   }
   return { a: 'draw', b: 'draw', decidedBy: 'none' };
 }
@@ -125,10 +121,7 @@ export interface WeekSettlement {
 }
 
 /** Settle every 1v1 of a week. `totals` holds each real player's week. */
-export function settleWeek(
-  pairs: readonly Pair[],
-  totals: Readonly<Record<string, Side>>,
-): WeekSettlement {
+export function settleWeek(pairs: readonly Pair[], totals: Readonly<Record<string, Side>>): WeekSettlement {
   const sideOf = (player: string): Side => {
     const side = totals[player];
     if (!side) throw new Error(`No weekly totals for player ${player}`);
@@ -143,10 +136,7 @@ export function settleWeek(
     if (a === HOUSE) byePlayers.add(b);
     if (b === HOUSE) byePlayers.add(a);
   }
-  const house =
-    byePlayers.size > 0
-      ? houseSide(realPlayers.filter((p) => !byePlayers.has(p)).map(sideOf))
-      : null;
+  const house = byePlayers.size > 0 ? houseSide(realPlayers.filter((p) => !byePlayers.has(p)).map(sideOf)) : null;
 
   const results: Record<string, MatchResult> = {};
   const record = (player: string, opponent: string, mine: Side, theirs: Side, outcome: Outcome, decidedBy: Decision['decidedBy']) => {

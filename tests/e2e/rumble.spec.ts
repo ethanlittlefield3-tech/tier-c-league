@@ -35,8 +35,7 @@ async function rumbleWeek(page: Page, request: APIRequestContext) {
   await writeDoc(request, `${season.path}/weeks/${period}`, { week: 2, mode: 'rumble', pairs: [{ a: me, b: 'maya' }], targets: { [me]: ['maya'], maya: [me] } });
   const today = await readDoc(request, `${season.path}/calendar/${season.today}`);
   const item = (player: string, name: string) => writeDoc(request, `${season.path}/rumble/${season.today}_${player}`, { player, period, date: season.today, item: name, revealAt: new Date(String(today?.start)) });
-  const log = (player: string, goals: Goals, beers = 0) =>
-    writeDoc(request, `${season.path}/days/${player}_${season.today}`, { player, date: season.today, goals, screenMinutes: 30, beers, firstAt: new Date(), updatedAt: new Date() });
+  const log = (player: string, goals: Goals, beers = 0) => writeDoc(request, `${season.path}/days/${player}_${season.today}`, { player, date: season.today, goals, screenMinutes: 30, beers, firstAt: new Date(), updatedAt: new Date() });
   return { league, season, me, period, item, log };
 }
 
@@ -85,7 +84,11 @@ test.describe('Rumble', () => {
   test('The weekly job settles a Rumble week with its items played', async ({ request }) => {
     const league = await createLeague(request, { name: 'Brawl Club' });
     const season = await startSeason(request, league);
-    for (const [id, name] of [['riley', 'Riley'], ['maya', 'Maya']] as const) await addPlayer(request, league, season, id, name);
+    for (const [id, name] of [
+      ['riley', 'Riley'],
+      ['maya', 'Maya'],
+    ] as const)
+      await addPlayer(request, league, season, id, name);
     await writeDoc(request, `${season.path}/weeks/w01`, { week: 1, mode: 'rumble', pairs: [{ a: 'riley', b: 'maya' }], targets: { riley: ['maya'], maya: ['riley'] }, rumbleDrawnAt: new Date() });
     const dates = await finishWeekOne(request, season);
     for (const date of dates.slice(0, 6)) {

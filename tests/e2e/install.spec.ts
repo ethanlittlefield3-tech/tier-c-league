@@ -223,11 +223,7 @@ test.describe('What the app tells the phone about itself', () => {
 
   test('Exactly one launch picture matches this iPhone, and it is the size of the screen in real pixels', async ({ page }) => {
     await page.goto('/');
-    const matching = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')]
-        .filter((link) => window.matchMedia(link.media).matches)
-        .map((link) => link.href),
-    );
+    const matching = await page.evaluate(() => [...document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')].filter((link) => window.matchMedia(link.media).matches).map((link) => link.href));
     expect(matching).toHaveLength(1);
     // An iPhone 13: 390 by 844 points, 3 pixels to the point.
     expect(await pictureSize(page, matching[0]!)).toEqual({ width: 1170, height: 2532 });
@@ -235,9 +231,7 @@ test.describe('What the app tells the phone about itself', () => {
 
   test('Every launch picture it lists is really there', async ({ page }) => {
     await page.goto('/');
-    const all = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')].map((link) => link.href),
-    );
+    const all = await page.evaluate(() => [...document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')].map((link) => link.href));
     expect(all.length).toBeGreaterThanOrEqual(30);
     for (const url of all) {
       const response = await page.request.head(url);

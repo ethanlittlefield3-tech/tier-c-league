@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  HOUR,
-  MINUTE,
-  canMoveRestDay,
-  canSetAerial,
-  canUseFullBoost,
-  defaultRestDay,
-  kitForMode,
-  nextSeasonNumber,
-  proofDeadline,
-  regularCalendar,
-  regularCalendarDay,
-  type CalendarDay,
-  type SeasonPlan,
-} from '../src/index.ts';
+import { HOUR, MINUTE, canMoveRestDay, canSetAerial, canUseFullBoost, defaultRestDay, kitForMode, nextSeasonNumber, proofDeadline, regularCalendar, regularCalendarDay, type CalendarDay, type SeasonPlan } from '../src/index.ts';
 import { SEASON, utc } from './helpers.ts';
 
 const PLAN: SeasonPlan = { ...SEASON, modes: { 3: 'bounty', 5: 'alley' } };
@@ -100,9 +86,7 @@ describe('The rules and the engine agree on every deadline', () => {
     for (const day of week2) {
       for (const now of moments) {
         const rules = now >= day.start && now < day.lock;
-        expect(rules, `${day.date} at ${new Date(now).toISOString()}`).toBe(
-          canUseFullBoost(season, day.date, now, { restDay: false }).ok,
-        );
+        expect(rules, `${day.date} at ${new Date(now).toISOString()}`).toBe(canUseFullBoost(season, day.date, now, { restDay: false }).ok);
       }
     }
   });
@@ -112,9 +96,7 @@ describe('The rules and the engine agree on every deadline', () => {
     for (const day of week2.filter((d) => d.date !== sunday)) {
       for (const now of moments) {
         const rules = now < day.start && now >= day.restOpens && now < day.sundayStart;
-        expect(rules, `${day.date} at ${new Date(now).toISOString()}`).toBe(
-          canMoveRestDay(season, { from: sunday, to: day.date }, now).ok,
-        );
+        expect(rules, `${day.date} at ${new Date(now).toISOString()}`).toBe(canMoveRestDay(season, { from: sunday, to: day.date }, now).ok);
       }
     }
   });

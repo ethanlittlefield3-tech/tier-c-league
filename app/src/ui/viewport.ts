@@ -8,8 +8,7 @@
  * The app's own content scrolls inside #app, so this never moves anything a
  * player scrolled to.
  */
-const isTextField = (element: Element | null) =>
-  element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && element.type !== 'range' && element.type !== 'checkbox');
+const isTextField = (element: Element | null) => element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && element.type !== 'range' && element.type !== 'checkbox');
 
 function backToTop(): void {
   if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0);

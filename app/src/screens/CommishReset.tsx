@@ -66,7 +66,9 @@ export function CommishReset(props: { me: Me; seasonId: string; seasonName: stri
       ) : asked ? (
         <>
           <p class="panel-text" role="status">
-            {asked.status === 'running' ? `Resetting ${name} now. It takes a minute.` : `${name} is being reset, after a backup of the league. GitHub usually starts it within the hour. To start it now: on GitHub, open Actions, choose Send alerts, then Run workflow.`}
+            {asked.status === 'running'
+              ? `Resetting ${name} now. It takes a minute.`
+              : `${name} is being reset, after a backup of the league. GitHub usually starts it within the hour. To start it now: on GitHub, open Actions, choose Send alerts, then Run workflow.`}
           </p>
           {asked.status === 'requested' && (
             <button type="button" class="btn btn-second" disabled={busy} onClick={() => act((api) => api.cancelReset(props.me))}>

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isValidBeers,
-  isValidPar,
-  isValidScreenMinutes,
-  scoreDay,
-  screenPoints,
-} from '../src/index.ts';
+import { isValidBeers, isValidPar, isValidScreenMinutes, scoreDay, screenPoints } from '../src/index.ts';
 import { day, log, minutes, points, score } from './helpers.ts';
 
 describe('1. Daily points', () => {

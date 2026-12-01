@@ -27,29 +27,21 @@ describe('10. Weekly awards', () => {
   });
 
   it('From Week 3 the Bust is the biggest drop below your own average', () => {
-    const awards = weeklyAwards(
-      5,
-      [line('alex', 15), line('sam', 15), line('maya', 21), line('jordan', 9)],
-      {
-        alex: [16, 18, 14, 17], // average 16.25, dropped 1.25
-        sam: [10, 12, 14, 16], // average 13, went up
-        maya: [16, 20, 22, 19], // average 19.25, went up
-        jordan: [14, 16, 15, 19], // average 16, dropped 7
-      },
-    );
+    const awards = weeklyAwards(5, [line('alex', 15), line('sam', 15), line('maya', 21), line('jordan', 9)], {
+      alex: [16, 18, 14, 17], // average 16.25, dropped 1.25
+      sam: [10, 12, 14, 16], // average 13, went up
+      maya: [16, 20, 22, 19], // average 19.25, went up
+      jordan: [14, 16, 15, 19], // average 16, dropped 7
+    });
     expect(awards.bust).toEqual(['jordan']);
     expect(awards.bustDrop).toBe(7);
   });
 
   it('The Bust is not always the lowest score: a strong player having an off week can take it', () => {
-    const awards = weeklyAwards(
-      4,
-      [line('alex', 14), line('sam', 6)],
-      {
-        alex: [26, 27, 25], // average 26, dropped 12
-        sam: [7, 8, 6], // average 7, dropped 1
-      },
-    );
+    const awards = weeklyAwards(4, [line('alex', 14), line('sam', 6)], {
+      alex: [26, 27, 25], // average 26, dropped 12
+      sam: [7, 8, 6], // average 7, dropped 1
+    });
     expect(awards.bust).toEqual(['alex']);
     expect(awards.wheel).toEqual(['sam']);
   });
@@ -73,15 +65,11 @@ describe('10. Weekly awards', () => {
   });
 
   it('Equal drops share the Bust, even when the averages are awkward fractions', () => {
-    const awards = weeklyAwards(
-      4,
-      [line('alex', 10), line('maya', 13), line('sam', 20)],
-      {
-        alex: [13, 13, 14], // average 13.33, dropped 3.33
-        maya: [16, 16, 17], // average 16.33, dropped 3.33
-        sam: [20, 21, 20], // dropped 0.33
-      },
-    );
+    const awards = weeklyAwards(4, [line('alex', 10), line('maya', 13), line('sam', 20)], {
+      alex: [13, 13, 14], // average 13.33, dropped 3.33
+      maya: [16, 16, 17], // average 16.33, dropped 3.33
+      sam: [20, 21, 20], // dropped 0.33
+    });
     expect(awards.bust).toEqual(['alex', 'maya']);
   });
 

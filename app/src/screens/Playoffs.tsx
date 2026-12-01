@@ -21,8 +21,8 @@ function Game(props: { game: BracketGame; seed: (player: string) => string; name
   const secondScore = result ? (first === game.a ? result.opponentPoints : result.points) : null;
   return (
     <li data-me={mine}>
-      {props.seed(first)} {props.name(first)} {firstScore !== null && <strong>{score(firstScore)}</strong>} <span>{game.winner ? (game.decidedBy === 'suddenDeath' ? 'won in sudden death over' : 'beat') : 'vs'}</span> {props.seed(second)} {props.name(second)}{' '}
-      {secondScore !== null && <strong>{score(secondScore)}</strong>}
+      {props.seed(first)} {props.name(first)} {firstScore !== null && <strong>{score(firstScore)}</strong>} <span>{game.winner ? (game.decidedBy === 'suddenDeath' ? 'won in sudden death over' : 'beat') : 'vs'}</span> {props.seed(second)}{' '}
+      {props.name(second)} {secondScore !== null && <strong>{score(secondScore)}</strong>}
     </li>
   );
 }

@@ -26,7 +26,7 @@ function week(n: number, games: [string, string, number, number][]): StoryWeek {
 }
 
 describe('Season storylines', () => {
-  it("A win streak of 3 or more that ends is news: \"Alex's 4-game win streak snapped by Maya\"", () => {
+  it('A win streak of 3 or more that ends is news: "Alex\'s 4-game win streak snapped by Maya"', () => {
     const weeks = [1, 2, 3, 4].map((n) => week(n, [['alex', 'sam', 20, 10]])).concat(week(5, [['maya', 'alex', 21, 15]]));
     expect(headlines(weeks, 5)[0]).toBe("alex's 4-game win streak snapped by maya");
   });
@@ -38,9 +38,21 @@ describe('Season storylines', () => {
   });
 
   it('Beating the player with the most Season Points going in is news; with a tie at the top, nobody leads', () => {
-    const weeks = [week(1, [['alex', 'sam', 30, 10], ['maya', 'jordan', 12, 11]]), week(2, [['jordan', 'alex', 18, 17]])];
+    const weeks = [
+      week(1, [
+        ['alex', 'sam', 30, 10],
+        ['maya', 'jordan', 12, 11],
+      ]),
+      week(2, [['jordan', 'alex', 18, 17]]),
+    ];
     expect(headlines(weeks, 2)).toContain('jordan took down the leader, alex');
-    const level = [week(1, [['alex', 'sam', 20, 10], ['maya', 'jordan', 20, 10]]), week(2, [['jordan', 'alex', 18, 17]])];
+    const level = [
+      week(1, [
+        ['alex', 'sam', 20, 10],
+        ['maya', 'jordan', 20, 10],
+      ]),
+      week(2, [['jordan', 'alex', 18, 17]]),
+    ];
     expect(headlines(level, 2).join()).not.toContain('took down the leader');
   });
 
@@ -50,12 +62,29 @@ describe('Season storylines', () => {
   });
 
   it('So are a blowout of 20 or more, and a win by a single point', () => {
-    const weeks = [week(1, [['maya', 'sam', 32, 10], ['alex', 'jordan', 15, 14]])];
+    const weeks = [
+      week(1, [
+        ['maya', 'sam', 32, 10],
+        ['alex', 'jordan', 15, 14],
+      ]),
+    ];
     expect(headlines(weeks, 1)).toEqual(['maya crushed sam by 22', 'alex edged jordan by a single point']);
   });
 
   it('A recap carries at most 3 headlines, the biggest news first, and weeks against The House make none', () => {
-    const weeks = [1, 2, 3].map((n) => week(n, [['alex', 'sam', 30, 5], ['maya', 'HOUSE', 40, 10]])).concat(week(4, [['sam', 'alex', 15, 14], ['maya', 'jordan', 40, 10]]));
+    const weeks = [1, 2, 3]
+      .map((n) =>
+        week(n, [
+          ['alex', 'sam', 30, 5],
+          ['maya', 'HOUSE', 40, 10],
+        ]),
+      )
+      .concat(
+        week(4, [
+          ['sam', 'alex', 15, 14],
+          ['maya', 'jordan', 40, 10],
+        ]),
+      );
     const told = headlines(weeks, 4);
     expect(told).toHaveLength(3);
     expect(told[0]).toBe("alex's 3-game win streak snapped by sam");

@@ -155,9 +155,7 @@ function Tunnel() {
       {[-200, -120, -60, 0, 60, 120, 200, 400, 600].map((x) => (
         <path d={`M${x} 240L200 122`} stroke="#5ff0ff" stroke-width="1" opacity="0.25" />
       ))}
-      {[0, 400].map((x) =>
-        [-40, 40, 120].map((y) => <path d={`M${x} ${y}L200 122`} stroke="#ff3fc4" stroke-width="1" opacity="0.2" />),
-      )}
+      {[0, 400].map((x) => [-40, 40, 120].map((y) => <path d={`M${x} ${y}L200 122`} stroke="#ff3fc4" stroke-width="1" opacity="0.2" />))}
       {/* Neon rings, nearest the biggest. */}
       {rings.map((index) => {
         const scale = Math.pow(0.72, index);
@@ -307,11 +305,7 @@ function Canyon() {
         [60, 170, 1],
         [356, 172, 0.8],
       ].map(([x, y, s]) => (
-        <path
-          transform={`translate(${x} ${y}) scale(${s})`}
-          d="M-4 0v-40a4 4 0 0 1 8 0V0ZM4-22h6v-10a3 3 0 0 1 6 0v14a4 4 0 0 1-4 4H4ZM-4-16h-6v-12a3 3 0 0 0-6 0v16a4 4 0 0 0 4 4h8Z"
-          fill="#2a0f1c"
-        />
+        <path transform={`translate(${x} ${y}) scale(${s})`} d="M-4 0v-40a4 4 0 0 1 8 0V0ZM4-22h6v-10a3 3 0 0 1 6 0v14a4 4 0 0 1-4 4H4ZM-4-16h-6v-12a3 3 0 0 0-6 0v16a4 4 0 0 0 4 4h8Z" fill="#2a0f1c" />
       ))}
       <rect y="184" width="400" height="56" fill="url(#bd-canyon-ground)" />
       <path d="M120 240L180 186h40l60 54Z" fill="#7a3624" opacity="0.6" />

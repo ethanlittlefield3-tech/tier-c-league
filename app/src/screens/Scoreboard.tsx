@@ -89,14 +89,7 @@ function BoardCar(props: { side: BoardSide; team: 'blue' | 'orange'; item?: Rumb
   const flame = useMemo(() => drawBoost(car, { team: props.team }), [car.boost, car.trail, props.team]);
   return (
     <span class="board-car" data-team={props.team}>
-      <span
-        class="board-flame"
-        aria-hidden="true"
-        data-boost={car.boost}
-        data-trail={car.trail}
-        style={{ transform: `scaleX(${level.toFixed(2)})`, opacity: level > 0 ? 1 : 0 }}
-        dangerouslySetInnerHTML={{ __html: flame }}
-      />
+      <span class="board-flame" aria-hidden="true" data-boost={car.boost} data-trail={car.trail} style={{ transform: `scaleX(${level.toFixed(2)})`, opacity: level > 0 ? 1 : 0 }} dangerouslySetInnerHTML={{ __html: flame }} />
       <CarArt parts={props.side.car} stickers={props.side.stickers} team={props.team} bare class="board-car-art" />
       {props.item && (
         <span class="board-item" title={RUMBLE_NAMES[props.item]}>
@@ -171,25 +164,25 @@ export function Scoreboard(props: {
             <strong class="board-points">{formatPoints(tenth(them.points))}</strong>
           </div>
         ) : (
-        <button type="button" class="board-side week-side week-them" data-team="orange" aria-label={`See ${them.name}'s day: ${formatPoints(them.points)} this week, ${goalsWords(them.boost)}`} onClick={props.onOpponent}>
-          <BoardCar side={them} team="orange" item={props.items?.theirs} />
-          <DayDial boost={them.boost} label={`${them.name}'s day: ${goalsWords(them.boost)}`} />
-          <span class="board-name">
-            {them.name}
-            {them.nemesis && (
-              <span class="match-nemesis">
-                <span role="img" aria-hidden="true">
-                  💀
-                </span>{' '}
-                Nemesis
-              </span>
-            )}
-          </span>
-          <strong class="board-points">{formatPoints(them.points)}</strong>
-          <span class="board-tap" aria-hidden="true">
-            Tap for their day
-          </span>
-        </button>
+          <button type="button" class="board-side week-side week-them" data-team="orange" aria-label={`See ${them.name}'s day: ${formatPoints(them.points)} this week, ${goalsWords(them.boost)}`} onClick={props.onOpponent}>
+            <BoardCar side={them} team="orange" item={props.items?.theirs} />
+            <DayDial boost={them.boost} label={`${them.name}'s day: ${goalsWords(them.boost)}`} />
+            <span class="board-name">
+              {them.name}
+              {them.nemesis && (
+                <span class="match-nemesis">
+                  <span role="img" aria-hidden="true">
+                    💀
+                  </span>{' '}
+                  Nemesis
+                </span>
+              )}
+            </span>
+            <strong class="board-points">{formatPoints(them.points)}</strong>
+            <span class="board-tap" aria-hidden="true">
+              Tap for their day
+            </span>
+          </button>
         )}
       </div>
       <div class="board-lead">

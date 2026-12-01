@@ -52,13 +52,7 @@ export function watchDoc(path: string, onChange: (live: Live) => void, onError: 
 }
 
 /** Every document in a collection whose `field` equals `value`, now and after every change. */
-export function watchWhere(
-  path: string,
-  field: string,
-  value: string | number,
-  onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void,
-  onError: (why: Trouble) => void,
-): () => void {
+export function watchWhere(path: string, field: string, value: string | number, onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void, onError: (why: Trouble) => void): () => void {
   let stop: (() => void) | null = null;
   let stopped = false;
   connect().then(
@@ -79,14 +73,7 @@ export function watchWhere(
 }
 
 /** Every document in a collection whose `field` is between `from` and `to`, both included, now and after every change. */
-export function watchBetween(
-  path: string,
-  field: string,
-  from: string,
-  to: string,
-  onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void,
-  onError: (why: Trouble) => void,
-): () => void {
+export function watchBetween(path: string, field: string, from: string, to: string, onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void, onError: (why: Trouble) => void): () => void {
   let stop: (() => void) | null = null;
   let stopped = false;
   connect().then(
@@ -143,13 +130,7 @@ export function watchAll(path: string, onChange: (docs: { id: string; data: Reco
 }
 
 /** The newest documents in a collection, by one field, now and after every change. */
-export function watchLatest(
-  path: string,
-  field: string,
-  count: number,
-  onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void,
-  onError: (why: Trouble) => void,
-): () => void {
+export function watchLatest(path: string, field: string, count: number, onChange: (docs: { id: string; data: Record<string, unknown> }[]) => void, onError: (why: Trouble) => void): () => void {
   let stop: (() => void) | null = null;
   let stopped = false;
   connect().then(

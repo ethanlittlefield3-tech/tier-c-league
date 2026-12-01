@@ -45,7 +45,10 @@ export function CommishOffseason(props: { me: Me; seasonId: string; seasonName: 
       .finally(() => setBusy(false));
   };
   if (off.loading) return null;
-  const answered = (choice: string) => Object.entries(off.answers).filter(([, said]) => said === choice).map(([player]) => name(player));
+  const answered = (choice: string) =>
+    Object.entries(off.answers)
+      .filter(([, said]) => said === choice)
+      .map(([player]) => name(player));
   const staying = answered('stay');
   const leaving = answered('leave');
   return (
@@ -87,7 +90,8 @@ export function CommishOffseason(props: { me: Me; seasonId: string; seasonName: 
       )}
       {off.passed && off.openDares.length > 0 && (
         <p class="fine-print">
-          {off.openDares.length === 1 ? 'One dare' : `${off.openDares.length} dares`} from {props.seasonName} {off.openDares.length === 1 ? 'is' : 'are'} still open. The next season can start once {off.openDares.length === 1 ? "it's" : "they're"} done.
+          {off.openDares.length === 1 ? 'One dare' : `${off.openDares.length} dares`} from {props.seasonName} {off.openDares.length === 1 ? 'is' : 'are'} still open. The next season can start once {off.openDares.length === 1 ? "it's" : "they're"}{' '}
+          done.
         </p>
       )}
       {error && (

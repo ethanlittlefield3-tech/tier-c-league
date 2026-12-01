@@ -43,10 +43,7 @@ const keep = new Set(wanted.map((doc) => doc.path));
 const extra = (await readEverything(db, league)).filter((doc) => !keep.has(doc.path));
 
 // At most 500 changes go in one save.
-const changes: ((batch: WriteBatch) => void)[] = [
-  ...wanted.map((doc) => (batch: WriteBatch) => batch.set(db.doc(doc.path), doc.data)),
-  ...extra.map((doc) => (batch: WriteBatch) => batch.delete(db.doc(doc.path))),
-];
+const changes: ((batch: WriteBatch) => void)[] = [...wanted.map((doc) => (batch: WriteBatch) => batch.set(db.doc(doc.path), doc.data)), ...extra.map((doc) => (batch: WriteBatch) => batch.delete(db.doc(doc.path)))];
 for (let start = 0; start < changes.length; start += 400) {
   const batch = db.batch();
   for (const change of changes.slice(start, start + 400)) change(batch);

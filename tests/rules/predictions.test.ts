@@ -20,7 +20,7 @@ const pick = async (db: Db, player: string, picks: string[], extra: Record<strin
   db.doc(path(player, String(extra.period ?? 'w03'))).set({ player, period: 'w03', date: MON3, picks, lockAt: await lockOf(MON3), at: now(), ...extra });
 
 describe('Predictions', () => {
-  it('A player picks a week\'s winners in their own name, and can change them until its Monday ends at 11:59 pm', async () => {
+  it("A player picks a week's winners in their own name, and can change them until its Monday ends at 11:59 pm", async () => {
     await assertSucceeds(pick(dev2(), 'p2', ['p1']));
     await assertSucceeds(pick(dev2(), 'p2', ['p3']));
     await assertFails(pick(dev3(), 'p2', ['p1']));
@@ -29,15 +29,27 @@ describe('Predictions', () => {
   it("On a week's Monday, after the week has started, its picks are still open", async () => {
     // Week 2's Monday, as if it were still going: it started, and ends in an hour.
     await asJob(async (db) => db.doc(`${season}/calendar/${MON2}`).update({ end: new Date(Date.now() + 3_600_000) }));
-    await assertSucceeds(dev2().doc(path('p2', 'w02')).set({ player: 'p2', period: 'w02', date: MON2, picks: ['p1'], lockAt: await lockOf(MON2), at: now() }));
+    await assertSucceeds(
+      dev2()
+        .doc(path('p2', 'w02'))
+        .set({ player: 'p2', period: 'w02', date: MON2, picks: ['p1'], lockAt: await lockOf(MON2), at: now() }),
+    );
   });
 
   it("Once the week's Monday is over, picks are closed", async () => {
-    await assertFails(dev2().doc(path('p2', 'w02')).set({ player: 'p2', period: 'w02', date: MON2, picks: ['p1'], lockAt: await lockOf(MON2), at: now() }));
+    await assertFails(
+      dev2()
+        .doc(path('p2', 'w02'))
+        .set({ player: 'p2', period: 'w02', date: MON2, picks: ['p1'], lockAt: await lockOf(MON2), at: now() }),
+    );
   });
 
   it("Picks are filed under their week and player, lock as the week's Monday ends, and name only players in the league, each once", async () => {
-    await assertFails(dev2().doc(`${season}/predictions/w03_p2x`).set({ player: 'p2', period: 'w03', date: MON3, picks: ['p1'], lockAt: await lockOf(MON3), at: now() }));
+    await assertFails(
+      dev2()
+        .doc(`${season}/predictions/w03_p2x`)
+        .set({ player: 'p2', period: 'w03', date: MON3, picks: ['p1'], lockAt: await lockOf(MON3), at: now() }),
+    );
     await assertFails(pick(dev2(), 'p2', ['p1'], { lockAt: new Date(2100, 0, 1) }));
     // Locking as the week starts, a day early, is no longer the rule.
     await assertFails(pick(dev2(), 'p2', ['p1'], { lockAt: await timeOf(MON3, 'start') }));

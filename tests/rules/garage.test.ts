@@ -37,7 +37,7 @@ describe('The Garage', () => {
     }
   });
 
-  it("A part from another slot, a made-up part or a missing slot is refused", async () => {
+  it('A part from another slot, a made-up part or a missing slot is refused', async () => {
     await assertFails(setCar({ ...starter, paint: 'dart' }));
     await assertFails(setCar({ ...starter, wheels: 'rocket' }));
     const { topper: _topper, ...noTopper } = starter;
@@ -71,7 +71,7 @@ describe('The Garage', () => {
     await assertSucceeds(setCar({ ...starter, decal: 'rank' }));
   });
 
-  it("A season decal goes on only for a season the player finished, with the year it ended", async () => {
+  it('A season decal goes on only for a season the player finished, with the year it ended', async () => {
     await assertFails(setCar({ ...starter, decal: 'season-s1-2027' }));
     await asJob((db) => db.doc(profile).update({ seasons: { s1: 2027 } }));
     await assertSucceeds(setCar({ ...starter, decal: 'season-s1-2027' }));
@@ -81,7 +81,11 @@ describe('The Garage', () => {
 
   it("A player can't give themselves a rank or a season", async () => {
     await assertFails(dev2().doc(profile).update({ rank: 'grandChamp' }));
-    await assertFails(dev2().doc(profile).update({ seasons: { s1: 2027 } }));
+    await assertFails(
+      dev2()
+        .doc(profile)
+        .update({ seasons: { s1: 2027 } }),
+    );
   });
 
   it("Nobody changes someone else's car", async () => {

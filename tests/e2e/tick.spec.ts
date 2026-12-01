@@ -38,8 +38,7 @@ async function phoneWithAlerts(request: APIRequestContext, league: TestLeague): 
 }
 
 let posts = 0;
-const taunt = (request: APIRequestContext, league: TestLeague, text: string) =>
-  writeDoc(request, `leagues/${league.id}/wall/taunt${(posts += 1)}`, { by: 'maya', kind: 'taunt', text, to: league.commish, at: new Date(), deleted: false });
+const taunt = (request: APIRequestContext, league: TestLeague, text: string) => writeDoc(request, `leagues/${league.id}/wall/taunt${(posts += 1)}`, { by: 'maya', kind: 'taunt', text, to: league.commish, at: new Date(), deleted: false });
 
 /** The hour in New York now, the league's time zone. */
 const hourNow = () => Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/New_York' }).format(new Date()));

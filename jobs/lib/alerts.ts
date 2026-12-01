@@ -251,7 +251,16 @@ export function alertsDue(input: AlertInput): Alert[] {
       }
       if (kind === 'aerial') {
         const used = input.kit.some((play) => play.player === player && play.item === 'aerial' && play.period === day.period);
-        if (!used) add({ player, category: 'powerups', key: `aerial-${day.period}`, title: 'Last chance for Aerial', body: 'Aerial is still unused. Set it on Sunday before midnight tonight, and Sunday counts double.', screen: 'today', expires: input.clock.timeOf(addDays(day.date, 1), 0) });
+        if (!used)
+          add({
+            player,
+            category: 'powerups',
+            key: `aerial-${day.period}`,
+            title: 'Last chance for Aerial',
+            body: 'Aerial is still unused. Set it on Sunday before midnight tonight, and Sunday counts double.',
+            screen: 'today',
+            expires: input.clock.timeOf(addDays(day.date, 1), 0),
+          });
       }
     }
   }
@@ -282,7 +291,15 @@ export function alertsDue(input: AlertInput): Alert[] {
       add({ player: receipt.target, category: 'receipts', key: `receipt-${receipt.id}`, title: 'Receipts, please', body: `${name(receipt.by)} wants proof of your ${what} on ${dayText(receipt.date)}.`, screen: 'today', expires: receipt.deadline });
     }
     if (inWindow(receipt.deadline - HOUR) && pending) {
-      add({ player: receipt.target, category: 'receipts', key: `receipt-${receipt.id}`, title: 'One hour left', body: `Prove your ${what} on ${dayText(receipt.date)}, or back down for free. No answer costs a point.`, screen: 'today', expires: receipt.deadline });
+      add({
+        player: receipt.target,
+        category: 'receipts',
+        key: `receipt-${receipt.id}`,
+        title: 'One hour left',
+        body: `Prove your ${what} on ${dayText(receipt.date)}, or back down for free. No answer costs a point.`,
+        screen: 'today',
+        expires: receipt.deadline,
+      });
     }
   }
   for (const dock of input.docks) {
@@ -309,7 +326,8 @@ export function alertsDue(input: AlertInput): Alert[] {
       };
       const [title, body] = told[reveal.outcome] ?? told.missed!;
       add({ player: reveal.player, category: 'powerups', key, title, body, screen: 'match', expires: reveal.at + 24 * HOUR });
-      if (reveal.outcome === 'landed') add({ player: reveal.target, category: 'powerups', key: `${key}-on`, title: 'You got demo’d', body: `${name(reveal.player)}'s Demolition caught your missed ${lane} goal on ${day}: −2.`, screen: 'match', expires: reveal.at + 24 * HOUR });
+      if (reveal.outcome === 'landed')
+        add({ player: reveal.target, category: 'powerups', key: `${key}-on`, title: 'You got demo’d', body: `${name(reveal.player)}'s Demolition caught your missed ${lane} goal on ${day}: −2.`, screen: 'match', expires: reveal.at + 24 * HOUR });
     }
   }
 
@@ -321,7 +339,15 @@ export function alertsDue(input: AlertInput): Alert[] {
       if (!input.players[player]) continue;
       const words = resultWords(result, name, week.group?.target);
       const spins = week.awards?.wheel.includes(player) ? ' You spin the Wheel of Shame.' : '';
-      add({ player, category: 'matchup', key: `result-${week.id}`, title: `${week.round ? 'Playoffs' : `Week ${week.week}`}: ${words.title}`, body: `${words.body} ${recap}${spins}`.replace(/\s+/g, ' ').trim(), screen: 'league', expires: (week.finalAt ?? now) + 24 * HOUR });
+      add({
+        player,
+        category: 'matchup',
+        key: `result-${week.id}`,
+        title: `${week.round ? 'Playoffs' : `Week ${week.week}`}: ${words.title}`,
+        body: `${words.body} ${recap}${spins}`.replace(/\s+/g, ' ').trim(),
+        screen: 'league',
+        expires: (week.finalAt ?? now) + 24 * HOUR,
+      });
     }
   }
 
@@ -346,7 +372,15 @@ export function alertsDue(input: AlertInput): Alert[] {
       const badge = BADGES.find((found) => found.id === item.data?.badge);
       if (!badge) continue;
       const parts = andList(badge.unlocks.map((part) => `the ${part.name}`));
-      add({ player: item.player, category: 'progress', key: `badge-${badge.id}`, title: `Badge unlocked: ${badge.name}`, body: `${parts.charAt(0).toUpperCase()}${parts.slice(1)} ${badge.unlocks.length > 1 ? 'are' : 'is'} yours to put on your car.`, screen: 'feed', expires: item.at + 7 * 24 * HOUR });
+      add({
+        player: item.player,
+        category: 'progress',
+        key: `badge-${badge.id}`,
+        title: `Badge unlocked: ${badge.name}`,
+        body: `${parts.charAt(0).toUpperCase()}${parts.slice(1)} ${badge.unlocks.length > 1 ? 'are' : 'is'} yours to put on your car.`,
+        screen: 'feed',
+        expires: item.at + 7 * 24 * HOUR,
+      });
     }
     // The champion, for everyone: the season is over.
     if (item.kind === 'champion') {
@@ -354,7 +388,15 @@ export function alertsDue(input: AlertInput): Alert[] {
       const finalist = item.data?.finalist ? `Finalist: ${name(item.data.finalist)}.` : '';
       const dare = item.data?.whiffLoser ? `${name(item.data.whiffLoser)} was last in the Whiff Bowl and does the Season Dare.` : '';
       for (const player of members) {
-        add({ player, category: 'league', key: `champion-${item.id}`, title: `${player === item.player ? 'You' : name(item.player)} won ${season}`, body: [finalist, dare].filter(Boolean).join(' ') || 'The season is over.', screen: 'league', expires: item.at + 48 * HOUR });
+        add({
+          player,
+          category: 'league',
+          key: `champion-${item.id}`,
+          title: `${player === item.player ? 'You' : name(item.player)} won ${season}`,
+          body: [finalist, dare].filter(Boolean).join(' ') || 'The season is over.',
+          screen: 'league',
+          expires: item.at + 48 * HOUR,
+        });
       }
     }
     if (item.kind === 'rank' && item.data?.rank) {
