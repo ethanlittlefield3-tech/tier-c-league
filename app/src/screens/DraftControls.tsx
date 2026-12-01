@@ -86,7 +86,7 @@ export function DraftControls(props: { me: Me; seasonId: string; status: string;
             <>
               <p class="panel-text">
                 <strong>Start the draft?</strong> The order is drawn at random, goals and votes open for 24 hours, and the season's settings are fixed from here on.
-                {props.joiningOpen ? ' Anyone who joins after this is not in the draft order, so close joining first if everyone is in.' : ''}
+                {props.joiningOpen ? " Anyone who joins after this is not in the draft order: they have no rival pick, and join the schedule from the first week that hasn't started." : ''}
               </p>
               <button type="button" class="btn" disabled={busy} onClick={() => run((api) => api.startDraft(props.me, props.seasonId, props.members), 'The draft is on. Everyone can set their goals.')}>
                 Start the draft

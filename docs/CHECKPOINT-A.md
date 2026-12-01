@@ -1,8 +1,8 @@
 # Checkpoint A: the scoring engine
 
-Generated 2026-11-28 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
+Generated 2026-12-01 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
 
-- **Tests:** 444 of 444 passing.
+- **Tests:** 451 of 451 passing.
 - **Rulings and calls behind these rules:** `docs/DECISIONS.md`.
 
 ## Worked example weeks
@@ -393,6 +393,13 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - An Aerial doubles a floored day, as it doubles a no-show, and a Demolition and docks still come after
 - The day says how much the floor saved
 
+### 8b. Players who join after the schedule is made (ruling R44)
+
+- With an odd count, the newcomer takes The House's seat: whoever would have faced The House faces them, and every other matchup stays
+- Everyone still plays exactly once a week once a newcomer is in, whatever the count
+- With an even count, the newcomer and The House join the circle, and the weeks to come start where they repeat the fewest meetings already played
+- Nobody new, nothing changes
+
 ### A league's clock
 
 - A real league goes by its time zone: 9 pm on a date, and the date and hour at any moment
@@ -596,6 +603,12 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - While a day is open, missing screen time shows 0 so far, not -3
 - Once the day locks, the same entries take the full penalties
 - A fully logged day shows the same score open or locked
+
+### Numbering seasons
+
+- A new season takes the next number after the highest season there is: s1, s2 and so on
+- A practice week never takes a number, so a season started during one is still Season 1
+- After a season reset, the next season takes the reset season's number again
 
 ### Predictions
 

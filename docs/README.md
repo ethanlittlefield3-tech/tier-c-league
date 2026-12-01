@@ -161,7 +161,7 @@ This takes the current season back as if it had never been set up, with everythi
 
 | Job | When | What it does |
 | --- | --- | --- |
-| Keep the season calendar | Every hour | Writes the season's days and, once the draft is done, its schedule |
+| Keep the season calendar | Every hour | Writes the season's days and, once the draft is done, its schedule; puts anyone who joined after the draft started into every week that hasn't started |
 | Settle the weeks | Every hour | Posts each week's results once its Sunday locks at noon on Monday, final at midnight on Tuesday; reveals Demolitions; draws the Wheel; keeps the standings; deletes proof photos after 14 days |
 | Send alerts | Every 10 minutes | Works out which alerts came due and sends them to each phone that turned them on, holding them through its quiet hours |
 | Back up the league | Every night | Copies every document to the private backups repo (see below) |

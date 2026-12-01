@@ -3,6 +3,9 @@ import {
   HOUSE,
   buildSchedule,
   checkRivalPicks,
+  circleOrder,
+  circleWith,
+  roundPairs,
   opponentOf,
   type Pair,
   type WeekPlan,
@@ -126,5 +129,61 @@ describe('8. Schedule', () => {
     expect(checkRivalPicks(five, [['a', 'c'], ['b', 'd'], ['e', HOUSE]])).toBeNull();
     expect(checkRivalPicks(five, [['e', HOUSE], ['a', 'c'], ['b', 'd']])).toMatch(/last pick/);
     expect(checkRivalPicks(five, [['a', 'c'], ['b', 'd']])).toMatch(/no Week 1 opponent/);
+  });
+});
+
+describe('8b. Players who join after the schedule is made (ruling R44)', () => {
+  /** The rounds still to come, and every meeting already played, in a schedule made for n players. */
+  function midway(n: number, playedWeeks: number, weeks = 10) {
+    const { picks } = league(n);
+    const plan = buildSchedule({ picks, weeks });
+    const circle = circleOrder(picks);
+    const played = plan.slice(0, playedWeeks).flatMap((week) => week.pairs);
+    const rounds = plan.slice(playedWeeks).map((week) => week.round!);
+    return { plan, circle, played, rounds };
+  }
+
+  it("With an odd count, the newcomer takes The House's seat: whoever would have faced The House faces them, and every other matchup stays", () => {
+    const { plan, circle, played, rounds } = midway(5, 2);
+    const after = circleWith({ circle, joiners: ['p6'], rounds, played });
+    expect(after.circle).not.toContain(HOUSE);
+    expect(after.rounds).toEqual(rounds);
+    for (const [index, week] of plan.slice(2).entries()) {
+      const now = roundPairs(after.circle, after.rounds[index]!);
+      expect(now.map(key).sort()).toEqual(week.pairs.map(([a, b]) => (b === HOUSE ? ['p6', a] : a === HOUSE ? ['p6', b] : [a, b]) as Pair).map(key).sort());
+    }
+  });
+
+  it('Everyone still plays exactly once a week once a newcomer is in, whatever the count', () => {
+    for (const n of [3, 4, 5, 6, 7, 8]) {
+      for (const joiners of [['x'], ['x', 'y'], ['x', 'y', 'z']]) {
+        const { circle, played, rounds } = midway(n, 1);
+        const after = circleWith({ circle, joiners, rounds, played });
+        for (const round of after.rounds) {
+          const seen = roundPairs(after.circle, round).flat().filter((who) => who !== HOUSE);
+          expect(new Set(seen).size).toBe(n + joiners.length);
+          expect(seen).toHaveLength(n + joiners.length);
+        }
+      }
+    }
+  });
+
+  it('With an even count, the newcomer and The House join the circle, and the weeks to come start where they repeat the fewest meetings already played', () => {
+    const { circle, played, rounds } = midway(6, 3);
+    const after = circleWith({ circle, joiners: ['p7'], rounds, played });
+    expect(after.circle).toHaveLength(8);
+    expect(after.circle).toContain(HOUSE);
+    const met = new Set(played.filter(([a, b]) => a !== HOUSE && b !== HOUSE).map(key));
+    const repeats = (from: number) => rounds.reduce((sum, _, index) => sum + roundPairs(after.circle, from + index).filter((pair) => !pair.includes(HOUSE) && met.has(key(pair))).length, 0);
+    const chosen = repeats(after.rounds[0]!);
+    for (let start = 0; start < 7; start += 1) expect(chosen).toBeLessThanOrEqual(repeats(start));
+    // The weeks to come run on, one round after another.
+    expect(after.rounds).toEqual(rounds.map((_, index) => after.rounds[0]! + index));
+  });
+
+  it('Nobody new, nothing changes', () => {
+    const { circle, played, rounds } = midway(5, 2);
+    expect(circleWith({ circle, joiners: [], rounds, played })).toEqual({ circle, rounds });
+    expect(circleWith({ circle, joiners: ['p1'], rounds, played })).toEqual({ circle, rounds });
   });
 });

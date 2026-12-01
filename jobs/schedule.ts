@@ -8,9 +8,15 @@
  * Safe to run any number of times: the weeks and the season's move to active
  * are one save, and an active season is left alone. LEAGUE_ID limits it to
  * one league. Logs are public, so it logs counts and IDs only.
+ *
+ * Then, in an active season, anyone who joined after the schedule was made
+ * (mid-draft, or mid-season) is folded into every week that hasn't started,
+ * in every mode (ruling R44, jobs/lib/fold-in.ts).
  */
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { addDays } from '../engine/src/calendar.ts';
 import { connect } from './admin.ts';
+import { foldIn, type FoldWeek } from './lib/fold-in.ts';
 import { scheduleDocs, type DraftState, type ScheduleResult } from './lib/schedule-docs.ts';
 
 const { app, emulator } = connect();
@@ -58,4 +64,61 @@ for (const league of leagues) {
   }
 }
 
-console.log(`Done: ${built} schedule${built === 1 ? '' : 's'} built${emulator ? ' in the local emulator' : ''}.`);
+// Anyone who joined after the schedule was made goes into every week still to come (ruling R44).
+let folded = 0;
+const ms = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : typeof value === 'number' ? value : null);
+for (const found of leagues) {
+  if (!found.exists) continue;
+  const leagueRef = found.ref;
+  const result = await db.runTransaction(async (tx) => {
+    const league = await tx.get(leagueRef);
+    const seasonId = league.get('season');
+    if (typeof seasonId !== 'string') return null;
+    const seasonRef = leagueRef.collection('seasons').doc(seasonId);
+    const season = await tx.get(seasonRef);
+    if (!season.exists || season.get('status') !== 'active' || season.get('practice') === true) return null;
+    const former = Object.keys((league.get('former') ?? {}) as Record<string, unknown>);
+    const members = Object.keys((league.get('members') ?? {}) as Record<string, unknown>).filter((player) => !former.includes(player));
+    const weekDocs = (await tx.get(seasonRef.collection('weeks'))).docs;
+    const kickoff = String(season.get('kickoff') ?? '');
+    const mondayOf = (week: FirebaseFirestore.QueryDocumentSnapshot) => String(week.get('monday') ?? (kickoff ? addDays(kickoff, 7 * (Number(week.get('week')) - 1)) : ''));
+    const weeksWith = (started: (week: FirebaseFirestore.QueryDocumentSnapshot) => boolean): FoldWeek[] =>
+      weekDocs.map((week) => ({
+        id: week.id,
+        week: Number(week.get('week')),
+        mode: String(week.get('mode') ?? 'regular'),
+        started: started(week),
+        ...(typeof week.get('phase') === 'string' ? { phase: String(week.get('phase')) } : {}),
+        rotation: typeof week.get('rotation') === 'number' ? Number(week.get('rotation')) : null,
+        pairs: (week.get('pairs') ?? []) as { a: string; b: string }[],
+        teams: week.get('teams') ?? null,
+        roster: week.get('roster') ?? null,
+        rumbleDrawn: Boolean(week.get('rumbleDrawnAt')),
+      }));
+    // Nobody new: nothing more to read.
+    if (!foldIn({ members, circle: null, weeks: weeksWith(() => false) })) return null;
+
+    // A week has started once its Monday has, by the season's calendar.
+    const mondays = [...new Set(weekDocs.map(mondayOf).filter(Boolean))];
+    const days = mondays.length ? await tx.getAll(...mondays.map((date) => seasonRef.collection('calendar').doc(date))) : [];
+    const startOf = Object.fromEntries(days.filter((day) => day.exists).map((day) => [day.id, ms(day.get('start'))]));
+    const now = Date.now();
+    // Newcomers in the order they joined.
+    const profiles = await tx.getAll(...members.map((player) => leagueRef.collection('players').doc(player)));
+    const joinedAt = Object.fromEntries(profiles.map((profile) => [profile.id, ms(profile.get('joinedAt')) ?? 0]));
+    const ordered = [...members].sort((a, b) => joinedAt[a]! - joinedAt[b]! || a.localeCompare(b));
+    const circle = Array.isArray(season.get('circle')) ? (season.get('circle') as string[]) : null;
+    const plan = foldIn({ members: ordered, circle, weeks: weeksWith((week) => (startOf[mondayOf(week)] ?? Infinity) <= now) });
+    if (!plan || plan.updates.length === 0) return null;
+    for (const update of plan.updates) {
+      tx.update(seasonRef.collection('weeks').doc(update.id), { ...update.data, ...(update.redrawRumble ? { rumbleDrawnAt: FieldValue.delete() } : {}) });
+    }
+    if (plan.circle.length) tx.update(seasonRef, { circle: plan.circle });
+    return { players: plan.joiners.length, weeks: plan.updates.length, season: seasonId };
+  });
+  if (!result) continue;
+  folded += result.players;
+  console.log(`League ${found.id}, season ${result.season}: ${result.players} newcomer${result.players === 1 ? '' : 's'} folded into ${result.weeks} week${result.weeks === 1 ? '' : 's'} still to come.`);
+}
+
+console.log(`Done: ${built} schedule${built === 1 ? '' : 's'} built, ${folded} newcomer${folded === 1 ? '' : 's'} folded in${emulator ? ' in the local emulator' : ''}.`);

@@ -137,6 +137,42 @@ export function buildSchedule({ picks, weeks, modes = {} }: ScheduleInput): Week
   return plan;
 }
 
+/**
+ * Players who join after the schedule is made go into the 1v1 weeks still to
+ * come (ruling R44). The first takes The House's seat, so whoever would have
+ * faced The House faces them instead and every other matchup stays. Any
+ * more join the circle, with The House if the count turns odd, and the weeks
+ * to come start at the round that repeats the fewest meetings already played
+ * (the first such round on a tie), then run on one round after another.
+ * Returns the new circle and each week's round, for `roundPairs`.
+ */
+export function circleWith(input: {
+  /** The season's circle: the seats `roundPairs` turns, with The House if the count is odd. */
+  circle: readonly string[];
+  joiners: readonly string[];
+  /** The round of each 1v1 week still to come, in order. */
+  rounds: readonly number[];
+  /** Every matchup already played or under way. */
+  played: readonly Pair[];
+}): { circle: string[]; rounds: number[] } {
+  const seats = [...input.circle];
+  const joiners = input.joiners.filter((player, at) => player !== HOUSE && !seats.includes(player) && input.joiners.indexOf(player) === at);
+  if (joiners.length === 0) return { circle: seats, rounds: [...input.rounds] };
+  const house = seats.indexOf(HOUSE);
+  const rest = house >= 0 ? joiners.slice(1) : joiners;
+  if (house >= 0) seats[house] = joiners[0]!;
+  if (rest.length === 0) return { circle: seats, rounds: [...input.rounds] };
+  seats.push(...rest);
+  if (seats.length % 2 === 1) seats.push(HOUSE);
+
+  const key = ([a, b]: Pair) => [a, b].sort().join(' v ');
+  const met = new Set(input.played.filter(([a, b]) => a !== HOUSE && b !== HOUSE).map(key));
+  const repeats = (start: number) => input.rounds.reduce((sum, _, index) => sum + roundPairs(seats, start + index).filter((pair) => !pair.includes(HOUSE) && met.has(key(pair))).length, 0);
+  let start = 0;
+  for (let candidate = 1; candidate < seats.length - 1; candidate += 1) if (repeats(candidate) < repeats(start)) start = candidate;
+  return { circle: seats, rounds: input.rounds.map((_, index) => start + index) };
+}
+
 /** Who a player faces in a week: a player id, HOUSE, or `null` when the week has no 1v1. */
 export function opponentOf(plan: WeekPlan, player: string): string | null {
   for (const [a, b] of plan.pairs) {
