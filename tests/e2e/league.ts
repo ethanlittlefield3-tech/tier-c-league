@@ -238,6 +238,8 @@ export async function daresUnderway(request: APIRequestContext, season: { path: 
 async function addMember(request: APIRequestContext, league: TestLeague, id: string): Promise<void> {
   const members = ((await readDoc(request, `leagues/${league.id}`))?.members ?? {}) as { [player: string]: Plain };
   await patchDoc(request, `leagues/${league.id}`, { members: { ...members, [id]: true } });
+  // Every player has a recovery key; the schedule job takes a member without one as having left.
+  await writeDoc(request, `leagues/${league.id}/keys/${id}`, { key: `TCL-TEST-${id.slice(0, 4).toUpperCase()}`, rotatedAt: new Date() });
 }
 
 /** A player who never opens the app: a profile and a place in the league. */

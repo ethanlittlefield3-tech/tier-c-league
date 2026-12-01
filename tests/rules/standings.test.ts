@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { asJob, assertFails, assertSucceeds, dev1, dev2, season, seedLeague, startEmulator, stopEmulator, stranger } from './harness.ts';
+import { asJob, assertFails, assertSucceeds, dev1, dev2, league, season, seedLeague, startEmulator, stopEmulator, stranger } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -26,5 +26,14 @@ describe('The standings', () => {
   it("A week's results can be read by everyone in the league and written by no phone", async () => {
     await assertSucceeds(dev2().doc(`${season}/weeks/w02`).get());
     await assertFails(dev1().doc(`${season}/weeks/w02`).update({ status: 'final' }));
+  });
+});
+
+describe('When the jobs last ran', () => {
+  it('Everyone in the league can see when each job last ran for it; nobody outside can; only the jobs write it', async () => {
+    await asJob((db) => db.doc(`${league}/status/jobs`).set({ alerts: new Date(), results: new Date(), schedule: new Date() }));
+    await assertSucceeds(dev2().doc(`${league}/status/jobs`).get());
+    await assertFails(stranger().doc(`${league}/status/jobs`).get());
+    await assertFails(dev1().doc(`${league}/status/jobs`).set({ alerts: new Date() }));
   });
 });

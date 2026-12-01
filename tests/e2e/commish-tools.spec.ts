@@ -2,6 +2,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { enterAsCommish, joinAs, tapToEnter } from './helpers.ts';
 import { createLeague, readDoc, startSeason, writeDoc, type TestLeague } from './league.ts';
 
+const MIN = 60_000;
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** Opens Commish tools on the commish's phone. */
@@ -99,6 +101,19 @@ test.describe('Commish tools', () => {
     await button(riley.phone, 'Find my profile').click();
     await expect(riley.phone.getByRole('alert')).toContainText('That key does not match a player in this league.');
     await riley.phone.context().close();
+  });
+
+  test('Commish tools shows when each GitHub job last ran, and says how to start a late one', async ({ page, request }) => {
+    const league = await createLeague(request, { name: 'Sunday Squad' });
+    await writeDoc(request, `leagues/${league.id}/status/jobs`, { alerts: new Date(Date.now() - 12 * MIN), results: new Date(Date.now() - 50 * MIN), schedule: new Date(Date.now() - 200 * MIN) });
+    await enterAsCommish(page, league);
+    await openTools(page);
+    const jobs = page.getByRole('region', { name: 'League jobs' });
+    await expect(jobs.locator('li[data-health="ok"]')).toHaveCount(2);
+    await expect(jobs.locator('li[data-health="stalled"]')).toContainText('3 h 20 min ago');
+    await expect(jobs).toContainText('choose Keep the season calendar, then Run workflow');
+    // The bar jumps between the sections.
+    await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(['League', 'Season']);
   });
 
   test("A docked point shows on the player's Today, and its reason is in the league log for everyone", async ({ page, request, browser }) => {

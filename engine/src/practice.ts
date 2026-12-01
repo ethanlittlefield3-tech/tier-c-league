@@ -8,7 +8,7 @@
  * Points, ranks, badges, rivalries or trophies, and it clears itself once its
  * results have been up for a while.
  */
-import { defaultBounty, type BountyTarget } from './group.ts';
+import { defaultBounty, demolitionSitOuts, type BountyTarget } from './group.ts';
 import { GROUP_MODES, type GroupMode } from './modes.ts';
 import { HOUSE, isPairedMode } from './schedule.ts';
 
@@ -87,6 +87,7 @@ export function practiceWeek(
   pairs: { a: string; b: string }[];
   targets: Record<string, string[]>;
   teams?: { blue: string[]; orange: string[] };
+  noDemolition?: string[];
   roster?: string[];
   bounty?: BountyTarget;
 } {
@@ -105,7 +106,7 @@ export function practiceWeek(
     const targets: Record<string, string[]> = {};
     for (const player of blue) targets[player] = [...orange];
     for (const player of orange) targets[player] = [...blue];
-    return { pairs: [], teams: { blue, orange }, targets };
+    return { pairs: [], teams: { blue, orange }, targets, noDemolition: demolitionSitOuts([{ a: blue, b: orange }]) };
   }
   return { pairs: [], roster: [...order], targets: {}, ...(mode === 'bounty' ? { bounty: defaultBounty(order.length) } : {}) };
 }

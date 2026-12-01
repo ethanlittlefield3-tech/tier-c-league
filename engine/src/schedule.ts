@@ -131,7 +131,7 @@ export function buildSchedule({ picks, weeks, modes = {} }: ScheduleInput): Week
 
 /**
  * Players who join after the schedule is made go into the 1v1 weeks still to
- * come (ruling R44). The first takes The House's seat, so whoever would have
+ * come (ruling R44). They take The House's seats first, so whoever would have
  * faced The House faces them instead and every other matchup stays. Any
  * more join the circle, with The House if the count turns odd, and the weeks
  * to come start at the round that repeats the fewest meetings already played
@@ -150,9 +150,9 @@ export function circleWith(input: {
   const seats = [...input.circle];
   const joiners = input.joiners.filter((player, at) => player !== HOUSE && !seats.includes(player) && input.joiners.indexOf(player) === at);
   if (joiners.length === 0) return { circle: seats, rounds: [...input.rounds] };
-  const house = seats.indexOf(HOUSE);
-  const rest = house >= 0 ? joiners.slice(1) : joiners;
-  if (house >= 0) seats[house] = joiners[0]!;
+  // Newcomers take The House's seats first (a player who left leaves one too), so every other matchup stays.
+  const rest = [...joiners];
+  for (let at = 0; at < seats.length && rest.length > 0; at += 1) if (seats[at] === HOUSE) seats[at] = rest.shift()!;
   if (rest.length === 0) return { circle: seats, rounds: [...input.rounds] };
   seats.push(...rest);
   if (seats.length % 2 === 1) seats.push(HOUSE);

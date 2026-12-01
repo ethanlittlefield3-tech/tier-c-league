@@ -79,6 +79,8 @@ interface WeekDoc {
   racers?: string[];
   pairs?: { a: string; b: string }[];
   targets?: Record<string, string[]>;
+  /** On the bigger side of an uneven Team Week or 2v2: who sits out Demolition. */
+  noDemolition?: string[];
   teams?: { blue: string[]; orange: string[] };
   duos?: { a: string[]; b: string[] }[];
   bounty?: BountyTarget | null;
@@ -697,6 +699,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
                 }))
           }
           vsHouse={targets.includes('HOUSE')}
+          sitOut={(weekDoc.data?.noDemolition ?? []).includes(me)}
           hitByDay={dates ? { [dates.today]: dayToday.data?.goals ?? {}, [dates.yesterday]: dayYesterday.data?.goals ?? {} } : {}}
           secondBoost={topSeed ? { play: secondBoost.data } : null}
         />

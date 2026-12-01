@@ -1,0 +1,98 @@
+/* The rulebook: a search box, then each topic as a card that opens, in the
+   Telemetry look: cyan hairlines and corner brackets. */
+
+.rulebook-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 4px 0 12px;
+  padding: 8px 0 6px;
+  background: linear-gradient(180deg, var(--navy-900) 70%, transparent);
+}
+
+.rulebook-search input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--hud-line);
+  border-radius: 12px;
+  background: rgba(8, 15, 40, 0.92);
+  color: var(--ink);
+  font: 500 16px/1.2 var(--body);
+}
+
+.rulebook-search input:focus {
+  outline: none;
+  border-color: var(--hud-cyan);
+  box-shadow: 0 0 0 3px rgba(94, 224, 255, 0.18);
+}
+
+.rulebook-count {
+  margin: 6px 2px 0;
+  font: 700 11px/1.3 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-cyan);
+}
+
+.rulebook-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rulebook-group {
+  border: 1px solid var(--hud-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
+}
+
+.rulebook-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  list-style: none;
+  cursor: pointer;
+  font: italic 800 15px/1.2 var(--display);
+}
+
+.rulebook-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.rulebook-group summary small {
+  min-width: 26px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(94, 224, 255, 0.1);
+  color: var(--hud-cyan);
+  font: 700 11px/1 var(--body);
+  text-align: center;
+}
+
+.rulebook-group[open] summary {
+  border-bottom: 1px solid var(--hud-line);
+}
+
+.rulebook-group ul {
+  margin: 0;
+  padding: 10px 14px 12px 30px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.rulebook-group li + li {
+  margin-top: 6px;
+}
+
+/* The screen centres its children: the search and the topics fill the width, and read left to right. */
+.rulebook .rulebook-search,
+.rulebook .rulebook-groups {
+  align-self: stretch;
+  text-align: left;
+}

@@ -161,8 +161,8 @@ export function CommishPlayers(props: { me: Me; league: { commish?: string; coCo
                           )}
                           {confirm.kind === 'remove' && (
                             <>
-                              <strong>Mark {data.displayName} as left?</strong> Their phones are signed out at once. Their matchups stay and score as if they did nothing, so their opponents win, and they're out of MVP, the Bust and the Wheel. You can
-                              bring them back from Former players.
+                              <strong>Mark {data.displayName} as left?</strong> Their phones are signed out at once. From the week under way, The House takes their place: their opponent faces The House, and they come off squads and rosters within the
+                              hour. Weeks already over stand, and they're out of MVP, the Bust and the Wheel. You can bring them back from Former players.
                             </>
                           )}
                         </p>

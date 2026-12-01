@@ -76,11 +76,12 @@ describe('The practice week, in any mode', () => {
     }
   });
 
-  it('Team Week splits everyone into blue and orange, in the order given, each able to demolish the other side', () => {
+  it("Team Week splits everyone into blue and orange, in the order given, each able to demolish the other side; the bigger squad's last sits out Demolition", () => {
     expect(practiceWeek('teamWeek', ['a', 'b', 'c', 'd', 'e'])).toEqual({
       pairs: [],
       teams: { blue: ['a', 'c', 'e'], orange: ['b', 'd'] },
       targets: { a: ['b', 'd'], c: ['b', 'd'], e: ['b', 'd'], b: ['a', 'c', 'e'], d: ['a', 'c', 'e'] },
+      noDemolition: ['e'],
     });
   });
 

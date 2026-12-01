@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
 
-- **Tests:** 460 of 460 passing.
+- **Tests:** 463 of 463 passing.
 - **Rulings and calls behind these rules:** `docs/DECISIONS.md`.
 
 ## Worked example weeks
@@ -811,7 +811,7 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 
 - Can be a regular 1v1 week or any of the six group-play modes
 - A 1v1 mode (regular, Rumble, Drop Shot) pairs everyone off, the odd one out against The House
-- Team Week splits everyone into blue and orange, in the order given, each able to demolish the other side
+- Team Week splits everyone into blue and orange, in the order given, each able to demolish the other side; the bigger squad's last sits out Demolition
 - 2v2, Bounty Week and the Alley list everyone; Bounty Week gets the league-wide target; 2v2's duos are drawn when the week starts
 
 ### The rules and the engine agree on every deadline
@@ -852,6 +852,12 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - Once no day is left, the leader has it all, and a tie on points splits it
 - Each day to come counts as a whole day left, and the open day as half of one
 - A recent daily average is the last 4 final weeks' points over 7 days each; until then, this week's pace
+
+### Uneven sides and Demolition (the commish asked for a fair fix, 2026-12-01)
+
+- In an uneven Team Week, the bigger squad throws no more Demolitions than the smaller one has players: its last listed sit out
+- Even squads: everyone throws one
+- In 2v2, a trio facing a duo has its last player sit out; a side facing a House duo isn't capped
 
 ### Votes on goals and dares (provisional: waiting on the commish)
 

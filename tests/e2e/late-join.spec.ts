@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { addDays, localDate } from '../../engine/src/calendar.ts';
 import { mondayOf } from '../../jobs/lib/calendar-docs.ts';
 import { joinAs } from './helpers.ts';
-import { createLeague, quietPlayer, readDoc, startSeason, thisWeek, writeDoc, type TestLeague } from './league.ts';
+import { createLeague, deleteDoc, patchDoc, quietPlayer, readDoc, startSeason, thisWeek, writeDoc, type TestLeague } from './league.ts';
 
 const run = promisify(execFile);
 const scheduleJob = fileURLToPath(new URL('../../jobs/schedule.ts', import.meta.url));
@@ -132,5 +132,46 @@ test.describe('Joining after the draft', () => {
     // On Casey's phone, Game Day has Sam as this week's opponent.
     await (page as Page).getByRole('button', { name: "I've saved it", exact: true }).click();
     await expect(page.locator('.week-them')).toContainText('Sam');
+  });
+
+  test('A player the commish marks as left, or whose key is deleted, becomes The House from the week under way: their opponent faces The House, and last week stands', async ({ request }) => {
+    const league = await createLeague(request, { name: 'Sunday Squad' });
+    const season = await startSeason(request, league);
+    for (const [id, name] of [
+      ['maya', 'Maya'],
+      ['riley', 'Riley'],
+      ['jordan', 'Jordan'],
+    ] as const)
+      await quietPlayer(request, league, id, name);
+    const { dates } = thisWeek(season);
+    const pairs = [
+      { a: league.commish, b: 'maya' },
+      { a: 'riley', b: 'jordan' },
+    ];
+    const targets = { [league.commish]: ['maya'], maya: [league.commish], riley: ['jordan'], jordan: ['riley'] };
+    for (const [week, offset] of [
+      [1, -7],
+      [2, 0],
+      [3, 7],
+    ] as const) {
+      await writeDoc(request, `${season.path}/weeks/w0${week}`, { week, period: `w0${week}`, mode: 'regular', pairs, targets, monday: addDays(dates[0]!, offset), ...(week === 1 ? { status: 'final' } : {}) });
+    }
+    // The commish marks Maya as left; Jordan's key is deleted.
+    const members = (await readDoc(request, `leagues/${league.id}`))?.members as Record<string, boolean>;
+    delete members.maya;
+    await patchDoc(request, `leagues/${league.id}`, { members, former: { maya: 's1' } });
+    await deleteDoc(request, `leagues/${league.id}/keys/jordan`);
+
+    const log = await runSchedule(league);
+    expect(log).toContain('1 player with a deleted key marked as left');
+    expect(log).toContain('2 players who left replaced by The House');
+    expect(((await readDoc(request, `leagues/${league.id}`))?.former as Record<string, string>).jordan).toBe('s1');
+    for (const id of ['w02', 'w03']) {
+      expect((await readDoc(request, `${season.path}/weeks/${id}`))?.pairs).toEqual([
+        { a: league.commish, b: HOUSE },
+        { a: 'riley', b: HOUSE },
+      ]);
+    }
+    expect((await readDoc(request, `${season.path}/weeks/w01`))?.pairs).toEqual(pairs);
   });
 });

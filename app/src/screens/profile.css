@@ -342,3 +342,254 @@
 .profile-name-row .settings-btn {
   min-height: 48px;
 }
+
+/* ---- Profile in the Telemetry look (the commish's request, 2026-12-01) ----
+   One header card with your car, name and rank, then small tiles for
+   everything you open from here, then the settings as hairline cards.
+   Smaller buttons throughout. */
+
+.pf-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 4px 0 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--hud-line);
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 20% 50%, rgba(31, 139, 255, 0.22), transparent 70%), repeating-linear-gradient(0deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(94, 224, 255, 0.05) 0 1px, transparent 1px 22px), linear-gradient(180deg, #0c1a45, #070f2b);
+}
+
+/* Corner brackets, like a viewfinder. */
+.pf-hero::before,
+.pf-hero::after,
+.profile .settings-group::before,
+.profile .settings-group::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--hud-cyan);
+  border-style: solid;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.pf-hero::before,
+.profile .settings-group::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 5px;
+}
+
+.pf-hero::after,
+.profile .settings-group::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 5px;
+}
+
+.pf-hero .profile-car {
+  width: 124px;
+  max-width: none;
+  margin: 0;
+}
+
+.pf-hero-text {
+  min-width: 0;
+}
+
+.pf-hero h1 {
+  margin: 0;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.pf-hero .profile-league {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.pf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.pf-chip {
+  padding: 4px 9px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: rgba(94, 224, 255, 0.08);
+  color: var(--hud-cyan);
+  font: italic 800 12px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+
+.pf-chip-gold {
+  border-color: rgba(255, 207, 63, 0.4);
+  background: rgba(255, 207, 63, 0.1);
+  color: var(--gold);
+}
+
+.pf-hero .profile-sticker {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+}
+
+/* Small tiles: an icon and a word or two. */
+.pf-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pf-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--hud-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
+  color: var(--ink);
+  font: italic 800 14px/1.1 var(--display);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pf-tile:active {
+  transform: scale(0.98);
+}
+
+.pf-tile:focus-visible {
+  outline: 3px solid var(--hud-cyan);
+  outline-offset: 2px;
+}
+
+.pf-tile-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--hud-cyan);
+}
+
+.pf-tile-gold {
+  border-color: rgba(255, 207, 63, 0.35);
+}
+
+.pf-tile-gold .pf-tile-icon {
+  color: var(--gold);
+}
+
+/* A section's label: small, cyan, with a hairline after it. */
+.pf-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 2px 8px;
+  font: 800 11px/1.3 var(--body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hud-cyan);
+}
+
+.pf-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hud-line);
+}
+
+/* The settings: hairline cards in the same look, closer together. */
+.profile .settings-group {
+  position: relative;
+  margin-top: 0;
+  border-color: var(--hud-line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
+}
+
+.profile .settings-group > .panel + .panel {
+  border-top-color: var(--hud-line);
+}
+
+.profile .settings-row h2 {
+  font-size: 15px;
+}
+
+.profile .panel .settings-btn,
+.profile .panel .btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.profile .profile-name-row .settings-btn {
+  min-height: 44px;
+}
+
+.profile .panel .btn-quiet {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+/* Alerts, below its label, in the same card. */
+.profile > .screen-body > section.panel {
+  margin-top: 0;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
+}
+
+/* The screen centres its children and shrinks them to fit: these fill the width. */
+.profile .pf-hero,
+.profile .pf-tiles,
+.profile .pf-label,
+.profile .settings-group,
+.profile > .screen-body > section.panel {
+  align-self: stretch;
+}
+
+.pf-hero-text {
+  text-align: left;
+}
+
+.profile .pf-phone {
+  margin-top: 8px;
+}
+
+/* Smaller fields and buttons than the rest of the app (still 16px text, so an iPhone doesn't zoom). */
+.profile .field input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+.profile .panel .settings-btn,
+.profile .panel .btn {
+  min-height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+
+.profile .profile-name-row .settings-btn {
+  min-height: 44px;
+}
+
+.profile .panel h2 {
+  font-size: 16px;
+}
+
+.profile .panel-text {
+  font-size: 13px;
+}

@@ -472,6 +472,12 @@ service cloud.firestore {
         allow delete: if isCommish(L) && resource.data.status in ['requested', 'failed'];
       }
 
+      // ---- When the jobs last ran (the commish's request, 2026-12-01) ------
+      // Each job stamps its last run for the league; only the jobs write it.
+      match /status/{doc} {
+        allow read: if isMember(L);
+      }
+
       // ---- A season reset (the commish's request, 2026-11-28) -----------
       // The commish asks for the current season to be reset, with an audit
       // entry. The reset job does it, after a backup: the league goes back to
@@ -1407,6 +1413,8 @@ service cloud.firestore {
             && play.lane in ['mind', 'body', 'wildcard']
             && play.target is string && play.target != 'HOUSE'
             && play.target in week.targets[play.player]
+            // The bigger side of an uneven Team Week or 2v2 throws no extra Demolitions: its last listed sit out.
+            && !(play.player in week.get('noDemolition', []))
             && day.period == play.period && 'demolition' in day.kit
             && request.time >= day.periodStart && request.time < day.start
             && play.revealAt == day.lock

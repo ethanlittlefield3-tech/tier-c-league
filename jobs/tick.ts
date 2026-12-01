@@ -431,6 +431,8 @@ for (const league of leagues) {
     revealed: [...new Set([...revealed, ...reveals.map((reveal) => `reveal-${reveal.player}-${reveal.date}`)])].slice(-500),
     updatedAt: stamp(now),
   });
+  // When this job last ran, for Commish tools (the commish's request, 2026-12-01).
+  if (!practiceRun) await league.ref.collection('status').doc('jobs').set({ alerts: FieldValue.serverTimestamp() }, { merge: true });
   if (alerts.length > 0 || pushes.length > 0 || Object.keys(nextHeld).length > 0) {
     console.log(`League ${league.id}: ${alerts.length} alerts, ${pushes.length} pushes, ${Object.values(nextHeld).flat().length} held, ${gone.length} phones signed out of alerts.`);
   }

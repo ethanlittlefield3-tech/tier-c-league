@@ -8,7 +8,7 @@ import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
 import { NAME_MAX, nameProblem, tidyName } from '../join/name.ts';
 import { Back, Field, Heading } from '../ui/parts.tsx';
-import { activeStickers, type StickerId } from '@tcl/engine';
+import { RANK_NAMES, activeStickers, formScore, type Rank, type StickerId } from '@tcl/engine';
 import { Alerts } from './Alerts.tsx';
 import './profile.css';
 import './ideas.css';
@@ -30,10 +30,11 @@ const STICKER_WHY: Record<StickerId, string> = {
   L: 'Your car wears an L for a week: you lost a rematch.',
 };
 
-export function Profile(props: { me: Me; onBack: () => void; onRenamed: (me: Me) => void; onSignedOut: () => void; onCommish: () => void; onLog: () => void; onIdeas?: () => void }) {
+export function Profile(props: { me: Me; onBack: () => void; onRenamed: (me: Me) => void; onSignedOut: () => void; onCommish: () => void; onLog: () => void; onIdeas?: () => void; onRules?: () => void }) {
   const league = useDoc<{ commish?: string; coCommish?: string | null }>(`leagues/${props.me.league}`);
   const isCommish = league.data !== null && (league.data.commish === props.me.player || league.data.coCommish === props.me.player);
-  const mine = useDoc<{ car?: Partial<CarParts>; stickers?: Partial<Record<string, { until?: unknown }>> }>(`leagues/${props.me.league}/players/${props.me.player}`);
+  const mine = useDoc<{ car?: Partial<CarParts>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: Rank; rankHistory?: { points: number; max: number }[] }>(`leagues/${props.me.league}/players/${props.me.player}`);
+  const form = formScore(mine.data?.rankHistory ?? []);
   const [name, setName] = useState(props.me.displayName);
   const [nameNote, setNameNote] = useState<{ error: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -117,30 +118,52 @@ export function Profile(props: { me: Me; onBack: () => void; onRenamed: (me: Me)
     <main class="screen profile">
       <div class="screen-body">
         <Back onBack={props.onBack} />
-        <div class="profile-who">
+        {/* You, in the Telemetry look (the commish's request, 2026-12-01): your car, name and rank on one card. */}
+        <section class="pf-hero" aria-label="You">
           <CarArt parts={mine.data?.car} stickers={mine.data?.stickers} class="profile-car" />
-          <Heading>{props.me.displayName}</Heading>
-          <p class="profile-league">{props.me.leagueName}</p>
+          <div class="pf-hero-text">
+            <Heading>{props.me.displayName}</Heading>
+            <p class="profile-league">{props.me.leagueName}</p>
+            <p class="pf-chips">
+              {mine.data?.rank && (
+                <span class="pf-chip" data-rank={mine.data.rank}>
+                  {RANK_NAMES[mine.data.rank]}
+                </span>
+              )}
+              {form !== null && <span class="pf-chip">Form {form}</span>}
+              {isCommish && <span class="pf-chip pf-chip-gold">Commish</span>}
+            </p>
+          </div>
           {activeStickers(mine.data?.stickers, Date.now()).map((id) => (
             <p key={id} class="profile-sticker">
               {STICKER_WHY[id]}
             </p>
           ))}
-        </div>
+        </section>
 
-        {/* Right below your car: the commish's tools and the suggestion box, in the same format (the commish's request, 2026-11-28). */}
-        <div class="profile-actions" data-two={isCommish}>
+        {/* Right below your car: everything you open from here, as small tiles. */}
+        <nav class="pf-tiles" aria-label="Open">
           {isCommish && (
-            <button type="button" class="btn profile-commish" onClick={props.onCommish}>
+            <button type="button" class="pf-tile pf-tile-gold" onClick={props.onCommish}>
+              <TileIcon kind="commish" />
               Commish tools
             </button>
           )}
-          <button type="button" class="btn profile-ideas" onClick={props.onIdeas}>
+          <button type="button" class="pf-tile" onClick={props.onRules}>
+            <TileIcon kind="rules" />
+            Rulebook
+          </button>
+          <button type="button" class="pf-tile" onClick={props.onIdeas}>
+            <TileIcon kind="ideas" />
             Suggest an idea
           </button>
-        </div>
+          <button type="button" class="pf-tile" aria-label="Open the league log" onClick={props.onLog}>
+            <TileIcon kind="log" />
+            League log
+          </button>
+        </nav>
 
-        {/* You: your name and your recovery key, one card. */}
+        <p class="pf-label">Account</p>
         <div class="settings-group">
           <form class="panel settings-row" onSubmit={saveName} noValidate>
             <h2>Display name</h2>
@@ -202,22 +225,10 @@ export function Profile(props: { me: Me; onBack: () => void; onRenamed: (me: Me)
           </section>
         </div>
 
+        <p class="pf-label">Settings</p>
         <Alerts me={props.me} />
 
-        {/* The league's log and this phone, one card. */}
-        <div class="settings-group">
-          <section class="panel settings-row" aria-labelledby="profile-log-title">
-            <div class="settings-line">
-              <div>
-                <h2 id="profile-log-title">League log</h2>
-                <p class="panel-text">Everything the commish has done, with the reason.</p>
-              </div>
-              <button type="button" class="btn btn-second settings-btn" onClick={props.onLog}>
-                Open the league log
-              </button>
-            </div>
-          </section>
-
+        <div class="settings-group pf-phone">
           <section class="panel settings-row" aria-labelledby="profile-phone-title">
             {confirming ? (
               <>
@@ -256,5 +267,20 @@ export function Profile(props: { me: Me; onBack: () => void; onRenamed: (me: Me)
         </p>
       </div>
     </main>
+  );
+}
+
+/** The tiles' small icons, drawn here: a wrench, an open book, a light bulb and a list. */
+function TileIcon(props: { kind: 'commish' | 'rules' | 'ideas' | 'log' }) {
+  const paths: Record<typeof props.kind, string> = {
+    commish: 'M14.5 3.5a4 4 0 0 0-5.3 5.3L3.5 14.5l2 2 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.4 2.4-2-2z',
+    rules: 'M3 4.5c2.6-1 5-1 7 .8 2-1.8 4.4-1.8 7-.8v11c-2.6-1-5-1-7 .8-2-1.8-4.4-1.8-7-.8zM10 5.3v11',
+    ideas: 'M10 2.5a5.5 5.5 0 0 0-3.2 10v2h6.4v-2A5.5 5.5 0 0 0 10 2.5zM7.8 17.5h4.4',
+    log: 'M6.5 5h10M6.5 10h10M6.5 15h10M3.2 5h.6M3.2 10h.6M3.2 15h.6',
+  };
+  return (
+    <svg class="pf-tile-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d={paths[props.kind]} />
+    </svg>
   );
 }

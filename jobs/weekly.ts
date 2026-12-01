@@ -84,6 +84,8 @@ for (const league of leagues) {
   if (!season.exists) continue;
   // Only a season the practice job made runs as practice.
   if (practiceRun && season.get('practice') !== true) continue;
+  // When this job last ran, for Commish tools (the commish's request, 2026-12-01).
+  if (!practiceRun) await league.ref.collection('status').doc('jobs').set({ results: FieldValue.serverTimestamp() }, { merge: true });
   const members = Object.keys((league.get('members') ?? {}) as Record<string, boolean>);
 
   const calendar = (await seasonRef.collection('calendar').get()).docs.map((day) => plain(day.data()));
@@ -126,7 +128,7 @@ for (const league of leagues) {
     const rivals = (weeks.find((found) => Number(found.get('week')) === 1)?.get('pairs') ?? []) as { a: string; b: string }[];
     const drawn = drawDuos({ mode, duos: group.duos, pairing: week.get('pairing'), rivals, order, start: monday, now });
     if (drawn) {
-      await week.ref.set({ duos: drawn.duos, targets: drawn.targets, drawnAt: FieldValue.serverTimestamp() }, { merge: true });
+      await week.ref.set({ duos: drawn.duos, targets: drawn.targets, noDemolition: drawn.noDemolition, drawnAt: FieldValue.serverTimestamp() }, { merge: true });
       group.duos = drawn.duos;
       console.log(`League ${league.id}, ${period}: ${drawn.duos.length} 2v2 matchup${drawn.duos.length === 1 ? '' : 's'} drawn.`);
     }

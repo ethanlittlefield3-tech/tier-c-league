@@ -17,6 +17,7 @@
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { randomInt } from 'node:crypto';
 import { addDays } from '../engine/src/calendar.ts';
+import { demolitionSitOuts } from '../engine/src/group.ts';
 import { RUMBLE_ITEMS } from '../engine/src/rumble.ts';
 import { connect } from './admin.ts';
 import { anyMissing, foldIn, type FoldWeek } from './lib/fold-in.ts';
@@ -67,12 +68,18 @@ for (const league of leagues) {
   }
 }
 
-// Anyone who joined after the schedule was made goes into every week still to come (ruling R44).
+// The schedule kept in step with the league: anyone who joined goes into every
+// week still open (rulings R44 and R45), and anyone who left becomes The House
+// in them (the commish's ruling, 2026-12-01). All reads come first, then the
+// writes, as a transaction needs.
 let folded = 0;
+let leftTotal = 0;
 const ms = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : typeof value === 'number' ? value : null);
 for (const found of leagues) {
   if (!found.exists) continue;
   const leagueRef = found.ref;
+  // When this job last ran, for Commish tools (the commish's request, 2026-12-01).
+  await leagueRef.collection('status').doc('jobs').set({ schedule: FieldValue.serverTimestamp() }, { merge: true });
   const result = await db.runTransaction(async (tx) => {
     const league = await tx.get(leagueRef);
     const seasonId = league.get('season');
@@ -81,7 +88,12 @@ for (const found of leagues) {
     const season = await tx.get(seasonRef);
     if (!season.exists || season.get('status') !== 'active' || season.get('practice') === true) return null;
     const former = Object.keys((league.get('former') ?? {}) as Record<string, unknown>);
-    const members = Object.keys((league.get('members') ?? {}) as Record<string, unknown>).filter((player) => !former.includes(player));
+    const listed = Object.keys((league.get('members') ?? {}) as Record<string, unknown>).filter((player) => !former.includes(player));
+    // A member whose key was deleted has left, as if the commish had marked them (the commish's ruling, 2026-12-01).
+    const keys = listed.length ? await tx.getAll(...listed.map((player) => leagueRef.collection('keys').doc(player))) : [];
+    const keyless = keys.filter((key) => !key.exists).map((key) => key.id);
+    const members = listed.filter((player) => !keyless.includes(player));
+    const leavers = [...former, ...keyless];
     const weekDocs = (await tx.get(seasonRef.collection('weeks'))).docs;
     const kickoff = String(season.get('kickoff') ?? '');
     const mondayOf = (week: FirebaseFirestore.QueryDocumentSnapshot) => String(week.get('monday') ?? (kickoff ? addDays(kickoff, 7 * (Number(week.get('week')) - 1)) : ''));
@@ -101,71 +113,100 @@ for (const found of leagues) {
         roster: week.get('roster') ?? null,
         rumbleDrawn: Boolean(week.get('rumbleDrawnAt')),
       }));
-    // Nobody new: nothing more to read.
     const now = Date.now();
-    // Nobody missing from any week: nothing more to read.
-    if (
-      !anyMissing(
+    // Uneven Team Weeks and drawn 2v2s scheduled before sit-outs existed get theirs (the commish's call, 2026-12-01).
+    const backfill = weekDocs.flatMap((week) => {
+      if (week.get('phase') === 'playoff' || Array.isArray(week.get('noDemolition'))) return [];
+      const teams = week.get('teams') as { blue: string[]; orange: string[] } | undefined;
+      const duos = week.get('duos') as { a: string[]; b: string[] }[] | undefined;
+      if (!teams && !(Array.isArray(duos) && duos.length)) return [];
+      return [{ ref: week.ref, noDemolition: demolitionSitOuts(teams ? [{ a: teams.blue, b: teams.orange }] : duos!) }];
+    });
+    // A leaver still listed in a week that isn't final yet.
+    const leaverOpen = leavers.some((player) => weekDocs.some((week) => week.get('phase') !== 'playoff' && week.get('status') !== 'final' && JSON.stringify(week.data()).includes(`"${player}"`)));
+    const busy =
+      anyMissing(
         members,
         weeksWith(() => false),
-      )
-    )
-      return null;
+      ) || leaverOpen;
 
-    // A week has started once its Monday has, and is over once its Sunday has locked, by the season's calendar.
-    const mondays = [...new Set(weekDocs.map(mondayOf).filter(Boolean))];
-    const sundays = mondays.map((monday) => addDays(monday, 6));
-    const days = mondays.length ? await tx.getAll(...[...mondays, ...sundays].map((date) => seasonRef.collection('calendar').doc(date))) : [];
-    const startOf = Object.fromEntries(days.filter((day) => day.exists).map((day) => [day.id, ms(day.get('start'))]));
-    const lockOf = Object.fromEntries(days.filter((day) => day.exists).map((day) => [day.id, ms(day.get('lock'))]));
-    // Newcomers in the order they joined.
-    const profiles = await tx.getAll(...members.map((player) => leagueRef.collection('players').doc(player)));
-    const joinedAt = Object.fromEntries(profiles.map((profile) => [profile.id, ms(profile.get('joinedAt')) ?? 0]));
-    const ordered = [...members].sort((a, b) => joinedAt[a]! - joinedAt[b]! || a.localeCompare(b));
-    const circle = Array.isArray(season.get('circle')) ? (season.get('circle') as string[]) : null;
-    const plan = foldIn({
-      members: ordered,
-      circle,
-      weeks: weeksWith(
-        (week) => (startOf[mondayOf(week)] ?? Infinity) <= now,
-        (week) => (lockOf[addDays(mondayOf(week), 6)] ?? Infinity) <= now,
-      ),
-      now,
-    });
-    if (!plan || plan.updates.length === 0) return null;
-    // Rumble under way: items for the days still to come, for whoever's matchup just changed.
-    const topUps = plan.updates.filter((update) => update.topUp?.length);
-    const periodDays = topUps.length
-      ? (
-          await tx.get(
-            seasonRef.collection('calendar').where(
-              'period',
-              'in',
-              topUps.map((update) => update.id),
-            ),
-          )
-        ).docs
-      : [];
-    for (const update of plan.updates) {
+    let plan: ReturnType<typeof foldIn> = null;
+    let periodDays: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+    if (busy) {
+      // A week has started once its Monday has, and is over once its Sunday has locked, by the season's calendar.
+      const mondays = [...new Set(weekDocs.map(mondayOf).filter(Boolean))];
+      const sundays = mondays.map((monday) => addDays(monday, 6));
+      const days = mondays.length ? await tx.getAll(...[...mondays, ...sundays].map((date) => seasonRef.collection('calendar').doc(date))) : [];
+      const startOf = Object.fromEntries(days.filter((day) => day.exists).map((day) => [day.id, ms(day.get('start'))]));
+      const lockOf = Object.fromEntries(days.filter((day) => day.exists).map((day) => [day.id, ms(day.get('lock'))]));
+      // Newcomers in the order they joined.
+      const profiles = members.length ? await tx.getAll(...members.map((player) => leagueRef.collection('players').doc(player))) : [];
+      const joinedAt = Object.fromEntries(profiles.map((profile) => [profile.id, ms(profile.get('joinedAt')) ?? 0]));
+      const ordered = [...members].sort((a, b) => joinedAt[a]! - joinedAt[b]! || a.localeCompare(b));
+      const circle = Array.isArray(season.get('circle')) ? (season.get('circle') as string[]) : null;
+      plan = foldIn({
+        members: ordered,
+        leavers,
+        circle,
+        weeks: weeksWith(
+          (week) => (startOf[mondayOf(week)] ?? Infinity) <= now,
+          (week) => (lockOf[addDays(mondayOf(week), 6)] ?? Infinity) <= now,
+        ),
+        now,
+      });
+      // Rumble under way: items for the days still to come, for whoever's matchup just changed.
+      const topUps = plan?.updates.filter((update) => update.topUp?.length) ?? [];
+      periodDays = topUps.length
+        ? (
+            await tx.get(
+              seasonRef.collection('calendar').where(
+                'period',
+                'in',
+                topUps.map((update) => update.id),
+              ),
+            )
+          ).docs
+        : [];
+    }
+
+    // The writes.
+    for (const each of backfill) tx.update(each.ref, { noDemolition: each.noDemolition });
+    if (keyless.length)
+      tx.update(
+        leagueRef,
+        Object.fromEntries(
+          keyless.flatMap((player) => [
+            [`members.${player}`, FieldValue.delete()],
+            [`former.${player}`, seasonId],
+          ]),
+        ),
+      );
+    for (const update of plan?.updates ?? []) {
       const joined = update.data.joined as Record<string, number> | undefined;
       tx.update(seasonRef.collection('weeks').doc(update.id), {
         ...update.data,
         ...(joined ? { joined: Object.fromEntries(Object.entries(joined).map(([player, at]) => [player, Timestamp.fromMillis(at)])) } : {}),
         ...(update.redrawRumble ? { rumbleDrawnAt: FieldValue.delete() } : {}),
       });
-      for (const day of periodDays.filter((found) => found.get('period') === update.id && (ms(found.get('start')) ?? 0) > now)) {
+      for (const day of periodDays.filter((each) => each.get('period') === update.id && (ms(each.get('start')) ?? 0) > now)) {
         for (const player of update.topUp ?? []) {
           const item = RUMBLE_ITEMS[randomInt(RUMBLE_ITEMS.length)]!;
           tx.set(seasonRef.collection('rumble').doc(`${day.id}_${player}`), { player, period: update.id, date: day.id, item, revealAt: day.get('start') });
         }
       }
     }
-    if (plan.circle.length) tx.update(seasonRef, { circle: plan.circle });
-    return { players: plan.joiners.length, weeks: plan.updates.length, season: seasonId };
+    if (plan?.circle.length) tx.update(seasonRef, { circle: plan.circle });
+    if (!plan && backfill.length === 0 && keyless.length === 0) return null;
+    return { players: plan?.joiners.length ?? 0, left: plan?.left.length ?? 0, keyless: keyless.length, weeks: plan?.updates.length ?? 0, season: seasonId, backfilled: backfill.length };
   });
   if (!result) continue;
+  if (result.backfilled) console.log(`League ${found.id}, season ${result.season}: ${result.backfilled} group-play week${result.backfilled === 1 ? '' : 's'} given who sits out Demolition.`);
+  if (result.keyless) console.log(`League ${found.id}: ${result.keyless} player${result.keyless === 1 ? '' : 's'} with a deleted key marked as left.`);
+  if (result.left) console.log(`League ${found.id}, season ${result.season}: ${result.left} player${result.left === 1 ? '' : 's'} who left replaced by The House.`);
+  leftTotal += result.left;
+  if (!result.players) continue;
   folded += result.players;
   console.log(`League ${found.id}, season ${result.season}: ${result.players} newcomer${result.players === 1 ? '' : 's'} folded into ${result.weeks} week${result.weeks === 1 ? '' : 's'} still to come.`);
 }
 
-console.log(`Done: ${built} schedule${built === 1 ? '' : 's'} built, ${folded} newcomer${folded === 1 ? '' : 's'} folded in${emulator ? ' in the local emulator' : ''}.`);
+console.log(`Done: ${built} schedule${built === 1 ? '' : 's'} built, ${folded} newcomer${folded === 1 ? '' : 's'} folded in, ${leftTotal} leaver${leftTotal === 1 ? '' : 's'} replaced by The House${emulator ? ' in the local emulator' : ''}.`);

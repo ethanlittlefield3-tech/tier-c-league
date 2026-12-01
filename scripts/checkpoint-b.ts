@@ -49,7 +49,7 @@ const AREAS: [file: string, heading: string, blurb: string][] = [
   ['reset', 'A season reset', "Only the commish asks for one, for the league's current season and never the practice week, with an audit entry. It can be called off until its job starts; only the job carries it out."],
   ['holidays', 'Holiday events', 'Only the commish puts one on a regular-season day, before it starts, with an audit entry, and only in a season with holiday events on.'],
   ['rumble', 'Rumble', "The job draws and seals every item; each one opens to the league when its day starts. A Boot is played by its holder, by noon, at today's opponent, and stays sealed until the day locks."],
-  ['standings', 'Standings', 'Everyone in the league can read them. Only the weekly job writes them.'],
+  ['standings', 'Standings', 'Everyone in the league can read them, and when each job last ran. Only the jobs write them.'],
   [
     'weeks',
     'Weeks and dares',

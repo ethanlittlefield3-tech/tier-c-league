@@ -239,6 +239,41 @@ for (const group of groups) {
 md.push('');
 
 writeFileSync(resolve(root, 'docs/CHECKPOINT-A.md'), md.join('\n'));
+
+// The rulebook in the app's Profile (the commish's request, 2026-12-01): the
+// same rules, for players. Groups about how the app is built are left out,
+// and ruling numbers are dropped.
+const BUILT = [
+  /^Document IDs/,
+  /^A league's clock/,
+  /^12\. Calendar/,
+  /^The calendar the security rules read/,
+  /^The rules and the engine agree/,
+  /^The fast test league/,
+  /^Numbering seasons/,
+  /^Identity/,
+  /^Alert settings/,
+  /^Receipt deadlines from the calendar/,
+];
+const forPlayers = (text: string) => text.replace(/\s*\((?:provisional[^)]*|ruling R\d+|the commish[^)]*)\)/g, '').replace(/^\d+b?\.\s*/, '');
+const book = groups
+  .filter((group) => !BUILT.some((pattern) => pattern.test(group.title)))
+  .map((group) => ({ title: forPlayers(group.title), rules: group.rules.filter((rule) => rule.passed).map((rule) => forPlayers(rule.text)) }))
+  .filter((group) => group.rules.length > 0);
+writeFileSync(
+  resolve(root, 'app/src/rules/rulebook.ts'),
+  [
+    "// Written by npm run checkpoint:a from the engine's rule tests. Not edited by hand.",
+    '',
+    'export interface RuleGroup {',
+    '  title: string;',
+    '  rules: string[];',
+    '}',
+    '',
+    `export const RULEBOOK: readonly RuleGroup[] = ${JSON.stringify(book, null, 2)};`,
+    '',
+  ].join('\n'),
+);
 const jsonFlag = process.argv.indexOf('--json');
 const jsonPath = jsonFlag > -1 ? process.argv[jsonFlag + 1] : undefined;
 if (jsonPath) {

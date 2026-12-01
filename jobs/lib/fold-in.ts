@@ -1,4 +1,10 @@
 /**
+ * Keeping the schedule in step with the league. A player who leaves (marked
+ * as left by the commish, or whose key was deleted) becomes The House in the
+ * week under way and every week to come: their opponent faces The House,
+ * and they come off squads and rosters (the commish's ruling, 2026-12-01).
+ * Weeks already over keep them.
+ *
  * Players who join after the schedule is made (ruling R44): mid-draft, after
  * the draft order was drawn, or mid-season. Each one goes into every
  * regular-season week that hasn't started, in every mode:
@@ -20,7 +26,7 @@
  * duo first. Weeks already over and the playoffs are left as they are. Pure:
  * the schedule job reads the season and writes what this returns.
  */
-import { HOUSE, circleOrder, circleWith, isPairedMode, roundPairs, type DuoMatch, type Pair, type WeekMode } from '../../engine/src/index.ts';
+import { HOUSE, circleOrder, circleWith, demolitionSitOuts, isPairedMode, roundPairs, type DuoMatch, type Pair, type WeekMode } from '../../engine/src/index.ts';
 
 export interface FoldWeek {
   id: string;
@@ -47,6 +53,8 @@ export interface FoldWeek {
 
 export interface FoldResult {
   joiners: string[];
+  /** Leavers taken off the weeks still open. */
+  left: string[];
   /** The season's circle from now on, for the next newcomer. */
   circle: string[];
   updates: { id: string; data: Record<string, unknown>; redrawRumble: boolean; topUp?: string[] }[];
@@ -64,16 +72,37 @@ const targetsOf = (pairs: readonly Pair[]) => {
 /** Whether anyone in the league is missing from any regular-season week: the job's quick check before reading the calendar. */
 export function anyMissing(members: readonly string[], weeks: readonly Pick<FoldWeek, 'phase' | 'pairs' | 'teams' | 'roster' | 'duos'>[]): boolean {
   const regular = weeks.filter((week) => week.phase !== 'playoff');
-  return members.some((player) =>
-    regular.some(
-      (week) => ![...week.pairs.flatMap((pair) => [pair.a, pair.b]), ...(week.teams ? [...week.teams.blue, ...week.teams.orange] : []), ...(week.roster ?? []), ...(week.duos ?? []).flatMap((match) => [...match.a, ...match.b])].includes(player),
-    ),
-  );
+  return members.some((player) => regular.some((week) => !playersOf(week).includes(player)));
 }
+
+/** Everyone a week lists: its pairs, squads, roster and duos, The House included. */
+function playersOf(week: Pick<FoldWeek, 'pairs' | 'teams' | 'roster' | 'duos'>): string[] {
+  return [...week.pairs.flatMap((pair) => [pair.a, pair.b]), ...(week.teams ? [...week.teams.blue, ...week.teams.orange] : []), ...(week.roster ?? []), ...(week.duos ?? []).flatMap((match) => [...match.a, ...match.b])];
+}
+
+const clone = (week: FoldWeek): FoldWeek => ({
+  ...week,
+  pairs: week.pairs.map((pair) => ({ ...pair })),
+  teams: week.teams ? { blue: [...week.teams.blue], orange: [...week.teams.orange] } : (week.teams ?? null),
+  roster: week.roster ? [...week.roster] : (week.roster ?? null),
+  duos: week.duos ? week.duos.map((match) => ({ a: [...match.a], b: [...match.b] })) : (week.duos ?? null),
+  joined: week.joined ? { ...week.joined } : (week.joined ?? null),
+});
+
+const duoTargets = (duos: readonly DuoMatch[]) => {
+  const targets: Record<string, string[]> = {};
+  for (const match of duos) {
+    for (const player of match.a) targets[player] = [...match.b];
+    if (!match.b.includes(HOUSE)) for (const player of match.b) targets[player] = [...match.a];
+  }
+  return targets;
+};
 
 export function foldIn(input: {
   /** The league's members, less anyone marked as left, in the order they joined. */
   members: readonly string[];
+  /** Players who left: marked as left by the commish, or with their key deleted. */
+  leavers?: readonly string[];
   /** The season's circle, once a newcomer has been folded in; until then it is worked out from Week 1. */
   circle: readonly string[] | null;
   weeks: readonly FoldWeek[];
@@ -81,93 +110,128 @@ export function foldIn(input: {
   now: number;
 }): FoldResult | null {
   const regular = input.weeks.filter((week) => week.phase !== 'playoff').sort((a, b) => a.week - b.week);
-  const playersOf = (week: FoldWeek) => [...week.pairs.flatMap((pair) => [pair.a, pair.b]), ...(week.teams ? [...week.teams.blue, ...week.teams.orange] : []), ...(week.roster ?? []), ...(week.duos ?? []).flatMap((match) => [...match.a, ...match.b])];
   const scheduled = new Set(regular.flatMap(playersOf));
   const joiners = input.members.filter((player) => player !== HOUSE && !scheduled.has(player));
   const future = regular.filter((week) => !week.started);
   // On a Monday morning last week's Sunday is still open: the week under way is the newest one started.
   const current = [...regular].reverse().find((week) => week.started && !week.ended) ?? null;
+  const open = [...(current ? [current] : []), ...future];
+  const leavers = (input.leavers ?? []).filter((player) => open.some((week) => playersOf(week).includes(player)));
+  const gone = (player: string) => leavers.includes(player);
   // Anyone missing from the week under way joins it: a newcomer, or one already put into the weeks to come.
   const inCurrent = new Set(current ? playersOf(current) : []);
   const missing = current ? input.members.filter((player) => player !== HOUSE && !inCurrent.has(player)) : [];
-  if (joiners.length === 0 && missing.length === 0) return null;
-  if (future.length === 0 && missing.length === 0) return null;
+  if (joiners.length === 0 && missing.length === 0 && leavers.length === 0) return null;
 
-  // Team Week: the squads hold for the season; each newcomer joins the smaller one, orange on a tie.
-  const squads = regular.find((week) => week.teams)?.teams;
-  const teams = squads ? { blue: [...squads.blue], orange: [...squads.orange] } : null;
+  // Working copies of the weeks still open, leavers taken off first.
+  const work = new Map(open.map((week) => [week.id, clone(week)]));
+  for (const week of work.values()) {
+    week.pairs = week.pairs.flatMap((pair) => {
+      if (!gone(pair.a) && !gone(pair.b)) return [pair];
+      const other = gone(pair.a) ? pair.b : pair.a;
+      return gone(other) || other === HOUSE ? [] : [{ a: other, b: HOUSE }];
+    });
+    if (week.teams) week.teams = { blue: week.teams.blue.filter((player) => !gone(player)), orange: week.teams.orange.filter((player) => !gone(player)) };
+    if (week.roster) week.roster = week.roster.filter((player) => !gone(player));
+    if (week.duos) {
+      week.duos = week.duos
+        .map((match) => ({ a: match.a.filter((player) => !gone(player)), b: match.b.filter((player) => !gone(player)) }))
+        .map((match) => (match.a.length === 0 ? { a: match.b, b: [HOUSE] } : match.b.length === 0 ? { a: match.a, b: [HOUSE] } : match))
+        .filter((match) => match.a.length > 0 && !match.a.includes(HOUSE));
+    }
+    if (week.joined) for (const player of leavers) delete week.joined[player];
+  }
+
+  // Team Week: the squads hold for the season, less anyone who left; each newcomer joins the smaller one, orange on a tie.
+  const squads = [...regular].reverse().find((week) => week.teams)?.teams;
+  const teams = squads ? { blue: squads.blue.filter((player) => !gone(player)), orange: squads.orange.filter((player) => !gone(player)) } : null;
   if (teams) for (const player of joiners) (teams.blue.length < teams.orange.length ? teams.blue : teams.orange).push(player);
-  const squadTargets = () => {
-    const targets: Record<string, string[]> = {};
-    for (const player of teams?.blue ?? []) targets[player] = [...(teams?.orange ?? [])];
-    for (const player of teams?.orange ?? []) targets[player] = [...(teams?.blue ?? [])];
-    return targets;
-  };
+  for (const week of work.values()) if (week.teams && teams) week.teams = { blue: [...teams.blue], orange: [...teams.orange] };
 
-  const updates: FoldResult['updates'] = [];
+  const topUps = new Map<string, string[]>();
   // The week under way: from now, with the days before as The House's (ruling R45).
-  let currentPairs: Pair[] = [];
-  if (current && missing.length > 0) {
-    const joined = { ...(current.joined ?? {}), ...Object.fromEntries(missing.map((player) => [player, input.now])) };
-    const roster = current.roster ? [...current.roster, ...missing.filter((player) => !current.roster!.includes(player))] : null;
-    if (isPairedMode(current.mode as WeekMode)) {
-      const pairs = current.pairs.map((pair) => ({ ...pair }));
+  const now = current ? work.get(current.id)! : null;
+  if (now && missing.length > 0) {
+    now.joined = { ...(now.joined ?? {}), ...Object.fromEntries(missing.map((player) => [player, input.now])) };
+    if (now.roster) now.roster = [...now.roster, ...missing.filter((player) => !now.roster!.includes(player))];
+    if (isPairedMode(now.mode as WeekMode)) {
       const queue = [...missing];
       const changed: string[] = [];
-      const house = pairs.findIndex((pair) => pair.a === HOUSE || pair.b === HOUSE);
+      const house = now.pairs.findIndex((pair) => pair.a === HOUSE || pair.b === HOUSE);
       if (house >= 0) {
-        const other = pairs[house]!.a === HOUSE ? pairs[house]!.b : pairs[house]!.a;
+        const other = now.pairs[house]!.a === HOUSE ? now.pairs[house]!.b : now.pairs[house]!.a;
         const player = queue.shift()!;
-        pairs[house] = { a: other, b: player };
+        now.pairs[house] = { a: other, b: player };
         changed.push(other, player);
       }
       while (queue.length >= 2) {
         const [a, b] = [queue.shift()!, queue.shift()!];
-        pairs.push({ a, b });
+        now.pairs.push({ a, b });
         changed.push(a, b);
       }
-      if (queue.length) pairs.push({ a: queue.shift()!, b: HOUSE });
-      currentPairs = pairs.map((pair) => [pair.a, pair.b] as Pair);
-      updates.push({ id: current.id, data: { pairs, targets: targetsOf(currentPairs), joined }, redrawRumble: false, ...(current.mode === 'rumble' && changed.length ? { topUp: changed } : {}) });
-    } else if (current.mode === 'teamWeek' && teams) {
-      updates.push({ id: current.id, data: { teams, targets: squadTargets(), joined }, redrawRumble: false });
-    } else if (current.mode === 'twoVTwo' && current.duos?.length) {
-      const duos = current.duos.map((match) => ({ a: [...match.a], b: [...match.b] }));
+      if (queue.length) now.pairs.push({ a: queue.shift()!, b: HOUSE });
+      if (now.mode === 'rumble' && changed.length) topUps.set(now.id, changed);
+    } else if (now.mode === 'twoVTwo' && now.duos?.length) {
       for (const player of missing) {
         // The smallest side of real players; on a tie, the one facing a House duo, then the first.
-        const sides = duos.flatMap((match) => [{ side: match.a, facesHouse: match.b.includes(HOUSE) }, ...(match.b.includes(HOUSE) ? [] : [{ side: match.b, facesHouse: false }])]);
+        const sides = now.duos.flatMap((match) => [{ side: match.a, facesHouse: match.b.includes(HOUSE) }, ...(match.b.includes(HOUSE) ? [] : [{ side: match.b, facesHouse: false }])]);
         sides.sort((x, y) => x.side.length - y.side.length || Number(y.facesHouse) - Number(x.facesHouse));
         sides[0]!.side.push(player);
       }
-      const targets: Record<string, string[]> = {};
-      for (const match of duos) {
-        for (const player of match.a) targets[player] = [...match.b];
-        if (!match.b.includes(HOUSE)) for (const player of match.b) targets[player] = [...match.a];
-      }
-      updates.push({ id: current.id, data: { duos, targets, ...(roster ? { roster } : {}), joined }, redrawRumble: false });
-    } else if (roster) {
-      updates.push({ id: current.id, data: { roster, joined }, redrawRumble: false });
     }
   }
 
-  // 1v1 weeks to come: the round-robin, from the season's circle and each week's round.
+  // 1v1 weeks to come: the round-robin, from the season's circle (a leaver's seat is The House's) and each week's round.
   const paired = regular.filter((week) => isPairedMode(week.mode as WeekMode));
   const roundOf = (week: FoldWeek) => (typeof week.rotation === 'number' ? week.rotation : paired.indexOf(week));
-  const circle = input.circle ?? (paired[0] ? circleOrder(paired[0].pairs.map((pair) => [pair.a, pair.b] as Pair)) : []);
+  const circle = (input.circle ?? (paired[0] ? circleOrder(paired[0].pairs.map((pair) => [pair.a, pair.b] as Pair)) : [])).map((seat) => (gone(seat) ? HOUSE : seat));
   const coming = paired.filter((week) => !week.started);
-  const played = [...paired.filter((week) => week.started && week !== current).flatMap((week) => week.pairs.map((pair) => [pair.a, pair.b] as Pair)), ...currentPairs];
-  const next = circle.length ? circleWith({ circle, joiners, rounds: coming.map(roundOf), played }) : { circle: [], rounds: [] };
-  for (const week of joiners.length ? future : []) {
-    if (isPairedMode(week.mode as WeekMode) && next.circle.length) {
-      const round = next.rounds[coming.indexOf(week)]!;
-      const pairs = roundPairs(next.circle, round);
-      updates.push({ id: week.id, data: { pairs: pairs.map(([a, b]) => ({ a, b })), targets: targetsOf(pairs), rotation: round }, redrawRumble: week.mode === 'rumble' && week.rumbleDrawn === true });
-    } else if (week.mode === 'teamWeek' && teams) {
-      updates.push({ id: week.id, data: { teams, targets: squadTargets() }, redrawRumble: false });
-    } else if (week.roster) {
-      updates.push({ id: week.id, data: { roster: [...week.roster, ...joiners.filter((player) => !week.roster!.includes(player))] }, redrawRumble: false });
+  const played = [...paired.filter((week) => week.started && week !== current).flatMap((week) => week.pairs.map((pair) => [pair.a, pair.b] as Pair)), ...(now ? now.pairs.map((pair) => [pair.a, pair.b] as Pair) : [])];
+  const next = circle.length && joiners.length ? circleWith({ circle, joiners, rounds: coming.map(roundOf), played }) : { circle, rounds: coming.map(roundOf) };
+  if (joiners.length && circle.length) {
+    coming.forEach((week, index) => {
+      const copy = work.get(week.id)!;
+      copy.pairs = roundPairs(next.circle, next.rounds[index]!)
+        .filter(([a, b]) => !(a === HOUSE && b === HOUSE))
+        .map(([a, b]) => (a === HOUSE ? { a: b, b: a } : { a, b }));
+      copy.rotation = next.rounds[index]!;
+    });
+  }
+  for (const week of future) {
+    const copy = work.get(week.id)!;
+    if (copy.roster && joiners.length) copy.roster = [...copy.roster, ...joiners.filter((player) => !copy.roster!.includes(player))];
+  }
+
+  // What changed, week by week.
+  const updates: FoldResult['updates'] = [];
+  for (const week of open) {
+    const copy = work.get(week.id)!;
+    const data: Record<string, unknown> = {};
+    const differs = (a: unknown, b: unknown) => JSON.stringify(a ?? null) !== JSON.stringify(b ?? null);
+    if (differs(copy.pairs, week.pairs)) {
+      data.pairs = copy.pairs;
+      data.targets = targetsOf(copy.pairs.map((pair) => [pair.a, pair.b] as Pair));
+      if (typeof copy.rotation === 'number' && copy.rotation !== week.rotation) data.rotation = copy.rotation;
     }
+    if (copy.teams && differs(copy.teams, week.teams)) {
+      data.teams = copy.teams;
+      const targets: Record<string, string[]> = {};
+      for (const player of copy.teams.blue) targets[player] = [...copy.teams.orange];
+      for (const player of copy.teams.orange) targets[player] = [...copy.teams.blue];
+      data.targets = targets;
+      data.noDemolition = demolitionSitOuts([{ a: copy.teams.blue, b: copy.teams.orange }]);
+    }
+    if (copy.duos && differs(copy.duos, week.duos)) {
+      data.duos = copy.duos;
+      data.targets = duoTargets(copy.duos);
+      data.noDemolition = demolitionSitOuts(copy.duos);
+    }
+    if (copy.roster && differs(copy.roster, week.roster)) data.roster = copy.roster;
+    if (differs(copy.joined && Object.keys(copy.joined).length ? copy.joined : null, week.joined && Object.keys(week.joined).length ? week.joined : null)) data.joined = copy.joined ?? {};
+    if (Object.keys(data).length === 0) continue;
+    const topUp = topUps.get(week.id);
+    updates.push({ id: week.id, data, redrawRumble: week !== current && week.mode === 'rumble' && week.rumbleDrawn === true && 'pairs' in data, ...(topUp ? { topUp } : {}) });
   }
   if (updates.length === 0) return null;
-  return { joiners: [...new Set([...joiners, ...missing])], circle: next.circle, updates };
+  return { joiners: [...new Set([...joiners, ...missing])], left: leavers, circle: next.circle, updates };
 }

@@ -170,7 +170,7 @@ This takes the current season back as if it had never been set up, with everythi
 | Reset a season | Started by **Send alerts** for a season reset you asked for | Backs the league up, then takes the season back as if it had never been set up (see above) |
 | Keep the schedules running | Once a month | Records the date, because GitHub pauses scheduled jobs in a public repo after 60 days with no activity |
 
-GitHub can run a scheduled job late. If a week's results are late, Commish tools can settle it from your phone.
+GitHub can run a scheduled job late, sometimes by an hour. Commish tools shows when each one last ran for your league, and if one is late, how to start it now (Actions, the job, Run workflow). If a week's results are late, Commish tools can also settle it from your phone.
 
 ## Backups
 

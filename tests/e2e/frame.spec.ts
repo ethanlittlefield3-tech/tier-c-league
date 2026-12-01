@@ -101,6 +101,17 @@ test.describe('Profile', () => {
     await expect(page.locator('.profile-key')).toHaveCount(0);
   });
 
+  test('Profile opens the rulebook: every rule in plain English, searchable', async ({ page, request }) => {
+    await inTheApp(page, request);
+    await profileButton(page, 'Riley').click();
+    await button(page, 'Rulebook').click();
+    await expect(page.getByRole('heading', { name: 'Rulebook', level: 1 })).toBeVisible();
+    await page.getByLabel('Search the rules').fill('no-show');
+    await expect(page.locator('.rulebook-count')).toContainText('found');
+    await expect(page.locator('.rulebook-group').first()).toHaveAttribute('open', '');
+    await expect(page.locator('.rulebook-group li').filter({ hasText: 'Nothing logged all day is a no-show worth -5' })).toBeVisible();
+  });
+
   test('The key can be copied with one tap', async ({ page, request, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const { key } = await inTheApp(page, request);

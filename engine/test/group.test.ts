@@ -21,6 +21,7 @@ import {
   weekPlayers,
   type DayLog,
   type PlayerWeekData,
+  demolitionSitOuts,
 } from '../src/index.ts';
 
 const H = 3_600_000;
@@ -432,5 +433,25 @@ describe('A player added to the week under way (ruling R45), when the week settl
     // Everyone else scores 6 on Monday and Tuesday, so casey's stand-ins are 6s: a 39 like everyone.
     expect(due.lines.find((line) => line.player === 'casey')!.points).toBe(39);
     expect(due.results.casey!.outcome).toBe('draw');
+  });
+});
+
+describe('Uneven sides and Demolition (the commish asked for a fair fix, 2026-12-01)', () => {
+  it('In an uneven Team Week, the bigger squad throws no more Demolitions than the smaller one has players: its last listed sit out', () => {
+    expect(demolitionSitOuts([{ a: ['a', 'b', 'c'], b: ['d', 'e'] }])).toEqual(['c']);
+    expect(demolitionSitOuts([{ a: ['a', 'b'], b: ['c', 'd', 'e', 'f'] }])).toEqual(['e', 'f']);
+  });
+
+  it('Even squads: everyone throws one', () => {
+    expect(demolitionSitOuts([{ a: ['a', 'b'], b: ['c', 'd'] }])).toEqual([]);
+  });
+
+  it("In 2v2, a trio facing a duo has its last player sit out; a side facing a House duo isn't capped", () => {
+    expect(
+      demolitionSitOuts([
+        { a: ['a', 'b'], b: ['c', 'd', 'e'] },
+        { a: ['f', 'g'], b: ['HOUSE'] },
+      ]),
+    ).toEqual(['e']);
   });
 });

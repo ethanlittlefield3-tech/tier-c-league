@@ -54,6 +54,14 @@ describe('Setting a Demolition', () => {
     await assertFails(db.doc(sealedPath('w02_p3_demolition')).set(await demolition(db, 'p3', 2, 'p1', THU2)));
   });
 
+  it("On the bigger side of an uneven Team Week or 2v2, whoever the week lists as sitting out can't set one", async () => {
+    await asJob((admin) => admin.doc(`${season}/weeks/w02`).update({ noDemolition: ['p1'] }));
+    const db = dev1();
+    await assertFails(db.doc(sealedPath('w02_p1_demolition')).set(await demolition(db, 'p1', 2, 'p2', THU2)));
+    await asJob((admin) => admin.doc(`${season}/weeks/w02`).update({ noDemolition: ['p3'] }));
+    await assertSucceeds(db.doc(sealedPath('w02_p1_demolition')).set(await demolition(db, 'p1', 2, 'p2', THU2)));
+  });
+
   it('One a week: it cannot be changed or deleted once set, and there is no second slot', async () => {
     const db = dev1();
     const doc = db.doc(sealedPath('w02_p1_demolition'));

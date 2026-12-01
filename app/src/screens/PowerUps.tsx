@@ -77,6 +77,8 @@ export function PowerUps(props: {
   opponents: Opponent[];
   /** True when this week's opponent is The House. */
   vsHouse: boolean;
+  /** On the bigger side of an uneven Team Week or 2v2, you sit out Demolition this week. */
+  sitOut?: boolean;
   /** The #1 seed's second Full Boost in a playoff semifinal, when it is yours: played or not. */
   secondBoost?: { play: Play | null } | null;
   /** The goals you have already marked hit, by day, so Full Boost offers only the ones you missed. */
@@ -117,7 +119,19 @@ export function PowerUps(props: {
   const target = props.opponents.length === 1 ? props.opponents[0]! : (props.opponents.find((opponent) => opponent.id === demoWho) ?? null);
   const demoChoices = target ? demolitionDays(week, now, target.rest) : [];
   const anyDays = props.opponents.some((opponent) => demolitionDays(week, now, opponent.rest).length > 0);
-  const demoStatus = !kit.includes('demolition') ? 'Not this week' : props.demolition ? `Set: ${shortDay(props.demolition.date)}` : props.vsHouse ? 'Bye week' : props.opponents.length === 0 ? 'No opponent yet' : anyDays ? 'Ready' : 'No days left';
+  const demoStatus = !kit.includes('demolition')
+    ? 'Not this week'
+    : props.demolition
+      ? `Set: ${shortDay(props.demolition.date)}`
+      : props.sitOut
+        ? 'Sitting out'
+        : props.vsHouse
+          ? 'Bye week'
+          : props.opponents.length === 0
+            ? 'No opponent yet'
+            : anyDays
+              ? 'Ready'
+              : 'No days left';
   const demolished = props.demolition ? (props.opponents.find((opponent) => opponent.id === props.demolition!.target)?.name ?? null) : null;
 
   // Each open day uses its own week's Full Boost and rest day.
@@ -221,6 +235,8 @@ export function PowerUps(props: {
             <p class="power-done">
               Set on {longDay(props.demolition.date)}, against {demolished && props.opponents.length > 1 ? `${demolished}'s` : 'their'} {LANE_NAMES[props.demolition.lane ?? 'mind']} goal. Only you can see it until noon the next day.
             </p>
+          ) : props.sitOut ? (
+            <p>Your side has an extra player this week, so you sit out Demolition: each side throws as many as the smaller side has players. Aerial and Full Boost are yours as usual.</p>
           ) : props.vsHouse ? (
             <p>You face The House this week, so there is nobody to demolish.</p>
           ) : props.opponents.length === 0 ? (

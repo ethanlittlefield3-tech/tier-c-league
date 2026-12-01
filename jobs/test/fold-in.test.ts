@@ -199,3 +199,79 @@ describe('A newcomer in the week under way (ruling R45)', () => {
     expect(anyMissing(members(5, 'p6'), season(5))).toBe(true);
   });
 });
+
+describe('A player who leaves becomes The House (the commish marks them as left, or their key is deleted)', () => {
+  const leftFrom = (weeks: FoldWeek[]) => foldIn({ members: members(6).filter((player) => player !== 'p2'), leavers: ['p2'], circle: null, weeks, now: NOW })!;
+
+  it('Their opponent faces The House instead, in the week under way and every week to come; weeks already over keep them', () => {
+    const weeks = season(6, { started: 3 });
+    const result = leftFrom(weeks);
+    expect(result.updates.map((each) => each.id)).toEqual(['w03', 'w04', 'w05', 'w06', 'w07', 'w08']);
+    for (const week of weeks.slice(2)) {
+      const before = week.pairs.find((pair) => pair.a === 'p2' || pair.b === 'p2')!;
+      const opponent = before.a === 'p2' ? before.b : before.a;
+      const after = update(result, week.id) as { pairs: { a: string; b: string }[]; targets: Record<string, string[]> };
+      expect(after.pairs).toContainEqual({ a: opponent, b: HOUSE });
+      expect(after.pairs.flatMap((pair) => [pair.a, pair.b])).not.toContain('p2');
+      expect(after.targets[opponent]).toEqual([HOUSE]);
+    }
+  });
+
+  it('If they had The House that week, the game is simply off', () => {
+    const weeks = season(5, { started: 1 });
+    const result = foldIn({ members: members(5).filter((player) => player !== 'p5'), leavers: ['p5'], circle: null, weeks, now: NOW })!;
+    // Week 1: p5 had The House.
+    expect((update(result, 'w01') as { pairs: { a: string; b: string }[] }).pairs).toEqual([
+      { a: 'p1', b: 'p2' },
+      { a: 'p3', b: 'p4' },
+    ]);
+  });
+
+  it('They come off the Team Week squads and the 2v2, Bounty and Alley rosters, and who sits out Demolition is worked out again', () => {
+    const result = leftFrom(season(6, { started: 1, modes: { 2: 'teamWeek', 3: 'twoVTwo', 4: 'bounty' } }));
+    // Blue p1, p3, p5 against orange p4, p6: p5 sits out.
+    expect(update(result, 'w02')).toMatchObject({ teams: { blue: ['p1', 'p3', 'p5'], orange: ['p4', 'p6'] }, noDemolition: ['p5'] });
+    expect(update(result, 'w03')).toMatchObject({ roster: ['p1', 'p3', 'p4', 'p5', 'p6'] });
+    expect(update(result, 'w04')).toMatchObject({ roster: ['p1', 'p3', 'p4', 'p5', 'p6'] });
+  });
+
+  it('In a 2v2 already drawn, they come off their side; a side left empty becomes a House duo', () => {
+    const weeks = season(6, { started: 2, modes: { 2: 'twoVTwo' } }).map((week) =>
+      week.id === 'w02'
+        ? {
+            ...week,
+            duos: [
+              { a: ['p1', 'p2'], b: ['p3', 'p4'] },
+              { a: ['p5'], b: ['p6', 'p2'] },
+            ],
+          }
+        : week,
+    );
+    const result = foldIn({ members: members(6).filter((player) => player !== 'p2'), leavers: ['p2'], circle: null, weeks, now: NOW })!;
+    expect(update(result, 'w02')).toMatchObject({
+      duos: [
+        { a: ['p1'], b: ['p3', 'p4'] },
+        { a: ['p5'], b: ['p6'] },
+      ],
+    });
+    const alone = season(4, { started: 2, modes: { 2: 'twoVTwo' } }).map((week) => (week.id === 'w02' ? { ...week, duos: [{ a: ['p1', 'p2'], b: ['p3', 'p4'] }] } : week));
+    const gone = foldIn({ members: ['p3', 'p4'], leavers: ['p1', 'p2'], circle: null, weeks: alone, now: NOW })!;
+    expect(update(gone, 'w02')).toMatchObject({ duos: [{ a: ['p3', 'p4'], b: [HOUSE] }] });
+  });
+
+  it("A newcomer at the same time takes the leaver's place: their old opponent faces the newcomer", () => {
+    const weeks = season(6, { started: 3 });
+    const result = foldIn({ members: [...members(6).filter((player) => player !== 'p2'), 'p7'], leavers: ['p2'], circle: null, weeks, now: NOW })!;
+    for (const week of weeks.slice(3)) {
+      const before = week.pairs.find((pair) => pair.a === 'p2' || pair.b === 'p2')!;
+      const opponent = before.a === 'p2' ? before.b : before.a;
+      const seats = (update(result, week.id) as { pairs: { a: string; b: string }[] }).pairs;
+      expect(seats.find((pair) => pair.a === opponent || pair.b === opponent)).toEqual(expect.objectContaining({}));
+      expect(seats.flatMap((pair) => [pair.a, pair.b]).sort()).toEqual(['p1', 'p3', 'p4', 'p5', 'p6', 'p7'].sort());
+    }
+  });
+
+  it('Nothing to do for a player who left after their weeks were over', () => {
+    expect(foldIn({ members: members(6).filter((player) => player !== 'p2'), leavers: ['p2'], circle: null, weeks: season(6, { started: 8, underWay: false }), now: NOW })).toBeNull();
+  });
+});

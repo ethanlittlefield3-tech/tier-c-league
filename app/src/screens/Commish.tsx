@@ -8,6 +8,7 @@ import { whyOf } from '../data/why.ts';
 import { Back, Field, Heading } from '../ui/parts.tsx';
 import { CommishGroupPlay } from './CommishGroupPlay.tsx';
 import { CommishGoals } from './CommishGoals.tsx';
+import { CommishJobs } from './CommishJobs.tsx';
 import { CommishHolidays } from './CommishHolidays.tsx';
 import { CommishPractice } from './CommishPractice.tsx';
 import { CommishOffseason } from './CommishOffseason.tsx';
@@ -309,8 +310,31 @@ export function Commish(props: { me: Me; onBack: () => void }) {
         <Heading>Commish tools</Heading>
         <p class="lead">For the commish only.</p>
 
+        {/* When the league's jobs last ran, then a bar to jump between the sections (the commish's request, 2026-12-01). */}
+        <CommishJobs me={props.me} />
+        <nav class="commish-jump" aria-label="Sections">
+          {(
+            [
+              ['commish-league', 'League'],
+              ['commish-season', 'Season'],
+              ...(league.data && seasonId && season.data
+                ? [
+                    ['commish-scores', 'Scores'],
+                    ['commish-start-over', 'Start over'],
+                  ]
+                : []),
+            ] as [string, string][]
+          ).map(([id, label]) => (
+            <button type="button" class="commish-jump-chip" onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
+              {label}
+            </button>
+          ))}
+        </nav>
+
         {/* Grouped by what they're for (the commish's request, 2026-11-28): the league, the season, then scores and weeks. */}
-        <p class="commish-section">League</p>
+        <p class="commish-section" id="commish-league">
+          League
+        </p>
         {league.data?.code && (
           <section class="panel">
             <h2>League code</h2>
@@ -321,7 +345,9 @@ export function Commish(props: { me: Me; onBack: () => void }) {
 
         {league.data && <CommishPlayers me={props.me} league={league.data} />}
 
-        <p class="commish-section">Season</p>
+        <p class="commish-section" id="commish-season">
+          Season
+        </p>
         {loading ? (
           <div class="waiting commish-waiting" aria-busy="true">
             <div class="waiting-ring" />
@@ -357,12 +383,20 @@ export function Commish(props: { me: Me; onBack: () => void }) {
         {league.data && seasonId && season.data?.status === 'active' && season.data.holidayEvents && <CommishHolidays me={props.me} seasonId={seasonId} />}
         {league.data && seasonId && season.data?.status === 'active' && <CommishGoals me={props.me} seasonId={seasonId} members={Object.keys(league.data.members ?? {})} />}
 
-        {league.data && seasonId && season.data && <p class="commish-section">Scores and weeks</p>}
+        {league.data && seasonId && season.data && (
+          <p class="commish-section" id="commish-scores">
+            Scores and weeks
+          </p>
+        )}
         {league.data && seasonId && season.data && <CommishScores me={props.me} seasonId={seasonId} timeZone={season.data.timeZone} members={Object.keys(league.data.members ?? {})} />}
         {league.data && seasonId && season.data && <CommishModeration me={props.me} seasonId={seasonId} />}
 
         {/* Last, away from everything else: the season reset (the commish's request, 2026-11-28). */}
-        {league.data && seasonId && season.data && <p class="commish-section">Start over</p>}
+        {league.data && seasonId && season.data && (
+          <p class="commish-section" id="commish-start-over">
+            Start over
+          </p>
+        )}
         {league.data && seasonId && season.data && <CommishReset me={props.me} seasonId={seasonId} seasonName={season.data.name ?? 'the season'} />}
       </div>
     </main>

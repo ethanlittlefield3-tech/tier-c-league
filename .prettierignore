@@ -6,3 +6,4 @@ docs
 app/public
 package-lock.json
 *.md
+app/src/rules/rulebook.ts

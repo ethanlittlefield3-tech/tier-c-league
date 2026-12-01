@@ -5,13 +5,15 @@
  * week has started; the engine decides who plays whom from the order drawn.
  * Pure: the job passes the order in, shuffled.
  */
-import { duoMatches, frenemyDuos, randomDuos, type DuoMatch } from '../../engine/src/group.ts';
+import { demolitionSitOuts, duoMatches, frenemyDuos, randomDuos, type DuoMatch } from '../../engine/src/group.ts';
 import { HOUSE } from '../../engine/src/schedule.ts';
 
 export interface DuoDraw {
   duos: DuoMatch[];
   /** Who each player may demolish: either opponent, or The House for a House duo. */
   targets: Record<string, string[]>;
+  /** A trio facing a duo: its last player, who sits out Demolition. */
+  noDemolition: string[];
 }
 
 /** The week's duos, or `null` when there is nothing to draw: not 2v2, already drawn, or before Monday. */
@@ -37,5 +39,6 @@ export function drawDuos(input: {
     for (const player of match.a) targets[player] = [...match.b];
     if (!match.b.includes(HOUSE)) for (const player of match.b) targets[player] = [...match.a];
   }
-  return { duos, targets };
+  // A trio facing a duo throws no extra Demolition: its last player sits out.
+  return { duos, targets, noDemolition: demolitionSitOuts(duos) };
 }

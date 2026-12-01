@@ -444,3 +444,228 @@
   width: 100%;
   margin-top: 4px;
 }
+
+/* ---- Commish tools in the Telemetry look (the commish's request, 2026-12-01) ----
+   The jobs card first, a sticky bar to jump between sections, then every
+   panel as a hairline card with corner brackets, smaller buttons, chips and
+   fields. The features are the same. */
+
+.commish .screen-body > * {
+  align-self: stretch;
+}
+
+.commish .screen-body > h1,
+.commish .screen-body > .lead {
+  align-self: center;
+}
+
+.commish .screen-body > .back {
+  align-self: flex-start;
+}
+
+.commish .panel {
+  position: relative;
+  margin-top: 8px;
+  padding: 14px 14px 14px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
+  text-align: left;
+}
+
+/* Corner brackets, like a viewfinder. */
+.commish .panel::before,
+.commish .panel::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: var(--hud-cyan);
+  border-style: solid;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.commish .panel::before {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 5px;
+}
+
+.commish .panel::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 5px;
+}
+
+.commish .panel h2 {
+  font-size: 16px;
+}
+
+.commish .panel-text,
+.commish .panel .fine-print {
+  font-size: 13px;
+}
+
+/* Smaller buttons, chips and fields. Text stays 16px in fields, so an iPhone doesn't zoom. */
+.commish .panel .btn {
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+.commish .panel .btn-quiet {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+.commish .choice-option {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.commish .setup-input,
+.commish .setup-select,
+.commish .field input {
+  height: 42px;
+  border-radius: 11px;
+  font-size: 16px;
+}
+
+.commish .setup-label {
+  margin: 12px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--hud-cyan);
+}
+
+/* A section's label: small, cyan, with a hairline after it. */
+.commish .commish-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 2px 2px;
+  color: var(--hud-cyan);
+  text-align: left;
+  scroll-margin-top: 64px;
+}
+
+.commish .commish-section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hud-line);
+}
+
+/* The bar of sections, held at the top while the page scrolls. */
+.commish-jump {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  margin: 10px -4px 0;
+  padding: 8px 4px;
+  overflow-x: auto;
+  background: linear-gradient(180deg, var(--navy-900) 75%, rgba(5, 10, 26, 0));
+  scrollbar-width: none;
+}
+
+.commish-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.commish-jump-chip {
+  flex: none;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: rgba(94, 224, 255, 0.07);
+  color: var(--hud-cyan);
+  font: italic 800 13px/1 var(--display);
+  cursor: pointer;
+}
+
+.commish-jump-chip:focus-visible {
+  outline: 3px solid var(--hud-cyan);
+  outline-offset: 2px;
+}
+
+/* When the jobs last ran: a dot for each, green on time, gold late, red not running. */
+.commish-jobs {
+  margin-top: 14px;
+}
+
+.jobs-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.jobs-list li + li {
+  border-top: 1px solid var(--hud-line);
+}
+
+.jobs-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+}
+
+.jobs-list li[data-health='late'] .jobs-dot {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(255, 207, 63, 0.7);
+}
+
+.jobs-list li[data-health='stalled'] .jobs-dot {
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(255, 90, 102, 0.7);
+}
+
+.jobs-list li[data-health='never'] .jobs-dot {
+  background: var(--ink-soft);
+  box-shadow: none;
+}
+
+.jobs-name {
+  flex: 1;
+  min-width: 0;
+  font: italic 800 14px/1.2 var(--display);
+}
+
+.jobs-name small {
+  display: block;
+  margin-top: 1px;
+  font: 500 11.5px/1.3 var(--body);
+  color: var(--ink-soft);
+}
+
+.jobs-ago {
+  flex: none;
+  font: 700 12.5px/1.2 var(--body);
+  color: var(--ink-soft);
+}
+
+.jobs-list li[data-health='late'] .jobs-ago {
+  color: var(--gold);
+}
+
+.jobs-list li[data-health='stalled'] .jobs-ago {
+  color: var(--red);
+}

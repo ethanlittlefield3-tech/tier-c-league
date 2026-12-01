@@ -59,6 +59,22 @@ export function sideBonus(outcome: Outcome): number {
   return outcome === 'win' ? RULES.sideBonus : 0;
 }
 
+/**
+ * Uneven sides and Demolition (the commish's call, 2026-12-01): in a Team
+ * Week or 2v2 match, the bigger side throws no more Demolitions than the
+ * smaller side has players, so a squad with an extra player gets no extra
+ * damage. The players listed last on the bigger side sit out Demolition that
+ * week: the last picks, then anyone who joined late. Aerial and Full Boost
+ * are theirs as usual. A side facing a House duo isn't capped.
+ */
+export function demolitionSitOuts(matches: readonly { a: readonly string[]; b: readonly string[] }[]): string[] {
+  return matches.flatMap((match) => {
+    if (match.a.includes(HOUSE) || match.b.includes(HOUSE)) return [];
+    const [big, small] = match.a.length >= match.b.length ? [match.a, match.b] : [match.b, match.a];
+    return big.slice(big.length - (big.length - small.length));
+  });
+}
+
 /** A 2v2 matchup: two duos, or a duo and `[HOUSE]`, the House duo. */
 export interface DuoMatch {
   a: string[];

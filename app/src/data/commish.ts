@@ -76,8 +76,9 @@ export const editLeague = (me: Me, changes: { joining?: 'open' | 'approval' | 'c
 /**
  * Marks a player as left (ruling R14): off the member list, their key blanked
  * so no phone of theirs gets back in, and on the list of former players, with
- * the season they left in, so the commish can bring them back. Their
- * matchups stay on the schedule and score as if they did nothing.
+ * the season they left in, so the commish can bring them back. From the week
+ * under way, the schedule job puts The House in their place (the commish's
+ * ruling, 2026-12-01); weeks already over stand.
  */
 export const removePlayer = (me: Me, player: string, reason: string, season: string | null = null) =>
   attempt(async (db) => {

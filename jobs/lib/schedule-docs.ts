@@ -4,7 +4,7 @@
  * any repeat. With an odd count, one player a week faces The House. The
  * group-play vote's modes fill the season's group-play weeks.
  */
-import { HOUSE, addDays, isDate, buildSchedule, checkRivalPicks, groupWeekModes, isPairedMode, modeStandings, week1Pairs, weekPeriod } from '../../engine/src/index.ts';
+import { HOUSE, addDays, isDate, buildSchedule, checkRivalPicks, demolitionSitOuts, groupWeekModes, isPairedMode, modeStandings, week1Pairs, weekPeriod } from '../../engine/src/index.ts';
 
 export interface DraftState {
   step: string;
@@ -28,6 +28,8 @@ export interface WeekDoc {
   targets: Record<string, string[]>;
   /** Team Week's squads, which hold for the season. */
   teams?: { blue: string[]; orange: string[] };
+  /** The bigger squad's last listed, who sit out Demolition. */
+  noDemolition?: string[];
   /** Everyone in a 2v2, Bounty or Alley week: the weeks with no 1v1 pairs and no squads. */
   roster?: string[];
   /** The week's Monday: the rules close its group-play settings when that day starts. */
@@ -75,7 +77,19 @@ export function scheduleDocs(input: {
       }
       const roster = !isPairedMode(plan.mode) && !teams ? [...draft.order] : null;
       const monday = typeof input.kickoff === 'string' && isDate(input.kickoff) ? { monday: addDays(input.kickoff, 7 * (plan.week - 1)) } : {};
-      return { id: period, data: { week: plan.week, period, mode: plan.mode, pairs: plan.pairs.map(([a, b]) => ({ a, b })), targets, ...(teams ? { teams } : {}), ...(roster ? { roster } : {}), ...monday } };
+      return {
+        id: period,
+        data: {
+          week: plan.week,
+          period,
+          mode: plan.mode,
+          pairs: plan.pairs.map(([a, b]) => ({ a, b })),
+          targets,
+          ...(teams ? { teams, noDemolition: demolitionSitOuts([{ a: teams.blue, b: teams.orange }]) } : {}),
+          ...(roster ? { roster } : {}),
+          ...monday,
+        },
+      };
     }),
     // The season keeps each group-play week's mode, so its calendar gets the right power-ups.
     modes: Object.fromEntries(plans.filter((plan) => plan.mode !== 'regular').map((plan) => [plan.week, plan.mode])),

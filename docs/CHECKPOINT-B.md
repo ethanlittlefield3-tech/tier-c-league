@@ -1,8 +1,8 @@
 # Checkpoint B: what the security rules block
 
-Generated 2026-11-28 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
+Generated 2026-12-01 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 366 of 366 passing.
+- **Tests:** 368 of 368 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 
@@ -183,6 +183,7 @@ Hidden from everyone but the player who set it until the day locks. There is no 
 - Targets a goal lane only, never screen time or beers
 - Can only hit this week's opponent
 - Has nothing to aim at in a bye week against The House
+- On the bigger side of an uneven Team Week or 2v2, whoever the week lists as sitting out can't set one
 - One a week: it cannot be changed or deleted once set, and there is no second slot
 - Monday is safe: next week's Demolition cannot be set before the kit refills
 - Nobody can set a Demolition in another player's name
@@ -437,7 +438,7 @@ The job draws and seals every item; each one opens to the league when its day st
 
 ## Standings
 
-Everyone in the league can read them. Only the weekly job writes them.
+Everyone in the league can read them, and when each job last ran. Only the jobs write them.
 
 **The standings**
 
@@ -445,6 +446,10 @@ Everyone in the league can read them. Only the weekly job writes them.
 - Nobody outside the league can
 - Only the weekly job writes them: no phone can, the commish included
 - A week's results can be read by everyone in the league and written by no phone
+
+**When the jobs last ran**
+
+- Everyone in the league can see when each job last ran for it; nobody outside can; only the jobs write it
 
 ## Weeks and dares
 

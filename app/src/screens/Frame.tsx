@@ -18,6 +18,7 @@ import { PlayerDay } from './PlayerDay.tsx';
 import { RankUp, useRankScene, type RankEntry } from './Rank.tsx';
 import { WinScene, useWinScene } from './Win.tsx';
 import { Profile } from './Profile.tsx';
+import { Rulebook } from './Rulebook.tsx';
 import { Today } from './Today.tsx';
 import { Wheel } from './Wheel.tsx';
 import { useOnline } from '../ui/online.ts';
@@ -148,6 +149,7 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
   const [commishOpen, setCommishOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [ideasOpen, setIdeasOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [draftOpen, setDraftOpen] = useState(false);
   const [wheelOpen, setWheelOpen] = useState(false);
   const [dayOf, setDayOf] = useState<string | null>(null);
@@ -227,6 +229,10 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
     return <Ideas me={props.me} onBack={() => setIdeasOpen(false)} />;
   }
 
+  if (rulesOpen) {
+    return <Rulebook onBack={() => setRulesOpen(false)} />;
+  }
+
   if (commishOpen) {
     return <Commish me={props.me} onBack={() => setCommishOpen(false)} />;
   }
@@ -237,6 +243,7 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
         onCommish={() => setCommishOpen(true)}
         onLog={() => setLogOpen(true)}
         onIdeas={() => setIdeasOpen(true)}
+        onRules={() => setRulesOpen(true)}
         me={props.me}
         onBack={() => {
           setBackFromProfile(true);
