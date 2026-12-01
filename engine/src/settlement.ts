@@ -25,6 +25,7 @@ import {
 } from './group.ts';
 import { GROUP, HOUSE, againstPlayer, type WeekMode } from './schedule.ts';
 import { RULES, type DayLog, type Lane, type Square } from './scoring.ts';
+import { standInsFor, withStandIns } from './standin.ts';
 import { type Game, type RankedRow, rankStandings } from './standings.ts';
 import { type MatchResult, type Side, settleWeek } from './week.ts';
 
@@ -86,6 +87,12 @@ export function settleDue(input: GroupWeekInput & {
    * they did nothing, but they never take MVP, the Bust or the Wheel.
    */
   away?: readonly string[];
+  /**
+   * Players added to the week after it started (ruling R45), with when: each
+   * day that had locked by then and that they logged nothing on scores The
+   * House's points that day.
+   */
+  joined?: Readonly<Record<string, number>>;
   now: number;
 }): Settled | null {
   const last = [...input.days].sort((a, b) => (a.date < b.date ? -1 : 1)).at(-1);
@@ -126,10 +133,21 @@ export function settleDue(input: GroupWeekInput & {
       rumbled[b] = both.b;
     }
   }
+  const scored: Record<string, ReturnType<typeof playerWeek>> = {};
   for (const player of players) {
-    const week = rumbled[player] ?? playerWeek(weekInput(player));
+    scored[player] = rumbled[player] ?? playerWeek(weekInput(player));
+    weeks[player] = scored[player].cells;
+  }
+  // Players added after the week started: The House's points on the days before (ruling R45).
+  const joined = Object.keys(input.joined ?? {}).filter((player) => scored[player]);
+  const stood = Object.fromEntries(joined.map((player) => [player, withStandIns(scored[player]!, standInsFor({ player, weeks, joined: input.joined, days: input.days, pairs: input.pairs }))]));
+  for (const player of joined) {
+    scored[player] = stood[player]!;
+    weeks[player] = stood[player]!.cells;
+  }
+  for (const player of players) {
+    const week = scored[player]!;
     totals[player] = { points: week.totals.points, beers: week.totals.beers };
-    weeks[player] = week.cells;
     lines.push({ player, points: week.totals.points, beers: week.totals.beers, perfectDays: week.totals.perfectDays });
   }
 

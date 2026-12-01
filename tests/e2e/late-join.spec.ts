@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { addDays, localDate } from '../../engine/src/calendar.ts';
 import { mondayOf } from '../../jobs/lib/calendar-docs.ts';
-import { createLeague, quietPlayer, readDoc, writeDoc, type TestLeague } from './league.ts';
+import { joinAs } from './helpers.ts';
+import { createLeague, quietPlayer, readDoc, startSeason, thisWeek, writeDoc, type TestLeague } from './league.ts';
 
 const run = promisify(execFile);
 const scheduleJob = fileURLToPath(new URL('../../jobs/schedule.ts', import.meta.url));
@@ -61,5 +62,35 @@ test.describe('Joining after the draft', () => {
 
     // Run again: nothing more to do.
     expect(await runSchedule(league)).toContain('0 newcomers folded in');
+  });
+
+  test("Someone who joins mid-week plays the week they joined: they take The House's place now, and the days that locked before they joined score The House's points", async ({ page, request }) => {
+    const league = await createLeague(request, { name: 'Sunday Squad' });
+    const season = await startSeason(request, league);
+    for (const [id, name] of [['maya', 'Maya'], ['riley', 'Riley'], ['jordan', 'Jordan'], ['sam', 'Sam']] as const) await quietPlayer(request, league, id, name);
+    // Week 2 is this week: Sam against The House, as in every week here.
+    const { period, dates } = thisWeek(season);
+    const pairs = [{ a: league.commish, b: 'maya' }, { a: 'riley', b: 'jordan' }, { a: 'sam', b: HOUSE }];
+    const targets = { [league.commish]: ['maya'], maya: [league.commish], riley: ['jordan'], jordan: ['riley'], sam: [HOUSE] };
+    for (const [week, offset] of [[1, -7], [2, 0], [3, 7]] as const) {
+      await writeDoc(request, `${season.path}/weeks/w0${week}`, { week, period: `w0${week}`, mode: 'regular', pairs, targets, monday: addDays(dates[0]!, offset) });
+    }
+    expect(period).toBe('w02');
+
+    const key = await joinAs(page, league, 'Casey');
+    const casey = String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
+    expect(await runSchedule(league)).toContain('1 newcomer folded into 2 weeks still to come');
+
+    const now = await readDoc(request, `${season.path}/weeks/w02`);
+    expect(now?.pairs).toContainEqual({ a: 'sam', b: casey });
+    expect((now?.targets as Record<string, string[]>)[casey]).toEqual(['sam']);
+    expect(Object.keys(now?.joined as object)).toEqual([casey]);
+    expect(seatsOf(await readDoc(request, `${season.path}/weeks/w03`))).toContain(casey);
+    // Last week is left as it was.
+    expect(seatsOf(await readDoc(request, `${season.path}/weeks/w01`))).not.toContain(casey);
+
+    // On Casey's phone, Game Day has Sam as this week's opponent.
+    await (page as Page).getByRole('button', { name: "I've saved it", exact: true }).click();
+    await expect(page.locator('.week-them')).toContainText('Sam');
   });
 });

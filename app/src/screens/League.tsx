@@ -2,8 +2,10 @@ import { useState } from 'preact/hooks';
 import { CarArt } from '../art/car/CarArt.tsx';
 import type { CarParts } from '../art/car/draw.ts';
 import { RankBadge } from '../art/RankBadge.tsx';
-import { RANK_NAMES, nemesisOf, recordText, weekOdds, type Rank, type Rival } from '@tcl/engine';
-import { useAll, useDoc, useNow } from '../data/hooks.ts';
+import { HOUSE, RANK_NAMES, houseSide, nemesisOf, recordText, weekOdds, type Rank, type Rival } from '@tcl/engine';
+import { useAll, useDoc, useNow, useWhere } from '../data/hooks.ts';
+import type { CalDay } from '../today/kit.ts';
+import { useWeekBoard, type BoardWeekDoc } from './useWeekBoard.ts';
 import { PlayerCard } from './PlayerCard.tsx';
 import { Schedule, type WeekDoc } from './Schedule.tsx';
 import { BadgesPanel } from './Badges.tsx';
@@ -55,7 +57,7 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   // The practice week while one is on (the commish's request, 2026-11-28).
   const seasonId = playSeasonOf(league.data);
   const seasonPath = seasonId ? `${leaguePath}/seasons/${seasonId}` : null;
-  const season = useDoc<{ timeZone: string; kickoff?: string; regularWeeks: number; playoffs?: string }>(seasonPath);
+  const season = useDoc<{ timeZone: string; kickoff?: string; regularWeeks: number; playoffs?: string; par?: number }>(seasonPath);
   const bracket = useDoc<{ champion?: string | null }>(seasonPath ? `${seasonPath}/playoffs/bracket` : null);
   const standings = useDoc<{ rows?: Row[] }>(seasonPath ? `${seasonPath}/standings/current` : null);
   const weeks = useAll<WeekDoc>(seasonPath ? `${seasonPath}/weeks` : null);
@@ -65,6 +67,25 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   const [card, setCard] = useState<string | null>(null);
   const dates = season.data ? seasonDates(now, season.data) : null;
   const today = useDoc<{ period: string; date: string; week: number; dayIndex: number }>(seasonPath && dates ? `${seasonPath}/calendar/${dates.today}` : null);
+  // This week's matches, live (the commish's request, 2026-12-01): everyone's week, scored as Game Day scores it.
+  const thisWeek = weeks.docs.find((found) => found.id === today.data?.period)?.data ?? null;
+  const live = !!thisWeek && !thisWeek.results;
+  const weekDays = useWhere<CalDay>(seasonPath && live ? `${seasonPath}/calendar` : null, 'period', today.data?.period ?? null);
+  const board = useWeekBoard({
+    seasonPath: live ? seasonPath : null,
+    leaguePath,
+    week: live ? (thisWeek as unknown as BoardWeekDoc) : null,
+    days: weekDays.docs.map((found) => found.data),
+    par: season.data?.par ?? 3,
+    now,
+    timeZone: season.data?.timeZone ?? 'America/New_York',
+    today: dates?.today,
+  });
+  const bye = (thisWeek?.pairs ?? []).flatMap((pair) => (pair.a === HOUSE ? [pair.b] : pair.b === HOUSE ? [pair.a] : []));
+  const liveScores =
+    live && !board.loading && board.ids.length > 0
+      ? { totals: board.totals, house: houseSide(board.ids.filter((id) => !bye.includes(id)).map((id) => board.totals[id] ?? { points: 0, beers: 0 })) }
+      : null;
 
   if (league.loading || season.loading || weeks.loading) {
     return (
@@ -197,6 +218,7 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
         me={props.me.player}
         name={name}
         odds={(pair, week) => weekOdds(lookOf(pair.a)?.rankHistory, lookOf(pair.b)?.rankHistory, seasonId, week)}
+        live={liveScores}
       />
 
       {seasonPath && <Playoffs league={props.me.league} seasonPath={seasonPath} me={props.me.player} name={name} banner={league.data?.banner ?? null} />}

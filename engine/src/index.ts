@@ -42,3 +42,4 @@ export * from './captains.ts';
 export * from './group.ts';
 export * from './rumble.ts';
 export * from './playoffs.ts';
+export * from './standin.ts';

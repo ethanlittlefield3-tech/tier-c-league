@@ -68,10 +68,10 @@ test.describe('Predictions', () => {
     await expect(banner).toHaveCount(0);
     await expect.poll(async () => (await saved())?.picks).toEqual(['maya']);
 
-    // Picks are no longer in League, and the Schedule shows this week's odds too.
+    // Picks are no longer in League, and the Schedule shows this week's odds too, beside the live score.
     await tab(page, 'League').click();
     await expect(page.getByRole('heading', { name: 'Schedule' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Schedule' }).getByRole('listitem').filter({ hasText: 'Maya' })).toHaveText(`Maya ${parseInt(maya!)}% vs ${parseInt(sam!)}% Sam`);
+    await expect(page.getByRole('region', { name: 'Schedule' }).getByRole('listitem').filter({ hasText: 'Maya' })).toHaveText(new RegExp(`^Maya ${parseInt(maya!)}% −?[0-9.]+–\\s?−?[0-9.]+ ${parseInt(sam!)}% Sam$`));
     await expect(page.getByRole('region', { name: 'Your picks' })).toHaveCount(0);
   });
 

@@ -171,4 +171,29 @@ test.describe('Settling a week, and the League tab', () => {
     await tab(page, 'League').click();
     await expect(page.getByText('The standings start once Week 1 settles')).toBeVisible();
   });
+
+  test("While a week is on, the Schedule shows every match's score live, from everyone's logs, The House's too", async ({ page, request }) => {
+    const league = await createLeague(request, { name: 'Sunday Squad' });
+    const season = await startSeason(request, league);
+    const key = await joinAs(page, league, 'Riley');
+    const me = String((await readDoc(request, `leagues/${league.id}/lookup/${key}`))?.player);
+    for (const [id, name] of [['maya', 'Maya'], ['sam', 'Sam']] as const) await addPlayer(request, league, season, id, name);
+    const { period } = thisWeek(season);
+    await writeDoc(request, `${season.path}/weeks/${period}`, { week: 2, mode: 'regular', pairs: [{ a: 'maya', b: 'sam' }, { a: me, b: 'HOUSE' }], targets: { maya: ['sam'], sam: ['maya'], [me]: ['HOUSE'] } });
+    await page.getByRole('button', { name: "I've saved it", exact: true }).click();
+    await tab(page, 'League').click();
+
+    const schedule = page.getByRole('region', { name: 'Schedule' });
+    await expect(schedule.locator('.schedule-strip')).toContainText('Live scores');
+    const mayaRow = schedule.getByRole('listitem').filter({ hasText: 'Maya' });
+    const scores = async () => (await mayaRow.locator('.fixture-score strong').allTextContents()).map((text) => Number(text.replace('−', '-')));
+    await expect.poll(async () => (await scores()).length).toBe(2);
+    const [before] = await scores();
+    // Maya logs all three goals today: her side of the score goes up, live.
+    await writeDoc(request, `${season.path}/days/maya_${season.today}`, logged('maya', season.today, { mind: true, body: true, wildcard: true }));
+    await expect.poll(async () => (await scores())[0]).toBeGreaterThan(before!);
+    await expect(mayaRow.locator('.fixture-score strong').first()).toHaveAttribute('data-won', 'true');
+    // Your game against The House is on it too.
+    await expect(schedule.getByRole('listitem').filter({ hasText: 'The House' })).toContainText('You');
+  });
 });

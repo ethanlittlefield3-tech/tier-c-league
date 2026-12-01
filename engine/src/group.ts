@@ -286,7 +286,9 @@ export function bountyProgress(target: BountyTarget, weeks: Readonly<Record<stri
       contributions[player] = hits;
       continue;
     }
-    const score = cells.find((cell) => cell.date === target.date)?.score ?? null;
+    // A day before the player was added to the week (ruling R45) breaks nothing.
+    const found = cells.find((cell) => cell.date === target.date)?.score ?? null;
+    const score = found?.kind === 'standIn' ? null : found;
     let broken = false;
     if (score && target.kind === 'dry') broken = score.beers > 0;
     if (score && target.kind === 'screen') {
@@ -330,10 +332,10 @@ export interface AlleyRow {
   place: number;
 }
 
-/** A locked goal day with no goals hit hits the wall. A rest day or a Rule One day never does. */
+/** A locked goal day with no goals hit hits the wall. A rest day, a Rule One day or a stand-in day never does. */
 export function hitsWall(cell: DayCell): boolean {
   const score = cell.score;
-  if (!score || cell.state !== 'locked' || score.restDay || score.kind === 'ruleOne') return false;
+  if (!score || cell.state !== 'locked' || score.restDay || score.kind === 'ruleOne' || score.kind === 'standIn') return false;
   return score.goalPoints === 0;
 }
 

@@ -167,7 +167,8 @@ export interface RumbleEffects {
  * - `ruleOne`: the grace day was used.
  * - `open`: nothing logged yet on a day that has not locked (live scoring only).
  */
-export type DayKind = 'played' | 'noShow' | 'restNoLog' | 'ruleOne' | 'open';
+/** `standIn`: a day before the player was added to the week, scored as The House's points (ruling R45). */
+export type DayKind = 'played' | 'noShow' | 'restNoLog' | 'ruleOne' | 'open' | 'standIn';
 /** `booted`, `swappedIn` and `swappedOut` are Rumble's: a booted goal scores 0, and Swap moves one hit across. */
 export type GoalState = 'hit' | 'boosted' | 'missed' | 'voided' | 'rest' | 'booted' | 'swappedIn' | 'swappedOut';
 export type ScreenState = 'logged' | 'notLogged' | 'voided' | 'pending';

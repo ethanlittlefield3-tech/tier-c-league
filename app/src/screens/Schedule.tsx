@@ -20,6 +20,8 @@ export interface WeekDoc {
   phase?: string;
   pairs?: { a: string; b: string }[];
   teams?: { blue: string[]; orange: string[] };
+  /** 2v2's matchups, once drawn on its Monday: a duo (or a trio) against a duo, or `[HOUSE]`. */
+  duos?: { a: string[]; b: string[] }[] | null;
   status?: 'provisional' | 'final';
   results?: Record<string, Result>;
   awards?: { mvp: string[]; bust: string[]; wheel: string[] };
@@ -28,6 +30,12 @@ export interface WeekDoc {
 }
 
 const percent = (chance: number) => `${Math.round(chance * 100)}%`;
+
+/** This week's live points: each player's, and The House's, as Game Day works them out. */
+export interface LiveScores {
+  totals: Record<string, { points: number; beers: number }>;
+  house: { points: number; beers: number } | null;
+}
 const points = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 const modeName = (mode: string | undefined) => (mode && mode in MODE_NAMES ? MODE_NAMES[mode as GroupMode] : null);
 const modeBlurb = (mode: string | undefined) => (mode && mode in MODE_BLURBS ? MODE_BLURBS[mode as GroupMode] : null);
@@ -62,6 +70,8 @@ export function Schedule(props: {
   name: (player: string) => string;
   /** A 1v1's odds, side a's chance from 0 to 1: shown before the week is settled. */
   odds?: (pair: { a: string; b: string }, week: number) => number;
+  /** This week's live points, while it is under way (the commish's request, 2026-12-01). */
+  live?: LiveScores | null;
 }) {
   const weeks = props.weeks.filter((week) => week.data.phase !== 'playoff').sort((a, b) => a.data.week - b.data.week);
   // This week if it is on the schedule, else the latest week with results, else the first to come.
@@ -103,7 +113,7 @@ export function Schedule(props: {
               <Arrow />
             </button>
           </div>
-          <WeekBody week={week.data} dates={props.kickoff ? weekDates(props.kickoff, week.data.week) : null} current={week.id === props.currentPeriod} me={props.me} name={props.name} odds={props.odds} />
+          <WeekBody week={week.data} dates={props.kickoff ? weekDates(props.kickoff, week.data.week) : null} current={week.id === props.currentPeriod} me={props.me} name={props.name} odds={props.odds} live={week.id === props.currentPeriod ? (props.live ?? null) : null} />
         </>
       )}
     </section>
@@ -115,7 +125,7 @@ export function Schedule(props: {
  * row a matchup, the names either side of the score once it is settled, or
  * of "vs" before. Its awards follow, once settled.
  */
-function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean; me: string; name: (player: string) => string; odds?: (pair: { a: string; b: string }, week: number) => number }) {
+function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean; me: string; name: (player: string) => string; odds?: (pair: { a: string; b: string }, week: number) => number; live: LiveScores | null }) {
   const { week, name, me } = props;
   const isPaired = isPairedMode((week.mode ?? 'regular') as WeekMode);
   const strip = (label: string) => (
@@ -190,9 +200,15 @@ function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean
         </p>
       )}
       <div class="schedule-board">
-        {strip(week.mode === 'teamWeek' ? 'Teams' : 'Matchups')}
+        {strip(props.live ? 'Live scores' : week.mode === 'teamWeek' ? 'Teams' : 'Matchups')}
         <ul class="pairs">
-          {(week.pairs ?? []).map((pair) => {
+          {props.live &&
+            (week.pairs ?? []).map((pair) => (
+              <LiveFixture a={[pair.a]} b={[pair.b]} live={props.live!} me={me} name={name} chance={pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5} />
+            ))}
+          {props.live && week.mode === 'teamWeek' && week.teams && <LiveFixture a={week.teams.blue} b={week.teams.orange} live={props.live} me={me} name={name} label={{ a: 'Blue', b: 'Orange' }} />}
+          {props.live && week.mode === 'twoVTwo' && (week.duos ?? []).map((match) => <LiveFixture a={match.a} b={match.b} live={props.live!} me={me} name={name} />)}
+          {!props.live && (week.pairs ?? []).map((pair) => {
             // The week's odds, once there is something to go on; The House's games have none.
             const chance = pair.a !== 'HOUSE' && pair.b !== 'HOUSE' && isPaired ? (props.odds?.(pair, week.week) ?? 0.5) : 0.5;
             return (
@@ -216,5 +232,52 @@ function WeekBody(props: { week: WeekDoc; dates: string | null; current: boolean
         </ul>
       </div>
     </div>
+  );
+}
+
+/**
+ * One match this week, live: each side's points as they stand, or for a
+ * squad or a duo its average per player, the leader marked. The House
+ * scores the league's average, as on Game Day.
+ */
+function LiveFixture(props: { a: string[]; b: string[]; live: LiveScores; me: string; name: (player: string) => string; label?: { a: string; b: string }; chance?: number }) {
+  const sideOf = (players: string[]) => {
+    if (players.includes('HOUSE')) return props.live.house?.points ?? 0;
+    const each = players.map((player) => props.live.totals[player]?.points ?? 0);
+    return each.length ? each.reduce((sum, value) => sum + value, 0) / each.length : 0;
+  };
+  const nameOf = (players: string[], label?: string) => label ?? players.map((player) => (player === 'HOUSE' ? 'The House' : props.name(player))).join(' & ');
+  const a = sideOf(props.a);
+  const b = sideOf(props.b);
+  const show = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1)).replace('-', '−');
+  return (
+    <li class="fixture fixture-live" data-me={props.a.includes(props.me) || props.b.includes(props.me)}>
+      <span class="fixture-name" data-won={a > b}>
+        {nameOf(props.a, props.label?.a)}
+      </span>{' '}
+      <span class="fixture-mid">
+        {/* The week's odds stay beside the live score (ruling R26). */}
+        {props.chance !== undefined && props.chance !== 0.5 && (
+          <span class="fixture-odds" data-fav={props.chance > 0.5}>
+            {percent(props.chance)}
+          </span>
+        )}{' '}
+        <span class="fixture-score">
+          <strong data-won={a > b}>{show(a)}</strong>
+          <span class="fixture-dash" aria-hidden="true">
+            –
+          </span>{' '}
+          <strong data-won={b > a}>{show(b)}</strong>
+        </span>{' '}
+        {props.chance !== undefined && props.chance !== 0.5 && (
+          <span class="fixture-odds" data-fav={props.chance < 0.5}>
+            {percent(1 - props.chance)}
+          </span>
+        )}
+      </span>{' '}
+      <span class="fixture-name fixture-right" data-won={b > a}>
+        {nameOf(props.b, props.label?.b)}
+      </span>
+    </li>
   );
 }

@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
 
-- **Tests:** 451 of 451 passing.
+- **Tests:** 460 of 460 passing.
 - **Rulings and calls behind these rules:** `docs/DECISIONS.md`.
 
 ## Worked example weeks
@@ -405,6 +405,21 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - A real league goes by its time zone: 9 pm on a date, and the date and hour at any moment
 - Across a daylight saving change, 9 pm is still 9 pm on the wall
 - The fast test league's hours are slices of its short days
+
+### A player added to a week after it started (ruling R45)
+
+- Each day that had locked before they were added scores The House's points that day: everyone else's average, with their average beers
+- Days still open when they were added are their own: nothing logged is a no-show, as for anyone
+- A day they logged anyway is theirs, whatever the average
+- A stand-in day isn't a no-show or a check-in, and the week adds it up like any day
+- Whoever faces The House is left out of the average, as they are from The House's own
+- In the Alley a stand-in day never hits the wall, and in Bounty Week it adds nothing and breaks nothing
+
+### A player added to the week under way (ruling R45), when the week settles
+
+- In a 1v1, Monday and Tuesday score The House's points: the average of everyone else's day, leaving out whoever faces The House
+- A day they logged before they were added counts as theirs
+- In Team Week, the squads compare averages with the stand-in days in
 
 ### A player's week, day by day
 

@@ -350,3 +350,31 @@ describe('Group play and the standings', () => {
 function cells(data: PlayerWeekData) {
   return playerWeek({ par: 3, days: DAYS, logs: data.logs, kit: data.kit, demolitionsOn: [], adjustments: [], now: SUNDAY_LOCK }).cells;
 }
+
+describe('A player added to the week under way (ruling R45), when the week settles', () => {
+  // Casey was added on Wednesday afternoon, after Monday and Tuesday had locked, and logged 'MBW' from Wednesday on.
+  const added = DAYS[2]!.start + 15 * H;
+  const casey = week(day('MBW'), { 0: null, 1: null });
+
+  it("In a 1v1, Monday and Tuesday score The House's points: the average of everyone else's day, leaving out whoever faces The House", () => {
+    const pairs = [{ a: 'a', b: 'b' }, { a: 'c', b: 'casey' }];
+    const due = settleDue({ ...base, pairs, players: { a: ALL, b: TWO, c: NONE, casey }, joined: { casey: added } })!;
+    // Monday and Tuesday: a 6, b 5 and c 3 are everyone else: 14 / 3 each day. Wednesday on: casey's own 6s, and Sunday's 3.
+    expect(due.results.casey!.points).toBeCloseTo((2 * 14) / 3 + 4 * 6 + 3);
+    expect(due.results.c!.opponentPoints).toBeCloseTo(due.results.casey!.points);
+  });
+
+  it('A day they logged before they were added counts as theirs', () => {
+    const early = week(day('MBW'), { 0: day(''), 1: null });
+    const due = settleDue({ ...base, pairs: [{ a: 'a', b: 'casey' }], players: { a: ALL, casey: early }, joined: { casey: added } })!;
+    // Monday their own 3 (no goals, 30 minutes), Tuesday a's 6, then their own.
+    expect(due.results.casey!.points).toBeCloseTo(3 + 6 + 4 * 6 + 3);
+  });
+
+  it('In Team Week, the squads compare averages with the stand-in days in', () => {
+    const due = settleDue({ ...base, mode: 'teamWeek', teams: { blue: ['a', 'b'], orange: ['c', 'casey'] }, players: { a: ALL, b: ALL, c: ALL, casey }, joined: { casey: added } })!;
+    // Everyone else scores 6 on Monday and Tuesday, so casey's stand-ins are 6s: a 39 like everyone.
+    expect(due.lines.find((line) => line.player === 'casey')!.points).toBe(39);
+    expect(due.results.casey!.outcome).toBe('draw');
+  });
+});

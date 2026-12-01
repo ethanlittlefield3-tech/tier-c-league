@@ -5,9 +5,9 @@
  * screen (the commish's request, 2026-11-28).
  */
 import type { CarParts } from '../art/car/draw.ts';
-import { isPairedMode, receiptFixes, rumbleWeek, type Lane, type Square, type StoredReceipt, type WeekInput } from '@tcl/engine';
+import { isPairedMode, receiptFixes, rumbleWeek, standInsFor, withStandIns, type Lane, type Square, type StoredReceipt, type WeekInput } from '@tcl/engine';
 import { rumbleDraws, useRumble } from './useRumble.ts';
-import type { BoardWeekDoc } from './useWeekBoard.ts';
+import { useWeekBoard, type BoardWeekDoc } from './useWeekBoard.ts';
 import { useDoc, usePeek, useWhere } from '../data/hooks.ts';
 import type { Me } from '../data/identity.ts';
 import type { CalDay } from '../today/kit.ts';
@@ -107,8 +107,14 @@ export function useMatchup(me: Me, now: number) {
   // In Rumble both weeks are scored together, with the items played.
   const myBoots = mySealed.docs.map((found) => found.data).filter((play) => play.kind === 'boot' && play.lane).map((play) => ({ date: play.date, lane: play.lane }));
   const rumbled = mode === 'rumble' && myInput && theirInput && opponentId ? rumbleWeek(myInput, theirInput, rumbleDraws(rumble, me.player, opponentId, myBoots, days.map((each) => each.date))) : null;
-  const myWeek = rumbled?.a ?? (myInput ? playerWeek(myInput) : null);
-  const theirWeek = rumbled?.b ?? (theirInput ? playerWeek(theirInput) : null);
+  // Anyone added after the week started (ruling R45) scores The House's points on the days before, from everyone's days.
+  const joined = weekDoc.data?.joined ?? null;
+  const standingIn = !!joined && (me.player in joined || (opponentId !== null && opponentId in joined));
+  const board = useWeekBoard({ seasonPath: standingIn ? seasonPath : null, leaguePath, week: weekDoc.data ?? null, days, par: season.data?.par ?? 3, now, timeZone: season.data?.timeZone ?? 'America/New_York', today: dates?.today });
+  const stood = <W extends ReturnType<typeof playerWeek>>(player: string | null, week: W | null) =>
+    week && player && standingIn ? withStandIns(week, standInsFor({ player, weeks: board.weeks, joined, days, pairs: weekDoc.data?.pairs ?? [] })) : week;
+  const myWeek = stood(me.player, rumbled?.a ?? (myInput ? playerWeek(myInput) : null));
+  const theirWeek = stood(opponentId, rumbled?.b ?? (theirInput ? playerWeek(theirInput) : null));
 
   return {
     loading,

@@ -196,7 +196,8 @@ export const settleWeekNow = (me: Me, season: string, period: string, reason: st
     const data = settings.data() ?? {};
     // Players marked as left (ruling R14) play on as no-shows, out of the awards.
     const away = Object.keys((leagueDoc.data()?.former ?? {}) as Record<string, string>);
-    const settled = settleDue({ ...group, week: Number(week.week), period, par: Number(data.par), timeZone: String(data.timeZone), days, pairs, players, demolitions, earlier, away, now });
+    const joined = plain(week.joined ?? {}) as Record<string, number>;
+    const settled = settleDue({ ...group, week: Number(week.week), period, par: Number(data.par), timeZone: String(data.timeZone), days, pairs, players, demolitions, earlier, away, joined, now });
     if (!settled) return false;
 
     const audit = doc(collection(league, 'audit')).id;

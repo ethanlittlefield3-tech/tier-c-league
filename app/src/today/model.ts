@@ -141,6 +141,8 @@ export function breakdown(score: DayScore): string {
   if (score.kind === 'noShow') return `Nothing logged${pass}: ${formatPoints(score.total)}`;
   if (score.kind === 'restNoLog') return `Nothing logged on a rest day${pass}: ${formatPoints(score.total)}`;
   if (score.kind === 'open') return '';
+  // Ruling R45: a day before you were added to the week.
+  if (score.kind === 'standIn') return `Before you joined: The House's points, ${formatPoints(Math.round(score.total * 10) / 10)}`;
   const parts = [`Goals ${formatPoints(score.goalPoints)}`];
   if (score.screen.state === 'logged') parts.push(`screen ${formatPoints(score.screen.points)}`);
   if (score.screen.state === 'notLogged' || score.screen.state === 'voided') parts.push(`screen not logged ${formatPoints(score.screen.points)}`);

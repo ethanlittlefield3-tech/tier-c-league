@@ -5,7 +5,7 @@
  * weekly job will settle them. A Demolition counts once the job has revealed
  * it, within the hour after its day locks.
  */
-import { playerWeek, receiptFixes, weekPlayers, type DayCell, type DuoMatch, type KitPlay, type Lane, type Square, type StoredReceipt, type WeekMode } from '@tcl/engine';
+import { playerWeek, receiptFixes, standInsFor, weekPlayers, withStandIns, type DayCell, type DuoMatch, type KitPlay, type Lane, type Square, type StoredReceipt, type WeekMode } from '@tcl/engine';
 import type { CarParts } from '../art/car/draw.ts';
 import { useAll, useBetween, useWhere } from '../data/hooks.ts';
 import type { CalDay } from '../today/kit.ts';
@@ -23,6 +23,8 @@ export interface BoardWeekDoc {
   bounty?: BountyTarget | null;
   pairing?: string;
   reveals?: { player: string; target: string; date: string; lane: Lane }[];
+  /** Players added after the week started, with when (ruling R45). */
+  joined?: Record<string, number> | null;
 }
 
 type Change = { player: string; date: string; amount: number; void: Square | null };
@@ -50,7 +52,7 @@ export function useWeekBoard(input: {
   const ruleOnes = useWhere<KitPlay & { player: string }>(input.seasonPath ? `${input.seasonPath}/kit` : null, 'item', 'ruleOne');
   const changes = useAll<Change>(input.seasonPath ? `${input.seasonPath}/adjustments` : null);
   const receipts = useAll<StoredReceipt & { target: string }>(input.seasonPath ? `${input.seasonPath}/receipts` : null);
-  const profiles = useAll<{ displayName?: string; car?: Partial<CarParts> }>(`${input.leaguePath}/players`);
+  const profiles = useAll<{ displayName?: string; car?: Partial<CarParts> }>(input.seasonPath ? `${input.leaguePath}/players` : null);
 
   const ids = input.week ? weekPlayers({ ...input.week, mode: input.week.mode ?? 'regular' }) : [];
   const weeks: Record<string, DayCell[]> = {};
@@ -75,6 +77,18 @@ export function useWeekBoard(input: {
         timeZone: input.timeZone,
         today: input.today,
       });
+      weeks[player] = week.cells;
+      totals[player] = { points: week.totals.points, beers: week.totals.beers };
+    }
+    // Anyone added after the week started: The House's points on the days before (ruling R45).
+    const joined = input.week?.joined ?? null;
+    const stood = Object.keys(joined ?? {})
+      .filter((player) => weeks[player])
+      .map((player) => [player, standInsFor({ player, weeks, joined, days: input.days, pairs: input.week?.pairs ?? [] })] as const)
+      .filter(([, standIns]) => Object.keys(standIns).length > 0);
+    for (const [player, standIns] of stood) {
+      // The totals are worked out again from the days, stand-ins and all.
+      const week = withStandIns({ cells: weeks[player]!, totals: { points: 0, beers: 0, perfectDays: 0, noShows: 0, checkIns: 0 } }, standIns);
       weeks[player] = week.cells;
       totals[player] = { points: week.totals.points, beers: week.totals.beers };
     }

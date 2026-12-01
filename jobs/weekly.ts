@@ -167,6 +167,8 @@ for (const league of leagues) {
       earlier,
       // Players marked as left (ruling R14) play on as no-shows, out of the awards.
       away: Object.keys((league.get('former') ?? {}) as Record<string, string>),
+      // Anyone added after the week started: The House's points on the days before (ruling R45).
+      joined: plain(week.get('joined') ?? {}) as Record<string, number>,
       now,
     });
     if (!settled) continue;

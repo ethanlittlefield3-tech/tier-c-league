@@ -15,7 +15,7 @@ export type StreakMark = 'in' | 'out' | 'skip';
 
 export function streakMark(day: DayScore): StreakMark {
   if (day.checkedIn) return 'in';
-  if (day.restDay || day.kind === 'ruleOne' || day.event?.kind === 'pass') return 'skip';
+  if (day.restDay || day.kind === 'ruleOne' || day.kind === 'standIn' || day.event?.kind === 'pass') return 'skip';
   return 'out';
 }
 
