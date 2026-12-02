@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACCENT_ZONES, BADGES, RANK_DECAL, STARTER_PARTS, seasonDecals, unlockedParts } from '../src/achievements.ts';
-import { earnedBadges, groupFeats, type BadgeDay, type BadgeFacts, type BadgeWeek } from '../src/badges.ts';
+import { badgeProgress, earnedBadges, groupFeats, type BadgeDay, type BadgeFacts, type BadgeWeek } from '../src/badges.ts';
 
 /** A logged goal day: every goal hit, 30 minutes of screen time, no beers. */
 function day(index: number, extra: Partial<BadgeDay> = {}): BadgeDay {
@@ -274,5 +274,44 @@ describe('Badges: power-ups, social and career', () => {
     const everything = facts({ days: days(140), weeks: [1, 2, 3, 4, 5].map((n) => week(n, { mvp: true, bust: true, demolitionsLanded: 3 })), tauntsSent: 999, reactionsReceived: 999, daresCompleted: 9, reachedGrandChamp: true, commishSeasons: 1 });
     const later = BADGES.filter((badge) => badge.later).map((badge) => badge.id);
     expect(earnedBadges(everything).filter((badge) => later.includes(badge))).toEqual([]);
+  });
+});
+
+describe('Badge progress: how close a player is to a badge they have yet to earn', () => {
+  const progress = (input: Partial<BadgeFacts>) => badgeProgress(facts(input));
+
+  it('Streak badges count the run still going: Iron Streak and Century the check-ins, Hat Trick the perfect days, Early Bird the early logs, Ghost the days under an hour', () => {
+    const run = days(12, (index) => ({ mark: index < 2 ? 'out' : 'in', perfect: index >= 10 && index % 7 !== 6, early: index >= 8, screenMinutes: index >= 9 ? 40 : 90 }));
+    expect(progress({ days: run })).toMatchObject({ ironStreak: [10, 30], century: [10, 100], hatTrick: [2, 3], earlyBird: [4, 7], ghost: [3, 7] });
+  });
+
+  it("A badge for one whole week counts this week's days so far, and nothing once a day this week has missed it", () => {
+    // Week 1 earned none of them. Monday to Wednesday of Week 2: Body hit each day, Mind missed on Tuesday.
+    const week1 = days(7, () => ({ hit: { mind: false, body: false, wildcard: false }, perfect: false, beers: 1 }));
+    const week2 = [0, 1, 2].map((index) => day(7 + index, { hit: { mind: index !== 1, body: true, wildcard: true }, perfect: index !== 1 }));
+    const got = progress({ days: [...week1, ...week2] });
+    expect(got.gymRat).toEqual([3, 6]);
+    expect(got.scholar).toEqual([0, 6]);
+    expect(got.perfectWeek).toEqual([0, 6]);
+    expect(got.dryWeek).toEqual([3, 7]);
+  });
+
+  it('Counting badges count what you have: Demolitions landed, taunts sent, reactions, seasons played, dares done, wins over one player, MVPs in a season', () => {
+    const got = progress({
+      weeks: [week(1, { demolitionsLanded: 2, mvp: true }), week(2, { mvp: true }), week(3, { opponent: 'sam' })],
+      tauntsSent: 12,
+      reactionsReceived: 40,
+      daresCompleted: 1,
+      bragReactions: [3, 1, 5],
+    });
+    expect(got).toMatchObject({ demolisher: [2, 3], trashTalker: [12, 50], fanFavorite: [40, 100], wheelSurvivor: [1, 3], rivalryKing: [2, 5], mvpMagnet: [2, 3], showOff: [2, 10], veteran: [1, 3], winStreak: [3, 4] });
+  });
+
+  it('Badges already earned, and ones that are a single moment (a win by exactly 1, a day under 30 minutes), have no progress to show', () => {
+    const got = progress({ weeks: [week(1)], days: days(7) });
+    expect(got.firstBlood).toBeUndefined();
+    expect(got.hatTrick).toBeUndefined();
+    expect(got.photoFinish).toBeUndefined();
+    expect(got.touchGrass).toBeUndefined();
   });
 });

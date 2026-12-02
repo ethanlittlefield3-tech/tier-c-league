@@ -44,6 +44,7 @@ import { revealDemolitions, sameReveals } from './lib/reveals.ts';
 import { approvedDares, drawsDue, type Draw } from './lib/wheel.ts';
 import { settleDue, standingsFrom, type GroupWeekInput, type PlayerWeekData, type WeekLineStored } from './lib/settle.ts';
 import { badgeUpdate, seasonBadgeData } from './lib/badge-facts.ts';
+import { badgeProgress } from '../engine/src/badges.ts';
 import { reactionCount } from './lib/activity.ts';
 import { matchupOf, withWeek, type RankEntry } from './lib/ranks.ts';
 import { weekReads } from './lib/week-reads.ts';
@@ -502,7 +503,7 @@ for (const league of leagues) {
         if (!found.exists) continue;
         const mine = posts.filter((post) => post.by === player && !post.deleted);
         const had = Object.keys((found.get('badges') ?? {}) as Record<string, unknown>);
-        const update = badgeUpdate(had, {
+        const facts: Parameters<typeof badgeUpdate>[1] = {
           days: history[player]?.days ?? [],
           weeks: history[player]?.weeks ?? [],
           finishedSeasons: over ? [{ id: seasonId, mostBeers: mostBeers > 0 && beers[player] === mostBeers }] : [],
@@ -516,7 +517,11 @@ for (const league of leagues) {
           bestPicker: over && prophets.includes(player),
           reachedFinal: season.get('finalists')?.includes?.(player) === true,
           wonSeason: season.get('champion') === player,
-        });
+        };
+        const update = badgeUpdate(had, facts);
+        // How close they are to each badge still to earn, for the Garage and the badge list (the commish's request, 2026-12-02).
+        const progress = badgeProgress(facts);
+        if (JSON.stringify(progress) !== JSON.stringify(found.get('badgeProgress') ?? {})) await profile.update({ badgeProgress: progress });
         if (update.fresh.length === 0) continue;
         await profile.set({ badges: Object.fromEntries(update.fresh.map((badge) => [badge, { at: FieldValue.serverTimestamp(), season: seasonId }])) }, { merge: true });
         for (const badge of update.fresh) {

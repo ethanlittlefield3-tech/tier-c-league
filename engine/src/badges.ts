@@ -303,3 +303,137 @@ export function earnedBadges(facts: BadgeFacts): string[] {
 
   return [...earned].sort();
 }
+
+/** How far a player is towards each badge still to earn that counts up: [have, need]. */
+export type BadgeProgress = Record<string, [number, number]>;
+
+/** The run of entries that pass at the end of the list, with `skip` entries neither counting nor breaking it. */
+function runNow<T>(items: readonly T[], test: (item: T) => boolean | 'skip'): number {
+  let run = 0;
+  for (const item of items) {
+    const verdict = test(item);
+    if (verdict === 'skip') continue;
+    run = verdict ? run + 1 : 0;
+  }
+  return run;
+}
+
+/**
+ * Badge progress (the commish's request, 2026-12-02): for each badge a
+ * player hasn't earned and that counts towards a number, how far along they
+ * are now. Streaks count the run still going; a badge for one whole week
+ * counts this week's days so far, and nothing once a day this week has
+ * missed it; counting badges count what they have. A badge that is a single
+ * moment (a win by exactly 1) has no progress, and neither does one earned.
+ */
+export function badgeProgress(facts: BadgeFacts): BadgeProgress {
+  const earned = new Set(earnedBadges(facts));
+  const out: BadgeProgress = {};
+  const put = (id: string, have: number, need: number) => {
+    if (!earned.has(id)) out[id] = [Math.max(0, Math.min(have, need)), need];
+  };
+  const { days, weeks } = facts;
+  const all = byWeek(days);
+  const fullWeeks = all.filter((week) => week.length === 7);
+  // This week: the latest week while it is under way; a new one, with no days yet, once it is over.
+  const latest = all.at(-1) ?? [];
+  const thisWeek = latest.length < 7 ? latest : [];
+  const soFar = (pass: (day: BadgeDay) => boolean, goalDaysOnly = false) => {
+    const counted = goalDaysOnly ? thisWeek.filter((day) => !day.rest) : thisWeek;
+    return counted.every(pass) ? counted.length : 0;
+  };
+
+  // Streaks
+  put(
+    'hatTrick',
+    runNow(days, (day) => (day.rest ? 'skip' : day.perfect)),
+    3,
+  );
+  put(
+    'perfectWeek',
+    soFar((day) => day.perfect, true),
+    6,
+  );
+  const checkIns = runNow(days, (day) => (day.mark === 'skip' ? 'skip' : day.mark === 'in'));
+  put('ironStreak', checkIns, 30);
+  put('century', checkIns, 100);
+  put(
+    'earlyBird',
+    runNow(days, (day) => day.early),
+    7,
+  );
+  put(
+    'cleanSheet',
+    soFar((day) => !day.noShow && !day.ruleOne && day.screenMinutes !== null),
+    7,
+  );
+
+  // Lanes
+  put(
+    'scholar',
+    soFar((day) => day.hit.mind, true),
+    6,
+  );
+  put(
+    'gymRat',
+    soFar((day) => day.hit.body, true),
+    6,
+  );
+  put(
+    'wildOne',
+    soFar((day) => day.hit.wildcard, true),
+    6,
+  );
+  put(
+    'tripleThreat',
+    runNow(fullWeeks, (week) => LANES.every((lane) => week.filter((day) => day.hit[lane]).length >= 5)),
+    3,
+  );
+
+  // Screen time
+  put(
+    'ghost',
+    runNow(days, (day) => day.screenMinutes !== null && day.screenMinutes < 60),
+    7,
+  );
+
+  // Beers
+  const dry = (week: BadgeDay[]) => week.every((day) => day.logged && day.beers === 0);
+  put(
+    'dryWeek',
+    soFar((day) => day.logged && day.beers === 0),
+    7,
+  );
+  put('dryMonth', runNow(fullWeeks, dry), 4);
+
+  // Matchups
+  const duels = weeks.filter((week) => week.opponent !== null);
+  put(
+    'winStreak',
+    runNow(duels, (week) => week.outcome === 'win'),
+    4,
+  );
+  const winsOver = new Map<string, number>();
+  for (const week of duels) if (week.outcome === 'win') winsOver.set(week.opponent!, (winsOver.get(week.opponent!) ?? 0) + 1);
+  put('rivalryKing', Math.max(0, ...winsOver.values()), 5);
+
+  // Power-ups
+  put(
+    'demolisher',
+    weeks.reduce((sum, week) => sum + week.demolitionsLanded, 0),
+    3,
+  );
+
+  // Social
+  put('trashTalker', facts.tauntsSent, 50);
+  put('showOff', facts.bragReactions.filter((count) => count >= 3).length, 10);
+  put('fanFavorite', facts.reactionsReceived, 100);
+
+  // Season and career
+  const seasons = new Set(weeks.map((week) => week.season));
+  put('veteran', seasons.size, 3);
+  const mvps = [...seasons].map((season) => weeks.filter((week) => week.season === season && week.mvp).length);
+  put('mvpMagnet', Math.max(0, ...mvps), 3);
+  put('wheelSurvivor', facts.daresCompleted, 3);
+  return out;
+}

@@ -31,6 +31,10 @@ test.describe('Badges', () => {
     expect(badges).toEqual(expect.arrayContaining(['firstBlood', 'perfectWeek', 'scholar', 'gymRat', 'wildOne', 'hatTrick', 'monkMode', 'touchGrass', 'blowout', 'foundingMember', 'commish']));
     // Riley logged nothing, so earned nothing but the season they played.
     expect(Object.keys(((await readDoc(request, `leagues/${league.id}/players/riley`))?.badges ?? {}) as Record<string, unknown>)).toEqual(['foundingMember']);
+    // Each profile keeps how close it is to the badges still to earn: six check-ins toward Iron Streak (the blank rest day neither adds nor breaks).
+    const progress = (await readDoc(request, `leagues/${league.id}/players/${league.commish}`))?.badgeProgress as Record<string, number[]>;
+    expect(progress.ironStreak).toEqual([6, 30]);
+    expect(progress.firstBlood).toBeUndefined();
     expect(await listIds(request, `leagues/${league.id}/feed`)).toEqual(expect.arrayContaining([`badge_${league.commish}_firstBlood`, `rank_${league.commish}_s1_w01`]));
 
     // Running again earns nothing new.
@@ -47,5 +51,8 @@ test.describe('Badges', () => {
     const panel = page.getByRole('tabpanel', { name: 'Badges' });
     await expect(panel.getByRole('list', { name: 'Earned' })).toContainText('First Blood');
     await expect(panel).toContainText(`${badges.length} of 51 earned`);
+    // A badge still to earn shows how far along you are, in a hairline.
+    await panel.getByText(/^Still to earn/).click();
+    await expect(panel.getByRole('img', { name: '6 of 30' })).toBeVisible();
   });
 });

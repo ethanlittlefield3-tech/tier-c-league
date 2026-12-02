@@ -121,21 +121,21 @@ test.describe('The Garage', () => {
     await expect(car).toHaveAttribute('data-side', 'left');
   });
 
-  test('The build sheet lists every slot with what is on it now; one opens at a time, and a change can be undone', async ({ page, request }) => {
+  test('The slots run in a row under your car, each with what is on it now; one is open at a time, swiping the parts moves to the next, and a change can be undone', async ({ page, request }) => {
     const league = await createLeague(request);
     const profile = `leagues/${league.id}/players/${league.commish}`;
     await enterAsCommish(page, league);
     await openGarage(page);
     const slots = page.getByRole('group', { name: 'Part' });
     const paint = slots.getByRole('button', { name: 'Paint', exact: true });
-    // It opens with every slot closed: the whole build at a glance.
+    // Every slot is in the row, Body open to start.
     await expect(slots.getByRole('button')).toHaveCount(11);
     await expect(paint).toHaveAccessibleDescription('Cobalt');
-    await slots.getByRole('button', { name: 'Body', exact: true }).click();
-    await expect(slots.getByRole('button', { name: 'Body', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await expect(slots.getByRole('button', { name: 'Body', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('list', { name: 'Body' })).toBeVisible();
     await paint.click();
-    await expect(paint).toHaveAttribute('aria-expanded', 'true');
-    await expect(slots.getByRole('button', { name: 'Body', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    await expect(paint).toHaveAttribute('aria-pressed', 'true');
+    await expect(slots.getByRole('button', { name: 'Body', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await page.getByRole('list', { name: 'Paint' }).getByRole('button', { name: 'Racing Red', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Racing Red is on your car.');
     await expect(paint).toHaveAccessibleDescription('Racing Red');
@@ -144,9 +144,47 @@ test.describe('The Garage', () => {
     await expect(paint).toHaveAccessibleDescription('Cobalt');
     await expect.poll(async () => ((await readDoc(request, profile))?.car as { paint?: string } | undefined)?.paint).toBe('cobalt');
     await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0);
-    // Tapping the open slot closes it.
-    await paint.click();
-    await expect(page.getByRole('list', { name: 'Paint' })).toHaveCount(0);
+    // A swipe to the left on the parts moves on to the next slot; to the right, back.
+    const swipe = async (dx: number) => {
+      const box = (await page.locator('.garage-tray-head').boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+    };
+    await swipe(-120);
+    await expect(slots.getByRole('button', { name: 'Accent', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('list', { name: 'Accent' })).toBeVisible();
+    await swipe(120);
+    await expect(paint).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('Next unlock shows the badge you are closest to and its part, to try on; Surprise me builds a car from your parts to keep or not; each part shows its rarity', async ({ page, request }) => {
+    const league = await createLeague(request);
+    const profile = `leagues/${league.id}/players/${league.commish}`;
+    await patchDoc(request, profile, { badgeProgress: { ironStreak: [20, 30], gymRat: [1, 6] } });
+    await enterAsCommish(page, league);
+    await openGarage(page);
+    const next = page.getByRole('region', { name: 'Next unlock' });
+    await expect(next).toContainText('Gold boost trail');
+    await expect(next).toContainText('Iron Streak');
+    await expect(next.getByRole('img', { name: '20 of 30' })).toBeVisible();
+    await next.getByRole('button', { name: 'Try it on', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Trying on Gold boost trail.');
+    await expect(page.getByRole('group', { name: 'Part' }).getByRole('button', { name: 'Boost', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+    // Rarity: the starter kit is Stock and says nothing; a Century part is Mythic.
+    await page.getByRole('group', { name: 'Part' }).getByRole('button', { name: 'Explosion', exact: true }).click();
+    const inferno = page.getByRole('button', { name: 'Inferno goal explosion, locked: earn Century', exact: true });
+    await expect(inferno).toHaveAttribute('data-tier', 'mythic');
+    await expect(inferno.locator('.garage-tier')).toHaveText('Mythic');
+
+    await page.getByRole('button', { name: 'Surprise me: a car from your parts', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('A surprise build, from your parts. Keep it?');
+    await page.getByRole('button', { name: 'Roll again', exact: true }).click();
+    await page.getByRole('button', { name: 'Keep it', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('Your surprise build is on your car.');
+    await expect.poll(async () => (await readDoc(request, profile))?.car).toBeTruthy();
   });
 
   test('Your car stays in view at the top while you scroll the parts', async ({ page, request }) => {

@@ -1,8 +1,8 @@
 # Checkpoint A: the scoring engine
 
-Generated 2026-12-01 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
+Generated 2026-12-02 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
 
-- **Tests:** 463 of 463 passing.
+- **Tests:** 467 of 467 passing.
 - **Rulings and calls behind these rules:** `docs/DECISIONS.md`.
 
 ## Worked example weeks
@@ -458,6 +458,13 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - Every category is on to start with, and quiet hours run from 11 pm to 8 am
 - Quiet hours can run past midnight: 11 pm to 8 am holds alerts from 11:00 pm until 8:00 am
 - Quiet hours inside one day work too, and the same start and end means none
+
+### Badge progress: how close a player is to a badge they have yet to earn
+
+- Streak badges count the run still going: Iron Streak and Century the check-ins, Hat Trick the perfect days, Early Bird the early logs, Ghost the days under an hour
+- A badge for one whole week counts this week's days so far, and nothing once a day this week has missed it
+- Counting badges count what you have: Demolitions landed, taunts sent, reactions, seasons played, dares done, wins over one player, MVPs in a season
+- Badges already earned, and ones that are a single moment (a win by exactly 1, a day under 30 minutes), have no progress to show
 
 ### Badges: beers
 

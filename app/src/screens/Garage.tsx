@@ -11,6 +11,9 @@ import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
 import { isNew, lastSeen } from '../ui/seen.ts';
+import { nextUnlock } from '../garage/next.ts';
+import { TIER_NAMES, tierOf } from '../garage/rarity.ts';
+import { surpriseCar } from '../garage/surprise.ts';
 import '../art/car/backdrops.css';
 import './garage.css';
 
@@ -124,29 +127,51 @@ function angleOf(element: Element | null): number {
   return (Math.acos(Math.max(-1, Math.min(1, matrix.a))) * 180) / Math.PI;
 }
 
+/** The slot after (or before) one, round the row. */
+const stepSlot = (slot: PartSlot, by: 1 | -1): PartSlot => SLOTS[(SLOTS.findIndex((each) => each.slot === slot) + by + SLOTS.length) % SLOTS.length]!.slot;
+
+/** How a part changing shows on the car: wheels spin on, a topper drops on, paint wipes across, a decal stamps on, a new body drops in. */
+const SWAPS: Partial<Record<PartSlot, string>> = { body: 'body', paint: 'wipe', paint2: 'wipe', finish: 'wipe', decal: 'decal', wheels: 'wheels', topper: 'topper', boost: 'boost', trail: 'boost', backdrop: 'backdrop' };
+
 /**
- * The Garage (SCOPE.md, "Garage and achievements"): your car on a turntable,
- * and every part for it. Your car is your icon across the app. Each badge
- * unlocks a part; a locked part shows the badge that unlocks it.
+ * The Garage (SCOPE.md, "Garage and achievements"; reworked at the commish's
+ * request, 2026-12-02): your car on its turntable, pinned at the top with a
+ * row of slots under it, and the parts for the slot you're on below. A tap
+ * puts a part on (and Undo takes it off); a locked part is tried on, with how
+ * to earn it. Swipe the parts sideways for the next slot. Next unlock shows
+ * the badge you're closest to; Surprise me builds a car from what you own to
+ * try before you keep it. The stage, the tiles and the swap effects are
+ * layers of their own, so richer art can drop in later.
  */
 export function Garage(props: { me: Me }) {
-  const profile = useDoc<{ car?: Partial<CarParts>; badges?: Record<string, { at?: number }>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: string; seasons?: Record<string, number> }>(
-    `leagues/${props.me.league}/players/${props.me.player}`,
-  );
+  const profile = useDoc<{
+    car?: Partial<CarParts>;
+    badges?: Record<string, { at?: number }>;
+    badgeProgress?: Record<string, [number, number]>;
+    stickers?: Partial<Record<string, { until?: unknown }>>;
+    rank?: string;
+    seasons?: Record<string, number>;
+  }>(`leagues/${props.me.league}/players/${props.me.player}`);
   const saved: CarParts = { ...STARTER_CAR, ...(profile.data?.car ?? {}) };
   const [draft, setDraft] = useState<CarParts | null>(null);
   const mine = draft ?? saved;
   // A locked part, tried on: it shows on the car, but is never saved.
   const [trying, setTrying] = useState<{ part: Part; why: string } | null>(null);
-  const car = trying ? { ...mine, [trying.part.slot]: trying.part.id } : mine;
-  // The build sheet: one slot open at a time, or none, as it opens: your whole
-  // build at a glance (the commish's request, 2026-11-27).
-  const [slot, setSlot] = useState<PartSlot | null>(null);
+  // Surprise me: a whole car from your parts, shown until you keep it or go back.
+  const [surprise, setSurprise] = useState<CarParts | null>(null);
+  const car = surprise ?? (trying ? { ...mine, [trying.part.slot]: trying.part.id } : mine);
+  // The slot you're on: one at a time, Body to start.
+  const [slot, setSlot] = useState<PartSlot>('body');
+  // Which way the parts slide in when you change slot.
+  const [slide, setSlide] = useState<'next' | 'back' | 'none'>('none');
   // One step back: the car as it was before your last change.
   const [undo, setUndo] = useState<CarParts | null>(null);
   const [note, setNote] = useState<{ error: boolean; text: string } | null>(null);
   const [boom, setBoom] = useState(0);
+  // A part going on plays on the car (wheels spin on, a topper drops on…).
+  const [swap, setSwap] = useState<{ kind: string; n: number }>({ kind: 'none', n: 0 });
   const earned = profile.data?.badges ?? {};
+  const progress = profile.data?.badgeProgress ?? {};
   // A part unlocked since your last visit is marked New, for the whole of this
   // visit. Opening the tab counts as the visit (see Frame's tabs).
   const [since] = useState(() => lastSeen(props.me, 'garage'));
@@ -196,20 +221,35 @@ export function Garage(props: { me: Me }) {
   };
   const side = angle === null ? undefined : (settle(angle) / 180) % 2 === 0 ? 'right' : 'left';
 
+  const showSwap = (kind: string | undefined) => setSwap((last) => ({ kind: kind ?? 'none', n: last.n + 1 }));
+
+  /** Goes to a slot, sliding its parts in from the side it's on. */
+  const goTo = (next: PartSlot) => {
+    if (next === slot) return;
+    const from = SLOTS.findIndex((each) => each.slot === slot);
+    const to = SLOTS.findIndex((each) => each.slot === next);
+    setSlide(to > from ? 'next' : 'back');
+    setSlot(next);
+  };
+
   const pick = (part: Part, locked: string | null) => {
+    setSurprise(null);
     if (locked) {
       setTrying({ part, why: locked });
       setNote(null);
+      showSwap(SWAPS[part.slot]);
       if (part.slot === 'explosion') setBoom((count) => count + 1);
       return;
     }
     if (part.slot === 'explosion') setBoom((count) => count + 1);
+    showSwap(SWAPS[part.slot]);
     change({ ...mine, [part.slot]: part.id }, `${part.name} is on your car.`);
   };
 
   /** Saves a change to your car at once, and keeps the car before it for Undo. */
   const change = (next: CarParts, done: string, before: CarParts | null = mine) => {
     setTrying(null);
+    setSurprise(null);
     setDraft(next);
     setNote(null);
     setUndo(before);
@@ -226,25 +266,62 @@ export function Garage(props: { me: Me }) {
   // Where the accent goes (ruling R22): each place is on or off, saved at once.
   const toggleZone = (zone: string) => {
     const zones = mine.accents.includes(zone) ? mine.accents.filter((each) => each !== zone) : [...mine.accents, zone];
+    showSwap('wipe');
     change({ ...mine, accents: zones }, zones.length ? `Accent on: ${zones.map((each) => ACCENT_ZONES.find((found) => found.id === each)?.name.toLowerCase()).join(', ')}.` : 'No accent anywhere.');
   };
 
   const profileParts = { badges: earned, rank: profile.data?.rank ?? null, seasons: profile.data?.seasons ?? {} };
-  /** What a slot holds now, for its row on the build sheet. */
+  /** What a slot holds now, for its button and the parts' heading. */
   const nowIn = (each: PartSlot) => {
     const id = String(mine[each as keyof CarParts] ?? '');
     const name = partsFor(each, profileParts).find((option) => option.part.id === id)?.part.name ?? id;
-    return each === 'paint2' && id !== 'none' ? `${name} \u00b7 ${mine.accents.length || 'no'} ${mine.accents.length === 1 ? 'place' : 'places'}` : name;
+    return each === 'paint2' && id !== 'none' ? `${name} · ${mine.accents.length || 'no'} ${mine.accents.length === 1 ? 'place' : 'places'}` : name;
   };
 
-  const options = (slot ? partsFor(slot, profileParts) : []).map((option) => ({ ...option, fresh: option.badge !== null && !option.locked && freshBadge(option.badge.id) })).sort((a, b) => placeOf(a) - placeOf(b));
+  // Surprise me: a car from what you own, to try before you keep it.
+  const rollSurprise = () => {
+    const owned = Object.fromEntries(
+      SLOTS.map(({ slot: each }) => [
+        each,
+        partsFor(each, profileParts)
+          .filter((option) => !option.locked)
+          .map((option) => option.part.id),
+      ]),
+    ) as Record<PartSlot, string[]>;
+    setTrying(null);
+    setNote(null);
+    setSurprise(surpriseCar(owned, Math.random));
+    showSwap('body');
+  };
+
+  const next = nextUnlock({ earned, progress });
+  const options = partsFor(slot, profileParts)
+    .map((option) => ({ ...option, fresh: option.badge !== null && !option.locked && freshBadge(option.badge.id) }))
+    .sort((a, b) => placeOf(a) - placeOf(b));
   const unlocked = options.filter((option) => !option.locked).length;
   const count = Object.keys(earned).length;
+  const slotName = SLOTS.find((each) => each.slot === slot)!.name;
+
+  // Swipe the parts sideways for the next slot, or the one before.
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = (event: PointerEvent) => {
+    swipe.current = { x: event.clientX, y: event.clientY };
+  };
+  const swipeEnd = (event: PointerEvent) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from) return;
+    const dx = event.clientX - from.x;
+    const dy = event.clientY - from.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    goTo(stepSlot(slot, dx < 0 ? 1 : -1));
+  };
+
   return (
     <div class="garage">
-      {/* The car stays in view at the top while you change it. */}
+      {/* The car stays in view at the top, with the slots under it, while you change it. */}
       <div class="garage-dock">
-        <section class="garage-stage backdrop" data-backdrop={backdropOf(car.backdrop)} aria-label="Your car">
+        <section class="garage-stage backdrop" data-backdrop={backdropOf(car.backdrop)} data-swap={swap.kind === 'backdrop' ? 'backdrop' : undefined} key={swap.kind === 'backdrop' ? `stage-${swap.n}` : 'stage'} aria-label="Your car">
           <BackdropArt kind={backdropOf(car.backdrop)} />
           <button
             type="button"
@@ -263,13 +340,43 @@ export function Garage(props: { me: Me }) {
               </span>
             </span>
             <span ref={turning} class="garage-turn" data-side={side} data-mirrored={angle !== null && face(angle) < 0} style={angle === null ? undefined : { transform: `scaleX(${face(angle).toFixed(3)})` }}>
-              <CarArt parts={car} stickers={profile.data?.stickers} rank={profile.data?.rank} class="garage-car" />
+              <span class="garage-swap" key={swap.n} data-swap={swap.n > 0 ? swap.kind : undefined}>
+                <CarArt parts={car} stickers={profile.data?.stickers} rank={profile.data?.rank} class="garage-car" />
+                {swap.kind === 'wipe' && <span class="garage-wipe" aria-hidden="true" />}
+              </span>
             </span>
           </button>
           {boom > 0 && <GoalExplosion key={boom} kind={car.explosion} class="garage-boom" />}
+          <button type="button" class="garage-dice" aria-label="Surprise me: a car from your parts" onClick={rollSurprise}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.4" />
+              <circle cx="15.5" cy="15.5" r="1.4" />
+              <circle cx="12" cy="12" r="1.4" />
+              <circle cx="15.5" cy="8.5" r="1.4" />
+              <circle cx="8.5" cy="15.5" r="1.4" />
+            </svg>
+          </button>
         </section>
         <div class="garage-hud">
-          {trying ? (
+          {surprise ? (
+            <div class="garage-trying garage-surprise">
+              <p role="status">
+                <strong>A surprise build</strong>, from your parts. Keep it?
+              </p>
+              <div class="garage-surprise-actions">
+                <button type="button" class="garage-chip garage-chip-on" onClick={() => change(surprise, 'Your surprise build is on your car.')}>
+                  Keep it
+                </button>
+                <button type="button" class="garage-chip" onClick={rollSurprise}>
+                  Roll again
+                </button>
+                <button type="button" class="btn-quiet" onClick={() => setSurprise(null)}>
+                  Back to my car
+                </button>
+              </div>
+            </div>
+          ) : trying ? (
             <div class="garage-trying">
               <p role="status">
                 <strong>Trying on {trying.part.name}.</strong> {trying.why}
@@ -295,103 +402,131 @@ export function Garage(props: { me: Me }) {
             </p>
           )}
         </div>
+        {/* The slots, in a row under the car: the one you're on is lit. */}
+        <div class="garage-rail" role="group" aria-label="Part">
+          {SLOTS.map(({ slot: each, name }) => (
+            <button key={each} type="button" class="garage-slot" aria-label={name} aria-pressed={slot === each} aria-describedby={freshSlots.has(each) ? `garage-now-${each} garage-new-note` : `garage-now-${each}`} onClick={() => goTo(each)}>
+              <SlotIcon slot={each} />
+              <span class="garage-slot-name">{name}</span>
+              <span class="sr-only" id={`garage-now-${each}`}>
+                {nowIn(each)}
+              </span>
+              {freshSlots.has(each) && <span class="garage-dot" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
       </div>
       <span id="garage-new-note" hidden>
         New since your last visit
       </span>
 
-      {/* Your build: every slot with what is on it now. Tap one to change it. */}
-      <div class="garage-slots" role="group" aria-label="Part">
-        {SLOTS.map(({ slot: each, name }) => {
-          const open = slot === each;
-          return (
-            <div key={each} class="garage-slot-row" data-open={open}>
-              <button
-                type="button"
-                class="garage-slot"
-                aria-label={name}
-                aria-expanded={open}
-                aria-controls={`garage-panel-${each}`}
-                aria-describedby={freshSlots.has(each) ? `garage-now-${each} garage-new-note` : `garage-now-${each}`}
-                onClick={() => setSlot(open ? null : each)}
-              >
-                <SlotIcon slot={each} />
-                <span class="garage-slot-name">{name}</span>
-                <span class="garage-slot-now" id={`garage-now-${each}`}>
-                  {nowIn(each)}
-                </span>
-                {freshSlots.has(each) && <span class="garage-dot" aria-hidden="true" />}
-                <svg class="garage-chevron" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+      {next && (
+        <section class="garage-next" aria-label="Next unlock">
+          <span class="garage-next-label">Next unlock</span>
+          <span class="garage-next-what">
+            <strong>{next.part.name}</strong>
+            <span>
+              {next.badge.name}: {next.badge.how}
+            </span>
+          </span>
+          {next.progress && (
+            <span class="garage-meter" role="img" aria-label={`${next.progress[0]} of ${next.progress[1]}`}>
+              <span style={{ transform: `scaleX(${(next.progress[0] / next.progress[1]).toFixed(3)})` }} />
+            </span>
+          )}
+          <button
+            type="button"
+            class="garage-chip"
+            onClick={() => {
+              goTo(next.part.slot);
+              pick(next.part, `Earn ${next.badge.name} to keep it: ${next.badge.how}.`);
+            }}
+          >
+            Try it on
+          </button>
+        </section>
+      )}
+
+      {/* The parts for the slot you're on. Swipe sideways for the next slot. */}
+      <div class="garage-tray" key={slot} data-slide={slide} onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => (swipe.current = null)}>
+        <div class="garage-tray-head">
+          <h2 class="garage-tray-title">
+            {slotName} <span>{nowIn(slot)}</span>
+          </h2>
+          <p class="garage-have">
+            {unlocked} of {options.length} {PLURALS[slot]} unlocked
+          </p>
+        </div>
+        {slot === 'explosion' && (
+          <button type="button" class="garage-chip garage-watch" onClick={() => setBoom((count) => count + 1)}>
+            Watch it
+          </button>
+        )}
+        {slot === 'paint2' && (
+          <div class="garage-zones" role="group" aria-label="Where the accent goes">
+            {ACCENT_ZONES.map((zone) => (
+              <button key={zone.id} type="button" class="garage-zone" aria-pressed={mine.accents.includes(zone.id)} onClick={() => toggleZone(zone.id)}>
+                {zone.name}
               </button>
-              {open && (
-                <div class="garage-panel" id={`garage-panel-${each}`}>
-                  {each === 'explosion' && (
-                    <button type="button" class="btn btn-second garage-watch" onClick={() => setBoom((count) => count + 1)}>
-                      Watch it
-                    </button>
+            ))}
+          </div>
+        )}
+        <ul class="garage-parts" aria-label={slotName}>
+          {options.map(({ part, badge, locked, fresh }) => {
+            const on = mine[part.slot as keyof CarParts] === part.id && !locked;
+            const tried = trying?.part.id === part.id && trying.part.slot === part.slot;
+            const tier = tierOf({ part, badge });
+            const toward = locked && badge ? (progress[badge.id] ?? null) : null;
+            const art =
+              part.slot === 'paint' ? (
+                <Swatch paint={part.id} />
+              ) : part.slot === 'explosion' ? (
+                <BurstIcon kind={part.id} />
+              ) : part.slot === 'backdrop' ? (
+                <span class="garage-part-backdrop backdrop" data-backdrop={backdropOf(part.id)}>
+                  <BackdropArt kind={backdropOf(part.id)} />
+                  <CarArt parts={mine} bare />
+                </span>
+              ) : (
+                <CarArt parts={{ ...mine, [part.slot]: part.id }} rank={profile.data?.rank} bare={part.slot !== 'boost' && part.slot !== 'trail'} />
+              );
+            return (
+              <li key={part.id}>
+                <button
+                  type="button"
+                  class="garage-part"
+                  data-locked={Boolean(locked)}
+                  data-trying={tried}
+                  data-fresh={fresh}
+                  data-tier={tier}
+                  aria-pressed={on}
+                  aria-describedby={fresh ? 'garage-new-note' : undefined}
+                  aria-label={locked ? `${part.name}, locked${badge ? `: earn ${badge.name}` : ''}` : part.name}
+                  onClick={() => pick(part, locked)}
+                >
+                  <span class="garage-part-art">{art}</span>
+                  <span class="garage-part-name">{part.name}</span>
+                  {tier !== 'stock' && (
+                    <span class="garage-tier" aria-hidden="true">
+                      {TIER_NAMES[tier]}
+                    </span>
                   )}
-                  {each === 'paint2' && (
-                    <div class="garage-zones" role="group" aria-label="Where the accent goes">
-                      {ACCENT_ZONES.map((zone) => (
-                        <button key={zone.id} type="button" class="garage-zone" aria-pressed={mine.accents.includes(zone.id)} onClick={() => toggleZone(zone.id)}>
-                          {zone.name}
-                        </button>
-                      ))}
-                    </div>
+                  {locked && <span class="garage-lock">{badge ? badge.name : 'Locked'}</span>}
+                  {toward && (
+                    <span class="garage-meter garage-part-meter" aria-hidden="true">
+                      <span style={{ transform: `scaleX(${(toward[0] / toward[1]).toFixed(3)})` }} />
+                    </span>
                   )}
-                  <p class="garage-have">
-                    {unlocked} of {options.length} {PLURALS[each]} unlocked
-                  </p>
-                  <ul class="garage-parts" aria-label={name}>
-                    {options.map(({ part, badge, locked, fresh }) => {
-                      const on = mine[part.slot as keyof CarParts] === part.id && !locked;
-                      const tried = trying?.part.id === part.id && trying.part.slot === part.slot;
-                      const art =
-                        part.slot === 'paint' ? (
-                          <Swatch paint={part.id} />
-                        ) : part.slot === 'explosion' ? (
-                          <BurstIcon kind={part.id} />
-                        ) : part.slot === 'backdrop' ? (
-                          <span class="garage-part-backdrop backdrop" data-backdrop={backdropOf(part.id)}>
-                            <BackdropArt kind={backdropOf(part.id)} />
-                            <CarArt parts={mine} bare />
-                          </span>
-                        ) : (
-                          <CarArt parts={{ ...mine, [part.slot]: part.id }} rank={profile.data?.rank} bare={part.slot !== 'boost' && part.slot !== 'trail'} />
-                        );
-                      return (
-                        <li key={part.id}>
-                          <button
-                            type="button"
-                            class="garage-part"
-                            data-locked={Boolean(locked)}
-                            data-trying={tried}
-                            data-fresh={fresh}
-                            aria-pressed={on}
-                            aria-describedby={fresh ? 'garage-new-note' : undefined}
-                            aria-label={locked ? `${part.name}, locked${badge ? `: earn ${badge.name}` : ''}` : part.name}
-                            onClick={() => pick(part, locked)}
-                          >
-                            <span class="garage-part-art">{art}</span>
-                            <span class="garage-part-name">{part.name}</span>
-                            {locked && <span class="garage-lock">{badge ? badge.name : 'Locked'}</span>}
-                            {fresh && (
-                              <span class="garage-new" aria-hidden="true">
-                                New
-                              </span>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                  {fresh && (
+                    <span class="garage-new" aria-hidden="true">
+                      New
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );

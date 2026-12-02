@@ -16,6 +16,7 @@ import { League } from './League.tsx';
 import { MondayPicks } from './Picks.tsx';
 import { PlayerDay } from './PlayerDay.tsx';
 import { RankUp, useRankScene, type RankEntry } from './Rank.tsx';
+import { BadgeEarned, useBadgeScene } from './BadgeEarned.tsx';
 import { WinScene, useWinScene } from './Win.tsx';
 import { Profile } from './Profile.tsx';
 import { Rulebook } from './Rulebook.tsx';
@@ -188,6 +189,8 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
   const rankScene = useRankScene(props.me.league, props.me.player, settled ? (profile.data?.rank ?? null) : undefined);
   // A week you won, since this phone last looked, plays your goal explosion first.
   const winScene = useWinScene(props.me.league, props.me.player, settled ? (profile.data?.rankHistory?.at(-1) ?? null) : undefined);
+  // Badges earned since this phone last showed them play their scene after (the commish's request, 2026-12-02).
+  const badgeScene = useBadgeScene(props.me.league, props.me.player, settled ? (profile.data?.badges ?? {}) : undefined);
 
   // An alert opens the app at its screen: by a link when the app wasn't open,
   // or by a message from the service worker when it was.
@@ -230,6 +233,10 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
 
   if (rankScene) {
     return <RankUp from={rankScene.from} to={rankScene.to} car={profile.data?.car} onDone={rankScene.done} />;
+  }
+
+  if (badgeScene) {
+    return <BadgeEarned badges={badgeScene.badges} car={profile.data?.car} onDone={badgeScene.done} />;
   }
 
   if (dayOf) {

@@ -337,6 +337,15 @@ export const RULEBOOK: readonly RuleGroup[] = [
     ]
   },
   {
+    "title": "Badge progress: how close a player is to a badge they have yet to earn",
+    "rules": [
+      "Streak badges count the run still going: Iron Streak and Century the check-ins, Hat Trick the perfect days, Early Bird the early logs, Ghost the days under an hour",
+      "A badge for one whole week counts this week's days so far, and nothing once a day this week has missed it",
+      "Counting badges count what you have: Demolitions landed, taunts sent, reactions, seasons played, dares done, wins over one player, MVPs in a season",
+      "Badges already earned, and ones that are a single moment (a win by exactly 1, a day under 30 minutes), have no progress to show"
+    ]
+  },
+  {
     "title": "Badges: beers",
     "rules": [
       "Dry Week: 0 beers in a week, with every day logged; Dry Month: 4 such weeks running",
