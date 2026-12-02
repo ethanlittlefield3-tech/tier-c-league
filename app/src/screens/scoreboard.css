@@ -410,9 +410,9 @@ button.board-side:focus-visible {
 
 /* ---- Power-ups on the car, all day ------------------------------------- */
 
-/* Aerial: the car rides a little off the ground, its shadow under it. */
+/* Aerial: the car rides off the ground on two thrusters, its shadow under it. */
 .board-car[data-fx~='aerial'] .board-lift {
-  transform: translateY(-6px);
+  transform: translateY(-7px);
 }
 
 .fx-ground {
@@ -428,36 +428,62 @@ button.board-side:focus-visible {
 
 .board-car[data-fx~='aerial'] .fx-ground {
   opacity: 1;
-  transform: scaleX(0.7);
+  transform: scaleX(0.66);
 }
 
-.fx-air {
+.fx-thrusters {
   position: absolute;
-  bottom: 1px;
-  left: calc(50% - 22px);
-  width: 44px;
-  height: 3px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(90deg, rgba(220, 240, 255, 0.7) 0 8px, transparent 8px 14px);
-  opacity: 0.6;
+  bottom: -11px;
+  left: calc(50% - 24px);
+  width: 48px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
-/* Full Boost: a gold boost pad glowing under the car. */
+.fx-thrust {
+  width: 9px;
+  height: 16px;
+  transform-origin: 50% 0;
+}
+
+.fx-thrust-outer {
+  fill: #ff9a3c;
+  opacity: 0.85;
+}
+
+.fx-thrust-inner {
+  fill: #fff3c4;
+}
+
+/* Full Boost: a gold boost pad under the car, its rings pulsing out, and a gold glow on the boost. */
 .fx-pad {
   position: absolute;
-  bottom: -4px;
+  bottom: -5px;
   left: calc(50% - 36px);
   width: 72px;
-  height: 11px;
+  height: 12px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 207, 63, 0.8), rgba(255, 207, 63, 0));
+  background: radial-gradient(closest-side, rgba(255, 207, 63, 0.85), rgba(255, 207, 63, 0.15) 70%, rgba(255, 207, 63, 0));
+}
+
+.fx-pad i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(255, 220, 110, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.board-car[data-fx~='fullBoost'] .board-flame {
+  filter: drop-shadow(0 0 5px rgba(255, 207, 63, 0.85));
 }
 
 .fx-flare {
   position: absolute;
-  top: 13px;
-  width: 78px;
-  height: 18px;
+  top: 12px;
+  width: 84px;
+  height: 20px;
   border-radius: 999px;
   opacity: 0;
 }
@@ -465,16 +491,33 @@ button.board-side:focus-visible {
 .board-car[data-team='blue'] .fx-flare {
   right: calc(50% + 22px);
   transform-origin: right center;
-  background: linear-gradient(90deg, rgba(255, 207, 63, 0), #ffcf3f 60%, #fff);
+  background: linear-gradient(90deg, rgba(255, 207, 63, 0), #ffcf3f 55%, #fff);
 }
 
 .board-car[data-team='orange'] .fx-flare {
   left: calc(50% + 22px);
   transform-origin: left center;
-  background: linear-gradient(270deg, rgba(255, 207, 63, 0), #ffcf3f 60%, #fff);
+  background: linear-gradient(270deg, rgba(255, 207, 63, 0), #ffcf3f 55%, #fff);
 }
 
-/* Rule One: a shield bubble round the car. */
+.fx-sparks {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  pointer-events: none;
+}
+
+.fx-sparks i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe28a;
+  box-shadow: 0 0 4px #ffcf3f;
+  opacity: 0;
+}
+
+/* Rule One: a bubble of hexagons round the car, light sweeping across it. */
 .fx-shield {
   position: absolute;
   top: -10px;
@@ -486,25 +529,35 @@ button.board-side:focus-visible {
 }
 
 .fx-shield-fill {
-  fill: rgba(94, 224, 255, 0.13);
-  stroke: rgba(170, 240, 255, 0.85);
+  fill: rgba(94, 224, 255, 0.1);
+}
+
+.fx-shield-hex {
+  fill: none;
+  stroke: rgba(150, 235, 255, 0.28);
+  stroke-width: 0.7;
+}
+
+.fx-shield-rim {
+  fill: none;
+  stroke: rgba(170, 240, 255, 0.9);
   stroke-width: 1.5;
 }
 
 .fx-shield-shine {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.7);
+  stroke: rgba(255, 255, 255, 0.75);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-/* Freeze: frost over the car. */
+/* Freeze: frost over the car, icicles under it, crystals that glint. */
 .fx-frost {
   position: absolute;
   top: 0;
   left: calc(50% - 36px);
   width: 72px;
-  height: 44px;
+  height: 50px;
   pointer-events: none;
 }
 
@@ -514,29 +567,36 @@ button.board-side:focus-visible {
   stroke-width: 1;
 }
 
+.fx-frost-icicles {
+  fill: rgba(215, 242, 255, 0.85);
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
 .fx-frost-crystal {
   fill: none;
   stroke: #fff;
   stroke-width: 1.2;
   stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-/* Spike: studs on the wheels. */
-.fx-spikes {
+/* The hits, only while they land: a star, the glove, the boot, the wind, the magnet, the swap. */
+.fx-pow,
+.fx-glove,
+.fx-kick,
+.fx-twister,
+.fx-magnet,
+.fx-swap {
   position: absolute;
-  bottom: -4px;
-  left: calc(50% - 36px);
-  width: 72px;
-  height: 12px;
-  fill: none;
-  stroke: #dfe7ff;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* A hit landing, and Tornado's wind: only while they land. */
 .fx-pow {
-  position: absolute;
+  z-index: 3;
   top: -8px;
   left: calc(50% - 17px);
   width: 34px;
@@ -544,41 +604,173 @@ button.board-side:focus-visible {
   fill: #ffcf3f;
   stroke: #1a1200;
   stroke-width: 1.5;
-  opacity: 0;
-  pointer-events: none;
 }
 
-.fx-swirl {
-  position: absolute;
-  top: -4px;
-  left: calc(50% - 45px);
-  width: 90px;
-  height: 56px;
+.fx-pow-core {
+  fill: #fff6d4;
+  stroke: none;
+}
+
+/* The glove and the boot come in from the middle of the board: ahead of the car they hit. */
+.fx-glove {
+  z-index: 2;
+  top: 6px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 26px;
+}
+
+.fx-glove-cuff {
+  fill: #f4f6ff;
+  stroke: #1a0f12;
+  stroke-width: 1.6;
+}
+
+.fx-glove-mitt {
+  fill: #e53945;
+  stroke: #1a0f12;
+  stroke-width: 1.6;
+}
+
+.fx-glove-shine {
   fill: none;
-  stroke: rgba(220, 240, 255, 0.85);
+  stroke: #ff9aa2;
   stroke-width: 2;
   stroke-linecap: round;
-  opacity: 0;
+}
+
+.fx-glove-crease {
+  fill: none;
+  stroke: #1a0f12;
+  stroke-width: 1.3;
+}
+
+.fx-kick {
+  z-index: 2;
+  top: 2px;
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 0 3px rgba(255, 236, 200, 0.7));
+}
+
+.fx-kick-boot {
+  fill: #d08a45;
+  stroke: #1a0f08;
+  stroke-width: 1.6;
+}
+
+.fx-kick-sole {
+  fill: #2a1a0e;
+  stroke: #1a0f08;
+  stroke-width: 1.4;
+}
+
+.fx-kick-laces {
+  fill: none;
+  stroke: #ffe1b0;
+  stroke-width: 1.4;
+}
+
+.fx-twister {
+  top: -14px;
+  left: calc(50% - 35px);
+  width: 70px;
+  height: 60px;
+}
+
+.fx-twister-body {
+  fill: rgba(205, 225, 255, 0.28);
+  stroke: rgba(235, 245, 255, 0.7);
+  stroke-width: 1;
+}
+
+.fx-twister-band {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fx-twister-bit {
+  fill: #c9d6f2;
+}
+
+.fx-magnet {
+  z-index: 2;
+  top: 4px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+/* The magnet sits ahead of the car it pulls, its poles facing it, the field between. */
+.board-car[data-team='blue'] .fx-magnet {
+  flex-direction: row-reverse;
+}
+
+.fx-magnet-shoe {
+  width: 26px;
+  height: 26px;
+  transform: rotate(calc(var(--dir) * -90deg));
+}
+
+.board-car[data-team='blue'] .fx-magnet-field {
+  transform: scaleX(-1);
+}
+
+.fx-magnet-body {
+  fill: #e53945;
+  stroke: #1a0f12;
+  stroke-width: 1.6;
+}
+
+.fx-magnet-tip {
+  fill: #dfe6f5;
+  stroke: #1a0f12;
+  stroke-width: 1.4;
+}
+
+.fx-magnet-field {
+  width: 14px;
+  height: 20px;
+  fill: none;
+  stroke: rgba(255, 210, 120, 0.9);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.fx-swap {
+  top: -16px;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--hud-cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A trick's dust: puffs kicked up as the car leaves the ground and as it lands. */
+.trick-dust {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
   pointer-events: none;
 }
 
-/* The trick's name, over your car. */
-.trick-name {
+.trick-dust i {
   position: absolute;
-  top: -20px;
-  left: 50%;
-  z-index: 2;
-  padding: 2px 8px;
-  border: 1px solid rgba(94, 224, 255, 0.55);
-  border-radius: 999px;
-  background: rgba(8, 18, 46, 0.9);
-  color: var(--hud-cyan);
-  font: italic 900 11px/1.3 var(--display);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  bottom: 0;
+  width: 12px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(210, 220, 245, 0.55), rgba(210, 220, 245, 0));
   opacity: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
 }
 
 /* ---- The lead-change flash ---------------------------------------------- */
@@ -641,45 +833,100 @@ button.board-side:focus-visible {
     animation: fx-launch 900ms cubic-bezier(0.3, 0.8, 0.3, 1) both;
   }
 
-  .fx-pad[data-landing],
-  .fx-spikes[data-landing] {
+  .fx-thrust {
+    animation: fx-thrust 140ms ease-in-out infinite alternate;
+  }
+
+  .fx-thrust:last-child {
+    animation-delay: -70ms;
+  }
+
+  .fx-pad[data-landing] {
     animation: fx-fade-in 500ms ease both;
+  }
+
+  .fx-pad i {
+    animation: fx-ring 2400ms ease-out infinite;
+  }
+
+  .fx-pad i:last-child {
+    animation-delay: 1200ms;
   }
 
   .fx-flare {
     animation: fx-flare 900ms ease-out both;
   }
 
+  .fx-sparks i {
+    animation: fx-spark 700ms ease-out both;
+  }
+
+  .board-car[data-team='orange'] .fx-sparks {
+    transform: scaleX(-1);
+  }
+
   .fx-shield[data-landing] {
     animation: fx-shield-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .fx-shield-sweep {
+    animation: fx-sweep 3200ms ease-in-out infinite;
   }
 
   .fx-frost[data-landing] {
     animation: fx-frost-in 800ms ease-out both;
   }
 
-  .fx-pow {
-    animation: fx-pow 900ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  .fx-frost-crystal {
+    animation: fx-glint 2600ms ease-in-out infinite;
   }
 
-  .fx-swirl {
-    animation: fx-swirl 1100ms ease-out both;
+  .fx-pow {
+    animation: fx-pow 900ms 180ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+
+  .fx-glove {
+    animation: fx-glove 700ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
+  }
+
+  .fx-kick {
+    animation: fx-kick 800ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
+  }
+
+  .fx-twister {
+    animation: fx-twister-on 1300ms ease-out both;
+  }
+
+  .fx-twister-band {
+    animation: fx-band 380ms ease-in-out infinite alternate;
+  }
+
+  .fx-magnet {
+    animation: fx-magnet 1100ms ease-out both;
+  }
+
+  .fx-magnet-field {
+    animation: fx-field 320ms ease-in-out infinite alternate;
+  }
+
+  .fx-swap {
+    animation: fx-swap 1000ms ease-in-out both;
   }
 
   .board-fx[data-motion='punched'] {
-    animation: fx-punched 700ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    animation: fx-punched 800ms 150ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
 
   .board-fx[data-motion='kicked'] {
-    animation: fx-kicked 900ms cubic-bezier(0.3, 0.8, 0.3, 1);
+    animation: fx-kicked 900ms 200ms cubic-bezier(0.3, 0.8, 0.3, 1) both;
   }
 
   .board-fx[data-motion='twister'] {
-    animation: fx-twister 1100ms ease-in-out;
+    animation: fx-twister 1200ms ease-in-out;
   }
 
   .board-fx[data-motion='pulled'] {
-    animation: fx-pulled 900ms ease-in-out;
+    animation: fx-pulled 1000ms ease-in-out;
   }
 
   .board-fx[data-motion='swapped'] {
@@ -699,8 +946,24 @@ button.board-side:focus-visible {
     animation: fx-settle 600ms ease-out;
   }
 
-  .trick-name {
-    animation: trick-name 1400ms ease both;
+  .trick-dust i:nth-child(1) {
+    left: -30px;
+    animation: dust-left 600ms ease-out both;
+  }
+
+  .trick-dust i:nth-child(2) {
+    left: 18px;
+    animation: dust-right 600ms ease-out both;
+  }
+
+  .trick-dust i:nth-child(3) {
+    left: -30px;
+    animation: dust-left 600ms 620ms ease-out both;
+  }
+
+  .trick-dust i:nth-child(4) {
+    left: 18px;
+    animation: dust-right 600ms 620ms ease-out both;
   }
 
   .lead-flash {
@@ -927,20 +1190,6 @@ button.board-side:focus-visible {
   }
 }
 
-@keyframes fx-swirl {
-  0% {
-    opacity: 0;
-    transform: rotate(0) scale(0.6);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(540deg) scale(1.1);
-  }
-}
-
 @keyframes fx-punched {
   0% {
     transform: none;
@@ -1038,25 +1287,6 @@ button.board-side:focus-visible {
   }
   40% {
     transform: scale(1.08);
-  }
-}
-
-@keyframes trick-name {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 6px) scale(0.8);
-  }
-  15% {
-    opacity: 1;
-    transform: translate(-50%, -2px) scale(1);
-  }
-  75% {
-    opacity: 1;
-    transform: translate(-50%, -2px) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -10px) scale(1);
   }
 }
 
@@ -1545,5 +1775,193 @@ button.board-side:focus-visible {
   }
   85% {
     transform: scale(0.97, 1.04);
+  }
+}
+
+@keyframes fx-thrust {
+  from {
+    opacity: 0.75;
+    transform: scaleY(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.12);
+  }
+}
+
+@keyframes fx-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes fx-spark {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--sx), var(--sy)) scale(0.4);
+  }
+}
+
+@keyframes fx-sweep {
+  0%,
+  55% {
+    transform: skewX(-20deg) translateX(0);
+  }
+  100% {
+    transform: skewX(-20deg) translateX(160px);
+  }
+}
+
+@keyframes fx-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.35) rotate(20deg);
+  }
+}
+
+@keyframes fx-glove {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 70px)) scaleX(calc(var(--dir) * -1));
+  }
+  20% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(calc(var(--dir) * 18px)) scaleX(calc(var(--dir) * -1)) scale(1.1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(calc(var(--dir) * 34px)) scaleX(calc(var(--dir) * -1));
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 60px)) scaleX(calc(var(--dir) * -1));
+  }
+}
+
+@keyframes fx-kick {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--dir) * 46px), -18px) scaleX(calc(var(--dir) * -1)) rotate(calc(var(--dir) * 40deg));
+  }
+  25% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--dir) * 16px), 4px) scaleX(calc(var(--dir) * -1)) rotate(calc(var(--dir) * -12deg));
+  }
+  70% {
+    opacity: 1;
+    transform: translate(calc(var(--dir) * 26px), -2px) scaleX(calc(var(--dir) * -1)) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dir) * 40px), -10px) scaleX(calc(var(--dir) * -1));
+  }
+}
+
+@keyframes fx-twister-on {
+  0% {
+    opacity: 0;
+    transform: scale(0.4, 0.2);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1, 1.3) translateY(-10px);
+  }
+}
+
+@keyframes fx-band {
+  from {
+    transform: translateX(-3px) scaleX(0.9);
+  }
+  to {
+    transform: translateX(3px) scaleX(1.05);
+  }
+}
+
+@keyframes fx-magnet {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 74px)) scale(0.6);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: translateX(calc(var(--dir) * 52px)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 58px)) scale(0.8);
+  }
+}
+
+@keyframes fx-field {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fx-swap {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-120deg);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2) rotate(180deg);
+  }
+}
+
+@keyframes dust-left {
+  0% {
+    opacity: 0.8;
+    transform: translateX(0) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-12px, -4px) scale(1.5);
+  }
+}
+
+@keyframes dust-right {
+  0% {
+    opacity: 0.8;
+    transform: translateX(0) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -4px) scale(1.5);
   }
 }

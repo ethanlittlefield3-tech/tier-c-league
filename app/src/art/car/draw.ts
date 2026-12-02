@@ -729,7 +729,17 @@ export function drawBoost(parts: Partial<CarParts>, options: { team?: 'blue' | '
  * always team blue, your opponent's orange. `bare` leaves out the boost and
  * the shadow, for small icons.
  */
-export function drawCar(parts: Partial<CarParts>, options: { team?: 'blue' | 'orange'; bare?: boolean; title?: string; stickers?: readonly string[]; rank?: string } = {}): string {
+/** Rumble's Spike: studs round a wheel, pointing out. */
+function spikes(cx: number, cy: number, r: number): string {
+  const points = Array.from({ length: 10 }, (_, index) => {
+    const angle = (index / 10) * Math.PI * 2;
+    const tip = (radius: number, turn: number) => `${n(cx + Math.cos(angle + turn) * radius)} ${n(cy + Math.sin(angle + turn) * radius)}`;
+    return `M${tip(r - 0.5, -0.16)}L${tip(r + 4.2, 0)}L${tip(r - 0.5, 0.16)}Z`;
+  });
+  return `<path d="${points.join('')}" fill="#e6ecff" stroke="${INK}" stroke-width="0.9" stroke-linejoin="round"/>`;
+}
+
+export function drawCar(parts: Partial<CarParts>, options: { team?: 'blue' | 'orange'; bare?: boolean; title?: string; stickers?: readonly string[]; rank?: string; spikes?: boolean } = {}): string {
   counter += 1;
   const id = `car${counter}`;
   const car = { ...STARTER_CAR, ...parts };
@@ -756,7 +766,7 @@ export function drawCar(parts: Partial<CarParts>, options: { team?: 'blue' | 'or
     options.bare ? '' : boost(car.boost, body.exhaust, team, id),
     options.bare ? '' : trailStyle(car.trail, trailColor(car.boost, team), body.exhaust),
     body.under ?? '',
-    `<path d="${body.shape}" fill="url(#${id}-paint)"/>`,
+    `<path class="car-paint" d="${body.shape}" fill="url(#${id}-paint)"/>`,
     `<g clip-path="url(#${id}-clip)">`,
     finishOverlay(paint, body),
     car.paint2 !== 'none' ? accent(id, car.paint2, Array.isArray(car.accents) ? car.accents : ['lower'], body, bottom, width) : '',
@@ -764,7 +774,7 @@ export function drawCar(parts: Partial<CarParts>, options: { team?: 'blue' | 'or
     body.inner ?? '',
     body.novelty ? '' : bodyDetail(body, bottom),
     `<rect x="-10" y="${bottom - 22}" width="${width + 20}" height="30" fill="#000000" opacity="0.22"/>`,
-    `<g filter="url(#${id}-shade)">${decalArt}</g>`,
+    `<g class="car-decal" filter="url(#${id}-shade)">${decalArt}</g>`,
     ...(options.stickers ?? []).map((kind, at) => sticker(kind, at, body.band)),
     '</g>',
     ...body.glass.map((glass) => `<path d="${glass}" fill="url(#${id}-glass)" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`),
@@ -772,8 +782,8 @@ export function drawCar(parts: Partial<CarParts>, options: { team?: 'blue' | 'or
     `<path d="${body.shape}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`,
     body.extra ?? '',
     `<circle cx="${body.light[0]}" cy="${body.light[1]}" r="3" fill="#fff6c9" stroke="${INK}" stroke-width="1"/>`,
-    ...body.wheels.map(([x, y, r]) => wheel(car.wheels, x, y, r, id)),
-    car.topper !== 'none' ? `<ellipse cx="${body.roof[0]}" cy="${n(body.roof[1] + 0.5)}" rx="7" ry="1.8" fill="${INK}" opacity="0.55"/><g filter="url(#${id}-shade)">${topper(car.topper, body.roof)}</g>` : '',
+    ...body.wheels.map(([x, y, r]) => `<g class="car-wheel">${options.spikes ? spikes(x, y, r) : ''}${wheel(car.wheels, x, y, r, id)}</g>`),
+    car.topper !== 'none' ? `<g class="car-topper"><ellipse cx="${body.roof[0]}" cy="${n(body.roof[1] + 0.5)}" rx="7" ry="1.8" fill="${INK}" opacity="0.55"/><g filter="url(#${id}-shade)">${topper(car.topper, body.roof)}</g></g>` : '',
     '</svg>',
   ].join('');
 }

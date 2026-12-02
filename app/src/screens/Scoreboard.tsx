@@ -110,54 +110,144 @@ function useArrivals(fx: readonly CarFx[], key: string | null | undefined): Read
   return arriving;
 }
 
-/** Rule One's shield: a bubble round the car. */
-const Shield = (props: { landing?: true }) => (
-  <svg class="fx-shield" viewBox="0 0 100 64" aria-hidden="true" data-landing={props.landing}>
-    <ellipse cx="50" cy="32" rx="47" ry="29" class="fx-shield-fill" />
-    <path d="M 18 18 Q 34 6 56 6" class="fx-shield-shine" />
-  </svg>
-);
+/** Rule One's shield: a bubble of hexagons round the car, with light sweeping across it. */
+const Shield = (props: { landing?: true; team: string }) => {
+  const id = `shield-${props.team}`;
+  return (
+    <svg class="fx-shield" viewBox="0 0 100 64" aria-hidden="true" data-landing={props.landing}>
+      <defs>
+        <pattern id={`${id}-hex`} width="9" height="15.6" patternUnits="userSpaceOnUse">
+          <path d="M4.5 0 L9 2.6 V7.8 L4.5 10.4 L0 7.8 V2.6 Z M4.5 10.4 V15.6" class="fx-shield-hex" />
+        </pattern>
+        <clipPath id={`${id}-clip`}>
+          <ellipse cx="50" cy="32" rx="47" ry="29" />
+        </clipPath>
+        <linearGradient id={`${id}-sweep`} x1="0" x2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="50" cy="32" rx="47" ry="29" class="fx-shield-fill" />
+      <g clip-path={`url(#${id}-clip)`}>
+        <rect x="0" y="0" width="100" height="64" fill={`url(#${id}-hex)`} />
+        <rect class="fx-shield-sweep" x="-30" y="-10" width="28" height="84" fill={`url(#${id}-sweep)`} transform="skewX(-20)" />
+      </g>
+      <ellipse cx="50" cy="32" rx="47" ry="29" class="fx-shield-rim" />
+      <path d="M 16 20 Q 32 6 56 5" class="fx-shield-shine" />
+    </svg>
+  );
+};
 
-/** Freeze: frost over the car, with a few crystals. */
+/** Freeze: frost over the car, crystals that glint, and icicles off its underside. */
 const Frost = (props: { landing?: true }) => (
-  <svg class="fx-frost" viewBox="0 0 72 44" aria-hidden="true" data-landing={props.landing}>
-    <rect x="4" y="8" width="64" height="32" rx="12" class="fx-frost-fill" />
+  <svg class="fx-frost" viewBox="0 0 72 50" aria-hidden="true" data-landing={props.landing}>
+    <rect x="3" y="7" width="66" height="33" rx="12" class="fx-frost-fill" />
+    <path d="M10 40 L12.5 47 L15 40 M22 40 L24 45 L26 40 M37 40 L39.5 48 L42 40 M51 40 L53 44.5 L55 40 M60 40 L62 46 L64 40" class="fx-frost-icicles" />
     {(
       [
-        [16, 18, 4],
-        [36, 14, 5],
-        [56, 22, 4],
-        [26, 32, 3],
-        [48, 34, 3],
+        [15, 17, 4.5],
+        [35, 13, 5.5],
+        [56, 20, 4.5],
+        [25, 31, 3],
+        [47, 32, 3.5],
       ] as const
-    ).map(([x, y, r]) => (
-      <g class="fx-frost-crystal" transform={`translate(${x} ${y})`}>
-        <path d={`M ${-r} 0 H ${r} M 0 ${-r} V ${r} M ${-r * 0.7} ${-r * 0.7} L ${r * 0.7} ${r * 0.7} M ${-r * 0.7} ${r * 0.7} L ${r * 0.7} ${-r * 0.7}`} />
+    ).map(([x, y, r], index) => (
+      <g transform={`translate(${x} ${y})`}>
+        <path class="fx-frost-crystal" style={{ animationDelay: `${index * 0.45}s` }} d={`M ${-r} 0 H ${r} M 0 ${-r} V ${r} M ${-r * 0.7} ${-r * 0.7} L ${r * 0.7} ${r * 0.7} M ${-r * 0.7} ${r * 0.7} L ${r * 0.7} ${-r * 0.7}`} />
       </g>
     ))}
   </svg>
 );
 
-/** Spike: studs along the bottom of the wheels. */
-const Spikes = (props: { landing?: true }) => (
-  <svg class="fx-spikes" viewBox="0 0 72 12" aria-hidden="true" data-landing={props.landing}>
-    <path d="M 8 4 L 11 11 L 14 4 L 17 11 L 20 4 L 23 11 L 26 4 M 46 4 L 49 11 L 52 4 L 55 11 L 58 4 L 61 11 L 64 4" />
-  </svg>
+/** Aerial: two thrusters firing under the car. */
+const Thrusters = () => (
+  <span class="fx-thrusters" aria-hidden="true">
+    {[0, 1].map(() => (
+      <svg class="fx-thrust" viewBox="0 0 12 22">
+        <path d="M1 0 H11 L6 22 Z" class="fx-thrust-outer" />
+        <path d="M3.5 0 H8.5 L6 13 Z" class="fx-thrust-inner" />
+      </svg>
+    ))}
+  </span>
 );
 
 /** A hit landing: a comic star. */
 const Pow = () => (
   <svg class="fx-pow" viewBox="0 0 40 40" aria-hidden="true">
     <path d="M20 2 L24 14 L37 10 L28 20 L38 29 L25 27 L22 39 L17 28 L5 33 L11 22 L2 13 L15 14 Z" />
+    <path d="M20 10 L22 17 L29 15 L24 20 L29 25 L22 24 L20 31 L18 24 L11 26 L15 20 L11 15 L18 17 Z" class="fx-pow-core" />
   </svg>
 );
 
-/** Tornado: wind wrapping the car. */
-const Swirl = () => (
-  <svg class="fx-swirl" viewBox="0 0 80 50" aria-hidden="true">
-    <path d="M 10 25 A 30 14 0 1 1 70 25" />
-    <path d="M 18 33 A 22 10 0 1 0 62 33" />
+/** Punch: a glove swinging in from your opponent's side. */
+const Glove = () => (
+  <svg class="fx-glove" viewBox="0 0 40 28" aria-hidden="true">
+    <rect x="0" y="7" width="9" height="14" rx="2" class="fx-glove-cuff" />
+    <path d="M8 7 Q8 2 14 2 H26 Q37 2 37 13 Q37 25 25 25 H14 Q8 25 8 20 Z" class="fx-glove-mitt" />
+    <path d="M15 6 Q22 3.5 30 6" class="fx-glove-shine" />
+    <path d="M27 15 Q23 19 17 17" class="fx-glove-crease" />
   </svg>
+);
+
+/** Boot: a boot kicking in. */
+const Kick = () => (
+  <svg class="fx-kick" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M13 2 H25 V20 Q25 24 30 25 L35 26.5 Q39 27.5 39 32 V33 H8 V22 Q8 19.5 10 17.5 L13 14 Z" class="fx-kick-boot" />
+    <rect x="7" y="32.5" width="33" height="5" rx="1.6" class="fx-kick-sole" />
+    <path d="M13 8 H25 M13 13 H25" class="fx-kick-laces" />
+  </svg>
+);
+
+/** Tornado: a funnel of wind with bits caught in it. */
+const Twister = () => (
+  <svg class="fx-twister" viewBox="0 0 70 60" aria-hidden="true">
+    <path d="M6 6 Q35 -2 64 6 Q58 22 46 30 Q40 42 37 56 Q33 42 26 30 Q12 22 6 6 Z" class="fx-twister-body" />
+    {[10, 20, 30, 40].map((y, index) => (
+      <ellipse class="fx-twister-band" cx="35" cy={y} rx={26 - index * 5.5} ry={3 - index * 0.4} style={{ animationDelay: `${index * -0.12}s` }} />
+    ))}
+    <circle class="fx-twister-bit" cx="12" cy="14" r="1.6" />
+    <circle class="fx-twister-bit" cx="56" cy="22" r="1.3" />
+    <rect class="fx-twister-bit" x="44" y="9" width="3" height="2" rx="0.6" />
+  </svg>
+);
+
+/** Magnet: a horseshoe magnet pulling the car in, its field pulsing. */
+const Magnet = () => (
+  <span class="fx-magnet" aria-hidden="true">
+    <svg class="fx-magnet-shoe" viewBox="0 0 40 40">
+      <path d="M8 4 H16 V22 Q16 28 22 28 Q28 28 28 22 V4 H36 V22 Q36 36 22 36 Q8 36 8 22 Z" class="fx-magnet-body" />
+      <rect x="8" y="4" width="8" height="6" class="fx-magnet-tip" />
+      <rect x="28" y="4" width="8" height="6" class="fx-magnet-tip" />
+    </svg>
+    <svg class="fx-magnet-field" viewBox="0 0 30 40">
+      <path d="M4 8 Q14 20 4 32 M12 4 Q26 20 12 36" />
+    </svg>
+  </span>
+);
+
+/** Swap: two arrows chasing each other. */
+const SwapArrows = () => (
+  <svg class="fx-swap" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M8 16 A13 13 0 0 1 31 12 M31 12 L31 5 M31 12 L24 12" />
+    <path d="M32 24 A13 13 0 0 1 9 28 M9 28 L9 35 M9 28 L16 28" />
+  </svg>
+);
+
+/** Full Boost landing: sparks thrown off the back of the car. */
+const Sparks = () => (
+  <span class="fx-sparks" aria-hidden="true">
+    {[
+      [-26, -10],
+      [-30, 2],
+      [-22, 10],
+      [-34, -4],
+      [-18, -14],
+      [-28, 12],
+    ].map(([x, y], index) => (
+      <i style={{ '--sx': `${x}px`, '--sy': `${y}px`, animationDelay: `${index * 40}ms` }} />
+    ))}
+  </span>
 );
 
 /**
@@ -178,33 +268,45 @@ function BoardCar(props: { side: BoardSide; team: 'blue' | 'orange'; item?: Rumb
   const trick = props.trick && !stillMotion() ? props.trick : null;
   return (
     <span class="board-car" data-team={props.team} data-fx={fx.filter((each) => LASTING.has(each)).join(' ') || undefined}>
+      {trick && (
+        <span class="trick-dust" key={`dust-${trick.n}`} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       <span class="board-trick" key={trick?.n ?? 0} data-trick={trick?.id}>
         <span class="board-fx" data-motion={motionOf(arriving) ?? undefined}>
           <span class="fx-ground" aria-hidden="true" />
-          {on('fullBoost') && <span class="fx-pad" aria-hidden="true" data-landing={landing('fullBoost')} />}
+          {on('fullBoost') && (
+            <span class="fx-pad" aria-hidden="true" data-landing={landing('fullBoost')}>
+              <i />
+              <i />
+            </span>
+          )}
           {arriving.has('fullBoost') && <span class="fx-flare" aria-hidden="true" />}
+          {arriving.has('fullBoost') && <Sparks />}
           <span class="board-lift" data-landing={landing('aerial')}>
+            {on('aerial') && <Thrusters />}
             <span class="board-flame" aria-hidden="true" data-boost={car.boost} data-trail={car.trail} style={{ transform: `scaleX(${level.toFixed(2)})`, opacity: level > 0 ? 1 : 0 }} dangerouslySetInnerHTML={{ __html: flame }} />
-            <CarArt parts={props.side.car} stickers={props.side.stickers} team={props.team} bare class="board-car-art" />
-            {on('aerial') && <span class="fx-air" aria-hidden="true" />}
-            {on('spikes') && <Spikes landing={landing('spikes')} />}
+            <CarArt parts={props.side.car} stickers={props.side.stickers} team={props.team} bare class="board-car-art" spikes={on('spikes')} />
             {on('frozen') && <Frost landing={landing('frozen')} />}
-            {on('ruleOne') && <Shield landing={landing('ruleOne')} />}
+            {on('ruleOne') && <Shield landing={landing('ruleOne')} team={props.team} />}
             {props.item && (
               <span class="board-item" title={RUMBLE_NAMES[props.item]}>
                 <ItemIcon item={props.item} />
               </span>
             )}
           </span>
+          {arriving.has('punched') && <Glove />}
+          {arriving.has('kicked') && <Kick />}
           {(arriving.has('punched') || arriving.has('kicked')) && <Pow />}
-          {arriving.has('twister') && <Swirl />}
+          {arriving.has('twister') && <Twister />}
+          {arriving.has('pulled') && <Magnet />}
+          {arriving.has('swapped') && <SwapArrows />}
         </span>
       </span>
-      {trick && (
-        <span class="trick-name" key={`name-${trick.n}`} aria-hidden="true">
-          {trick.name}
-        </span>
-      )}
     </span>
   );
 }

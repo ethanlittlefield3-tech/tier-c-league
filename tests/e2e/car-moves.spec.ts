@@ -26,7 +26,7 @@ async function onBoard(page: Page, request: APIRequestContext) {
 }
 
 test.describe('Game Day: the cars move', () => {
-  test("Each quarter your dial gains plays a trick on your car, named over it: a different one for each quarter, in the day's own order", async ({ page, request }) => {
+  test("Each quarter your dial gains plays a trick on your car, with dust as it goes: a different one for each quarter, in the day's own order", async ({ page, request }) => {
     const { me, season } = await onBoard(page, request);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const mine = page.locator('.week-me');
@@ -34,17 +34,16 @@ test.describe('Game Day: the cars move', () => {
     await goal(page, 'mind').click();
     const first = trickFor(me, season.today, 1);
     await expect(mine.locator('.board-trick')).toHaveAttribute('data-trick', first.id);
-    await expect(mine.locator('.trick-name')).toHaveText(first.name);
+    await expect(mine.locator('.trick-dust')).toHaveCount(1);
 
     await goal(page, 'body').click();
     const second = trickFor(me, season.today, 2);
     expect(second.id).not.toBe(first.id);
     await expect(mine.locator('.board-trick')).toHaveAttribute('data-trick', second.id);
-    await expect(mine.locator('.trick-name')).toHaveText(second.name);
 
     // A goal taken back plays nothing; your opponent's car never does your tricks.
     await goal(page, 'body').click();
-    await expect(mine.locator('.trick-name')).toHaveText(second.name);
+    await expect(mine.locator('.board-trick')).toHaveAttribute('data-trick', second.id);
     await expect(page.locator('.week-them .board-trick[data-trick]')).toHaveCount(0);
 
     // With reduced motion asked for, the car stays still.

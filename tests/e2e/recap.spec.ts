@@ -69,7 +69,7 @@ test.describe('The weekly recap', () => {
     await expect(banner).toBeHidden();
     await tab(page, 'Feed').click();
     await tab(page, 'Game Day').click();
-    await expect(page.getByRole('heading', { name: 'Week 2' }).or(page.locator('.today'))).toBeVisible();
+    await expect(page.locator('.today')).toBeVisible();
     await expect(banner).toBeHidden();
   });
 });
