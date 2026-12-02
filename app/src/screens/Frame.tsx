@@ -169,6 +169,16 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
   const [picksOpen, setPicksOpen] = useState(false);
   const [backFromProfile, setBackFromProfile] = useState(false);
   const meButton = useRef<HTMLButtonElement>(null);
+  // Which way the page slides in: from the side of the tab you tapped (the commish's request, 2026-12-02).
+  const order = Math.max(
+    0,
+    TABS.findIndex((info) => info.id === tab),
+  );
+  const lastOrder = useRef(order);
+  const slide = order === lastOrder.current ? 'none' : order > lastOrder.current ? 'next' : 'back';
+  useEffect(() => {
+    lastOrder.current = order;
+  }, [order]);
   const online = useOnline();
   // A rank change since this phone last showed one plays its scene as the app
   // opens: decided on the server's answer, not the phone's own older copy.
@@ -288,7 +298,7 @@ export function Frame(props: { me: Me; onRenamed: (me: Me) => void; onSignedOut:
         </p>
       )}
       <PracticeStrip me={props.me} />
-      <main class="frame-body" key={tab}>
+      <main class="frame-body" key={tab} data-slide={slide}>
         {tab === 'today' ? (
           <Today me={props.me} onDraft={() => setDraftOpen(true)} onWheel={() => setWheelOpen(true)} onPicks={() => setPicksOpen(true)} />
         ) : tab === 'feed' ? (

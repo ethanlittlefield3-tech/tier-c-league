@@ -206,7 +206,7 @@
   position: relative;
   padding: 14px 16px 14px;
   border: 1px solid var(--tm-line);
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: linear-gradient(180deg, rgba(17, 30, 73, 0.9), rgba(8, 15, 40, 0.92));
 }
 

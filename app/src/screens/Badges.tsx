@@ -8,8 +8,9 @@ const LATER: Record<NonNullable<Badge['later']>, string> = {
   playoffs: 'Comes with the playoffs',
 };
 
-function BadgeRow(props: { badge: Badge; earned: boolean }) {
+function BadgeRow(props: { badge: Badge; earned: boolean; progress?: readonly number[] | null }) {
   const { badge } = props;
+  const toward = !props.earned && props.progress && props.progress[1]! > 0 ? props.progress : null;
   return (
     <li class="badge-row" data-earned={props.earned} data-shame={badge.shame === true}>
       <span class="badge-medal" aria-hidden="true" />
@@ -17,8 +18,15 @@ function BadgeRow(props: { badge: Badge; earned: boolean }) {
         <span class="badge-name">
           {badge.name}
           {badge.shame && <span class="badge-shame">Shame</span>}
+          {toward && <span class="badge-count">{`${toward[0]}/${toward[1]}`}</span>}
         </span>
         <span class="badge-how">{badge.later && !props.earned ? `${badge.how}. ${LATER[badge.later]}.` : `${badge.how}.`}</span>
+        {/* How far along: a hairline, so it takes no room (the commish's request, 2026-12-02). */}
+        {toward && (
+          <span class="badge-progress" role="img" aria-label={`${toward[0]} of ${toward[1]}`}>
+            <span style={{ transform: `scaleX(${(toward[0]! / toward[1]!).toFixed(3)})` }} />
+          </span>
+        )}
         <span class="badge-unlocks">Unlocks {andList(badge.unlocks.map((part) => part.name))}</span>
       </span>
     </li>
@@ -30,7 +38,7 @@ function BadgeRow(props: { badge: Badge; earned: boolean }) {
  * have earned, and what each unlocks for your car. The rest are listed
  * underneath, so everyone knows how to earn them.
  */
-export function BadgesPanel(props: { earned: Record<string, unknown> }) {
+export function BadgesPanel(props: { earned: Record<string, unknown>; progress?: Record<string, readonly number[]> }) {
   const mine = BADGES.filter((badge) => props.earned[badge.id] !== undefined);
   const rest = BADGES.filter((badge) => props.earned[badge.id] === undefined);
   const groups = Object.keys(BADGE_GROUPS) as BadgeGroup[];
@@ -56,7 +64,7 @@ export function BadgesPanel(props: { earned: Record<string, unknown> }) {
               <h3 class="badge-group">{BADGE_GROUPS[group]}</h3>
               <ul class="badge-list">
                 {these.map((badge) => (
-                  <BadgeRow key={badge.id} badge={badge} earned={false} />
+                  <BadgeRow key={badge.id} badge={badge} earned={false} progress={props.progress?.[badge.id]} />
                 ))}
               </ul>
             </div>

@@ -18,6 +18,14 @@
   /* The heads-up display look Telemetry started: cyan hairlines and corner brackets. */
   --hud-cyan: #5ee0ff;
   --hud-line: rgba(94, 224, 255, 0.18);
+  /* The slim look across the app (the commish's request, 2026-12-02): one card
+     shape, one title style (the game's heavy italic, set small and spaced like
+     Telemetry's labels) and one easing for everything that moves. */
+  --card-radius: 16px;
+  --card-bg: linear-gradient(180deg, rgba(16, 29, 70, 0.94), rgba(9, 17, 44, 0.94));
+  --title-font: italic 900 15.5px/1.15 var(--display);
+  --title-spacing: 0.06em;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --display: 'Exo 2', 'Avenir Next Condensed', 'Arial Narrow', system-ui, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   color-scheme: dark;

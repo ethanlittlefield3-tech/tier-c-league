@@ -54,29 +54,57 @@
 /* ---- Buttons -------------------------------------------------------------- */
 
 .btn {
-  min-width: 220px;
-  min-height: 52px;
+  min-width: 200px;
+  min-height: 46px;
   box-sizing: border-box;
-  margin-top: 18px;
-  padding: 0 30px;
+  margin-top: 16px;
+  padding: 0 24px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #3fa0ff, var(--blue-deep));
   box-shadow:
-    0 0 24px rgba(31, 139, 255, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  font: italic 800 17px/1 var(--display);
-  letter-spacing: 0.12em;
+    0 6px 18px rgba(31, 139, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+  font: italic 800 15px/1 var(--display);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #ffffff;
   cursor: pointer;
 }
 
-/* The second choice on a screen: the same shape, drawn as an outline. */
+/* The second choice on a screen: the same shape, drawn as a hairline. */
 .btn-second {
   background: rgba(10, 19, 48, 0.92);
-  box-shadow: inset 0 0 0 2px rgba(159, 208, 255, 0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(94, 224, 255, 0.45);
   color: var(--ink);
+}
+
+/* Everything you press gives a little under your finger, and springs back. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .btn-quiet,
+  .feed-chip,
+  .frame-tab,
+  .garage-slot,
+  .garage-part,
+  .league-tabs button,
+  .match-poke-btn {
+    transition:
+      transform 160ms var(--ease),
+      box-shadow 200ms var(--ease),
+      background-color 200ms var(--ease),
+      opacity 200ms var(--ease);
+  }
+
+  .btn:not([disabled]):active,
+  .feed-chip:active,
+  .garage-slot:active,
+  .garage-part:active,
+  .league-tabs button:active,
+  .match-poke-btn:active {
+    transform: scale(0.97);
+  }
 }
 
 /* Lost points are red: so are the buttons that can't be undone. */
@@ -407,4 +435,32 @@
     transform: translateY(70%);
     opacity: 0;
   }
+}
+
+/* ---- Card titles ------------------------------------------------------------
+   The game's heavy italic, set small and spaced like Telemetry's labels, with
+   a cyan tick (the commish's request, 2026-12-02). Each screen sets the font
+   from --title-font; the tick is here. */
+
+.panel h2::before,
+.power h2::before,
+.match-rematch h2::before,
+.wheel-banner h2::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--hud-cyan);
+  transform: skewX(-14deg);
+  vertical-align: -0.08em;
+}
+
+.match-rematch h2::before {
+  background: var(--red);
+}
+
+.wheel-banner h2::before {
+  background: var(--orange);
 }

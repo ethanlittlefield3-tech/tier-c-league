@@ -3,15 +3,17 @@
    Full Boost orange, Rule One gold. */
 
 .power {
-  padding: 16px 14px 14px;
-  border-radius: 20px;
+  padding: 14px 14px 12px;
+  border-radius: var(--card-radius);
   border: 1px solid rgba(196, 216, 255, 0.14);
-  background: linear-gradient(180deg, rgba(17, 30, 73, 0.95), rgba(10, 19, 48, 0.95));
+  background: var(--card-bg);
 }
 
 .power h2 {
-  margin: 0 0 12px 2px;
-  font: italic 900 20px/1.1 var(--display);
+  margin: 0 0 10px 2px;
+  font: var(--title-font);
+  letter-spacing: var(--title-spacing);
+  text-transform: uppercase;
 }
 
 .power-grid {

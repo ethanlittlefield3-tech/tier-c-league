@@ -268,15 +268,17 @@
 /* A rematch: the side race the week after a loss. */
 .match-rematch {
   margin-top: 14px;
-  padding: 16px;
+  padding: 14px;
   border: 1px solid rgba(255, 90, 102, 0.35);
-  border-radius: 18px;
+  border-radius: var(--card-radius);
   background: linear-gradient(180deg, rgba(255, 90, 102, 0.14), rgba(17, 30, 73, 0.6));
 }
 
 .match-rematch h2 {
   margin: 0 0 6px;
-  font: italic 900 20px/1.1 var(--display);
+  font: var(--title-font);
+  letter-spacing: var(--title-spacing);
+  text-transform: uppercase;
 }
 
 .match-rematch .btn {

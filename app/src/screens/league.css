@@ -624,3 +624,117 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* ---- The standings, cleaner (the commish's request, 2026-12-02) -----------
+   One even row per player: place, rank emblem, car and name on one line, a
+   tie-break in small type under the name, then the numbers. The top three
+   places in gold, silver and bronze; your row with a blue edge. */
+
+.standings {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.standings th {
+  padding: 0 4px 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--hud-cyan);
+  opacity: 0.85;
+}
+
+.standings td {
+  padding: 7px 4px;
+  border-top: 1px solid var(--hud-line);
+  vertical-align: middle;
+}
+
+.standings-rank {
+  width: 20px;
+  font: italic 900 16px/1 var(--display);
+  color: var(--ink-soft);
+}
+
+.standings tr[data-place='1'] .standings-rank {
+  color: var(--gold);
+}
+
+.standings tr[data-place='2'] .standings-rank {
+  color: #d5dcef;
+}
+
+.standings tr[data-place='3'] .standings-rank {
+  color: #e0a36a;
+}
+
+.standings-points {
+  font: italic 900 17px/1 var(--display);
+}
+
+.standings tr[data-me='true'] td {
+  background: rgba(31, 139, 255, 0.12);
+}
+
+.standings tr[data-me='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+
+.standings-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.standings-line .standings-rank-badge {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.standings-line .standings-car {
+  flex: none;
+  width: 34px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.standings-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.standings-name-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.standings-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.standings-tie {
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+.standings-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}

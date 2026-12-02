@@ -1,3 +1,4 @@
+import { scoreline } from '../ui/score.ts';
 import { BeerMug, ScreenClock } from '../art/dayIcons.tsx';
 import { ItemIcon } from '../art/itemIcons.tsx';
 import { HOUSE, LANES, REMATCH_LAST_DAY, RUMBLE_NAMES, daysLeft, houseSide, isPairedMode, paceSoFar, rematchFor, weekPeriod, winMeter, type GroupMode, type Lane } from '@tcl/engine';
@@ -127,7 +128,7 @@ function Rematch(props: { me: Me; seasonId: string; week: number; period: string
     <section class="match-rematch" aria-labelledby="rematch-title">
       <h2 id="rematch-title">Rematch?</h2>
       <p class="panel-text">
-        {name} beat you {offer.against}–{offer.points} in Week {props.week - 1}. Challenge them to a side race this week, by Wednesday. {stakes}
+        {name} beat you {scoreline(offer.against, offer.points)} in Week {props.week - 1}. Challenge them to a side race this week, by Wednesday. {stakes}
       </p>
       {error && (
         <p class="field-error" role="alert">

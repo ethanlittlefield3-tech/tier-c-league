@@ -5,6 +5,7 @@
  * Shareable as one picture for the group chat. Pure, so it is tested apart
  * from the screen: the screen passes in the weeks, names and rank histories.
  */
+import { points, scoreline } from '../ui/score.ts';
 import { GROUP, HOUSE, LANES, MODE_NAMES, biggestLeak, isPairedMode, weekOdds, weekPeriod, type GroupMode, type HabitStats, type Lane, type WeekMode } from '@tcl/engine';
 
 /** How long the recap stays on Game Day after its week settles: Monday noon to Thursday noon. */
@@ -48,9 +49,6 @@ export interface Recap {
 
 const LANE_NAMES: Record<Lane, string> = { mind: 'Mind', body: 'Body', wildcard: 'Wildcard' };
 const tenth = (value: number) => Math.round(value * 10) / 10;
-const points = (value: number) => String(tenth(value)).replace('-', '−');
-/** `24–20`, or `24 to −5` when a side is below zero, so the dash and the minus don't run together. */
-const scoreline = (a: number, b: number) => `${points(a)}${a < 0 || b < 0 ? ' to ' : '–'}${points(b)}`;
 const joined = (names: readonly string[]) => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 const LEAK_WORDS: Record<keyof HabitStats['leaks'], { name: string; text: (points: string, lane?: Lane) => string }> = {

@@ -28,11 +28,12 @@ interface Row {
   tieBreak: 'headToHead' | 'beers' | 'perfectDays' | 'coinFlip' | null;
 }
 
+/** Why a player is ahead on level points, in a few words under their name. */
 const TIEBREAK: Record<string, string> = {
-  headToHead: 'ahead on head-to-head',
-  beers: 'ahead on fewer beers',
-  perfectDays: 'ahead on perfect days',
-  coinFlip: 'ahead on the sealed coin flip',
+  headToHead: 'Tie: head-to-head',
+  beers: 'Tie: fewer beers',
+  perfectDays: 'Tie: perfect days',
+  coinFlip: 'Tie: coin flip',
 };
 
 function Notice(props: { title: string; children: string }) {
@@ -61,9 +62,16 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
   const bracket = useDoc<{ champion?: string | null }>(seasonPath ? `${seasonPath}/playoffs/bracket` : null);
   const standings = useDoc<{ rows?: Row[] }>(seasonPath ? `${seasonPath}/standings/current` : null);
   const weeks = useAll<WeekDoc>(seasonPath ? `${seasonPath}/weeks` : null);
-  const players = useAll<{ displayName?: string; car?: Partial<CarParts>; rivals?: Record<string, Rival>; stickers?: Partial<Record<string, { until?: unknown }>>; rank?: Rank; rankHistory?: RankEntry[]; badges?: Record<string, unknown> }>(
-    `${leaguePath}/players`,
-  );
+  const players = useAll<{
+    displayName?: string;
+    car?: Partial<CarParts>;
+    rivals?: Record<string, Rival>;
+    stickers?: Partial<Record<string, { until?: unknown }>>;
+    rank?: Rank;
+    rankHistory?: RankEntry[];
+    badges?: Record<string, unknown>;
+    badgeProgress?: Record<string, [number, number]>;
+  }>(`${leaguePath}/players`);
   // The standings panel's tabs: the table, your badges, and your rank.
   const [view, setView] = useState<'standings' | 'badges' | 'rank'>('standings');
   const [card, setCard] = useState<string | null>(null);
@@ -115,6 +123,17 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
 
   return (
     <div class="league">
+      {/* The schedule first, then the standings (the commish's request, 2026-12-02). */}
+      <Schedule
+        weeks={weeks.docs}
+        currentPeriod={today.data?.period ?? null}
+        kickoff={season.data?.kickoff ?? null}
+        me={props.me.player}
+        name={name}
+        odds={(pair, week) => weekOdds(lookOf(pair.a)?.rankHistory, lookOf(pair.b)?.rankHistory, seasonId, week)}
+        live={liveScores}
+      />
+
       <section class="panel league-panel" aria-labelledby="standings-title">
         <h2 id="standings-title" class="sr-only">
           Standings
@@ -168,16 +187,22 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
                 </thead>
                 <tbody>
                   {rows.map((row) => (
-                    <tr data-me={row.player === props.me.player}>
+                    <tr data-me={row.player === props.me.player} data-place={row.rank <= 3 ? row.rank : undefined}>
                       <td class="standings-rank">{row.rank}</td>
                       <td class="standings-who">
-                        {lookOf(row.player)?.rank ? <RankBadge rank={lookOf(row.player)!.rank!} class="standings-rank-badge" /> : <span class="standings-rank-badge standings-unranked" aria-hidden="true" />}
-                        <CarArt parts={lookOf(row.player)?.car} stickers={lookOf(row.player)?.stickers} rank={lookOf(row.player)?.rank} bare class="standings-car" />
-                        <button type="button" class="standings-name" aria-label={`${name(row.player)}, ${lookOf(row.player)?.rank ? RANK_NAMES[lookOf(row.player)!.rank!] : 'unranked'}`} onClick={() => setCard(row.player)}>
-                          {name(row.player)}
-                        </button>
-                        {row.player === nemesis && skull}
-                        {row.tieBreak && <span class="standings-tie">{TIEBREAK[row.tieBreak]}</span>}
+                        <span class="standings-line">
+                          {lookOf(row.player)?.rank ? <RankBadge rank={lookOf(row.player)!.rank!} class="standings-rank-badge" /> : <span class="standings-rank-badge standings-unranked" aria-hidden="true" />}
+                          <CarArt parts={lookOf(row.player)?.car} stickers={lookOf(row.player)?.stickers} rank={lookOf(row.player)?.rank} bare class="standings-car" />
+                          <span class="standings-id">
+                            <span class="standings-name-line">
+                              <button type="button" class="standings-name" aria-label={`${name(row.player)}, ${lookOf(row.player)?.rank ? RANK_NAMES[lookOf(row.player)!.rank!] : 'unranked'}`} onClick={() => setCard(row.player)}>
+                                {name(row.player)}
+                              </button>
+                              {row.player === nemesis && skull}
+                            </span>
+                            {row.tieBreak && <span class="standings-tie">{TIEBREAK[row.tieBreak]}</span>}
+                          </span>
+                        </span>
                       </td>
                       <td class="num standings-points">
                         <Rolling value={row.seasonPoints} text={String(row.seasonPoints)} />
@@ -189,12 +214,12 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
                 </tbody>
               </table>
             )}
-            <p class="panel-text">Season Points are every point you score, plus 5 for a 1v1 win and 2 for a draw, and group play's bonuses.</p>
+            <p class="standings-note">Pts: every point scored, +5 a 1v1 win, +2 a draw, and group play's bonuses.</p>
           </div>
         )}
         {view === 'badges' && (
           <div role="tabpanel" id="league-view-badges" aria-labelledby="league-tab-badges">
-            <BadgesPanel earned={lookOf(props.me.player)?.badges ?? {}} />
+            <BadgesPanel earned={lookOf(props.me.player)?.badges ?? {}} progress={lookOf(props.me.player)?.badgeProgress} />
           </div>
         )}
         {view === 'rank' && (
@@ -203,16 +228,6 @@ export function League(props: { me: Me; onPlayer?: (player: string) => void }) {
           </div>
         )}
       </section>
-
-      <Schedule
-        weeks={weeks.docs}
-        currentPeriod={today.data?.period ?? null}
-        kickoff={season.data?.kickoff ?? null}
-        me={props.me.player}
-        name={name}
-        odds={(pair, week) => weekOdds(lookOf(pair.a)?.rankHistory, lookOf(pair.b)?.rankHistory, seasonId, week)}
-        live={liveScores}
-      />
 
       {seasonPath && <Playoffs league={props.me.league} seasonPath={seasonPath} me={props.me.player} name={name} banner={league.data?.banner ?? null} />}
 

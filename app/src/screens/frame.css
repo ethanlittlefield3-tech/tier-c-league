@@ -265,6 +265,29 @@
   .frame-body {
     animation: frame-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
+
+  /* A tab to the right slides in from the right; one to the left, from the left. */
+  .frame-body[data-slide='next'] {
+    animation: frame-in-next 300ms var(--ease) backwards;
+  }
+
+  .frame-body[data-slide='back'] {
+    animation: frame-in-back 300ms var(--ease) backwards;
+  }
+}
+
+@keyframes frame-in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+@keyframes frame-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
 }
 
 /* The resting state is the finished page: this only eases it in. */

@@ -3,8 +3,8 @@
    score: blue up, red down. */
 
 .week {
-  padding: 16px 14px;
-  border-radius: 20px;
+  padding: 14px;
+  border-radius: var(--card-radius);
   border: 1px solid rgba(196, 216, 255, 0.14);
   background: linear-gradient(180deg, rgba(17, 30, 73, 0.95), rgba(10, 19, 48, 0.95));
 }
