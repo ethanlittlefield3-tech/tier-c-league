@@ -375,3 +375,1175 @@ button.board-side:focus-visible {
 .board-side[data-house='true'] .board-points {
   color: var(--gold);
 }
+
+/* ---- The car's layers (the commish's request, 2026-12-02) ----------------
+   Outside in: the lead-change lurch (.board-car), the goal trick
+   (.board-trick), a power-up landing (.board-fx), then Aerial's lift
+   (.board-lift). Each moves on its own, so they can play together. --dir is
+   the way the car faces: you face right, your opponent left. */
+
+.board-car {
+  --dir: 1;
+  --rear: calc(50% - 24px);
+  --front: calc(50% + 24px);
+}
+
+.board-car[data-team='orange'] {
+  --dir: -1;
+  --rear: calc(50% + 24px);
+  --front: calc(50% - 24px);
+}
+
+.board-trick,
+.board-fx,
+.board-lift {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.board-trick {
+  transform-origin: 50% 70%;
+}
+
+/* ---- Power-ups on the car, all day ------------------------------------- */
+
+/* Aerial: the car rides a little off the ground, its shadow under it. */
+.board-car[data-fx~='aerial'] .board-lift {
+  transform: translateY(-6px);
+}
+
+.fx-ground {
+  position: absolute;
+  bottom: -3px;
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  opacity: 0;
+}
+
+.board-car[data-fx~='aerial'] .fx-ground {
+  opacity: 1;
+  transform: scaleX(0.7);
+}
+
+.fx-air {
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(220, 240, 255, 0.7) 0 8px, transparent 8px 14px);
+  opacity: 0.6;
+}
+
+/* Full Boost: a gold boost pad glowing under the car. */
+.fx-pad {
+  position: absolute;
+  bottom: -4px;
+  left: calc(50% - 36px);
+  width: 72px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 207, 63, 0.8), rgba(255, 207, 63, 0));
+}
+
+.fx-flare {
+  position: absolute;
+  top: 13px;
+  width: 78px;
+  height: 18px;
+  border-radius: 999px;
+  opacity: 0;
+}
+
+.board-car[data-team='blue'] .fx-flare {
+  right: calc(50% + 22px);
+  transform-origin: right center;
+  background: linear-gradient(90deg, rgba(255, 207, 63, 0), #ffcf3f 60%, #fff);
+}
+
+.board-car[data-team='orange'] .fx-flare {
+  left: calc(50% + 22px);
+  transform-origin: left center;
+  background: linear-gradient(270deg, rgba(255, 207, 63, 0), #ffcf3f 60%, #fff);
+}
+
+/* Rule One: a shield bubble round the car. */
+.fx-shield {
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 62px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fx-shield-fill {
+  fill: rgba(94, 224, 255, 0.13);
+  stroke: rgba(170, 240, 255, 0.85);
+  stroke-width: 1.5;
+}
+
+.fx-shield-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Freeze: frost over the car. */
+.fx-frost {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 36px);
+  width: 72px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.fx-frost-fill {
+  fill: rgba(180, 230, 255, 0.36);
+  stroke: rgba(225, 246, 255, 0.75);
+  stroke-width: 1;
+}
+
+.fx-frost-crystal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* Spike: studs on the wheels. */
+.fx-spikes {
+  position: absolute;
+  bottom: -4px;
+  left: calc(50% - 36px);
+  width: 72px;
+  height: 12px;
+  fill: none;
+  stroke: #dfe7ff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* A hit landing, and Tornado's wind: only while they land. */
+.fx-pow {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 34px;
+  fill: #ffcf3f;
+  stroke: #1a1200;
+  stroke-width: 1.5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fx-swirl {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 45px);
+  width: 90px;
+  height: 56px;
+  fill: none;
+  stroke: rgba(220, 240, 255, 0.85);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The trick's name, over your car. */
+.trick-name {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  z-index: 2;
+  padding: 2px 8px;
+  border: 1px solid rgba(94, 224, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(8, 18, 46, 0.9);
+  color: var(--hud-cyan);
+  font: italic 900 11px/1.3 var(--display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---- The lead-change flash ---------------------------------------------- */
+
+.week.board {
+  position: relative;
+}
+
+.lead-flash {
+  --flash: #3d9bff;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lead-flash[data-who='them'] {
+  --flash: #ff8a1e;
+}
+
+.lead-streak {
+  position: absolute;
+  top: calc(38% - 15px);
+  left: -10%;
+  width: 120%;
+  height: 30px;
+  background: linear-gradient(90deg, transparent, var(--flash) 30%, #fff 50%, var(--flash) 70%, transparent);
+  opacity: 0.85;
+}
+
+.lead-flash strong {
+  position: absolute;
+  top: calc(38% - 12px);
+  font: italic 900 22px/1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    0 0 16px var(--flash);
+  white-space: nowrap;
+}
+
+.meter-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  opacity: 0;
+}
+
+/* ---- The moves: transform and opacity only, never under reduced motion -- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-lift[data-landing] {
+    animation: fx-launch 900ms cubic-bezier(0.3, 0.8, 0.3, 1) both;
+  }
+
+  .fx-pad[data-landing],
+  .fx-spikes[data-landing] {
+    animation: fx-fade-in 500ms ease both;
+  }
+
+  .fx-flare {
+    animation: fx-flare 900ms ease-out both;
+  }
+
+  .fx-shield[data-landing] {
+    animation: fx-shield-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .fx-frost[data-landing] {
+    animation: fx-frost-in 800ms ease-out both;
+  }
+
+  .fx-pow {
+    animation: fx-pow 900ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+
+  .fx-swirl {
+    animation: fx-swirl 1100ms ease-out both;
+  }
+
+  .board-fx[data-motion='punched'] {
+    animation: fx-punched 700ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .board-fx[data-motion='kicked'] {
+    animation: fx-kicked 900ms cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .board-fx[data-motion='twister'] {
+    animation: fx-twister 1100ms ease-in-out;
+  }
+
+  .board-fx[data-motion='pulled'] {
+    animation: fx-pulled 900ms ease-in-out;
+  }
+
+  .board-fx[data-motion='swapped'] {
+    animation: fx-swapped 900ms ease-in-out;
+  }
+
+  .board-fx[data-motion='frozen'] {
+    animation: fx-shiver 700ms linear;
+  }
+
+  .board-fx[data-motion='fullBoost'] {
+    animation: fx-dash 800ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .board-fx[data-motion='ruleOne'],
+  .board-fx[data-motion='spikes'] {
+    animation: fx-settle 600ms ease-out;
+  }
+
+  .trick-name {
+    animation: trick-name 1400ms ease both;
+  }
+
+  .lead-flash {
+    animation: lead-flash 2400ms ease both;
+  }
+
+  .lead-streak {
+    animation: lead-streak 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  .lead-flash strong {
+    animation: lead-word 2400ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+
+  .meter-flash {
+    animation: meter-flash 1100ms 300ms ease both;
+  }
+
+  .board[data-lead-flash='me'] .week-me .board-car,
+  .board[data-lead-flash='them'] .week-them .board-car {
+    animation: lead-lurch 700ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  /* Each trick (app/src/today/tricks.ts). */
+  .board-trick[data-trick] {
+    animation-duration: 950ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  .board-trick[data-trick='hop'] {
+    animation-name: trick-hop;
+  }
+
+  .board-trick[data-trick='backflip'] {
+    animation-name: trick-backflip;
+  }
+
+  .board-trick[data-trick='frontflip'] {
+    animation-name: trick-frontflip;
+  }
+
+  .board-trick[data-trick='barrelRoll'] {
+    animation-name: trick-barrel-roll;
+  }
+
+  .board-trick[data-trick='wheelie'] {
+    transform-origin: var(--rear) 92%;
+    animation-name: trick-wheelie;
+    animation-duration: 1200ms;
+  }
+
+  .board-trick[data-trick='noseStand'] {
+    transform-origin: var(--front) 92%;
+    animation-name: trick-nose-stand;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='spinAround'] {
+    animation-name: trick-spin-around;
+  }
+
+  .board-trick[data-trick='dash'] {
+    animation-name: trick-dash;
+  }
+
+  .board-trick[data-trick='bounce'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-bounce;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='rev'] {
+    animation-name: trick-rev;
+    animation-duration: 1100ms;
+    animation-timing-function: linear;
+  }
+
+  .board-trick[data-trick='bunnyHops'] {
+    animation-name: trick-bunny-hops;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='lowrider'] {
+    animation-name: trick-lowrider;
+    animation-duration: 1200ms;
+  }
+
+  .board-trick[data-trick='doubleJump'] {
+    animation-name: trick-double-jump;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='corkscrew'] {
+    animation-name: trick-corkscrew;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='moonwalk'] {
+    animation-name: trick-moonwalk;
+    animation-duration: 1300ms;
+    animation-timing-function: steps(1, end);
+  }
+
+  .board-trick[data-trick='airSpin'] {
+    animation-name: trick-air-spin;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='drift'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-drift;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='rock'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-rock;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='pancake'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-pancake;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='blink'] {
+    animation-name: trick-blink;
+    animation-duration: 1100ms;
+  }
+
+  .board-trick[data-trick='hover'] {
+    animation-name: trick-hover;
+    animation-duration: 1300ms;
+  }
+
+  .board-trick[data-trick='kickflip'] {
+    animation-name: trick-kickflip;
+    animation-duration: 800ms;
+  }
+
+  .board-trick[data-trick='jelly'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-jelly;
+    animation-duration: 900ms;
+    animation-timing-function: ease-out;
+  }
+
+  .board-trick[data-trick='popUp'] {
+    transform-origin: 50% 100%;
+    animation-name: trick-pop-up;
+    animation-duration: 1000ms;
+  }
+}
+
+/* The resting state is the car on the board: these only play over it. */
+@keyframes fx-launch {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-26px) rotate(calc(var(--dir) * -8deg));
+  }
+  70% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fx-fade-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+}
+
+@keyframes fx-flare {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleX(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.6);
+  }
+}
+
+@keyframes fx-shield-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes fx-frost-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes fx-pow {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.25) rotate(8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes fx-swirl {
+  0% {
+    opacity: 0;
+    transform: rotate(0) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(540deg) scale(1.1);
+  }
+}
+
+@keyframes fx-punched {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(calc(var(--dir) * -12px)) rotate(calc(var(--dir) * -10deg));
+  }
+  55% {
+    transform: translateX(calc(var(--dir) * -4px)) rotate(calc(var(--dir) * 3deg));
+  }
+}
+
+@keyframes fx-kicked {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-16px) rotate(calc(var(--dir) * -16deg));
+  }
+  60% {
+    transform: translateY(0) rotate(calc(var(--dir) * 4deg));
+  }
+  80% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes fx-twister {
+  0% {
+    transform: perspective(240px) rotateY(0);
+  }
+  80% {
+    transform: perspective(240px) translateY(-6px) rotateY(720deg);
+  }
+  100% {
+    transform: perspective(240px) rotateY(720deg);
+  }
+}
+
+@keyframes fx-pulled {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateX(calc(var(--dir) * 14px)) skewX(calc(var(--dir) * -8deg));
+  }
+}
+
+@keyframes fx-swapped {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateX(calc(var(--dir) * 24px)) scale(0.85);
+    opacity: 0.6;
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * 24px)) scale(0.85);
+    opacity: 0.6;
+  }
+}
+
+@keyframes fx-shiver {
+  0%,
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(-1.5px);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes fx-dash {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(calc(var(--dir) * -4px));
+  }
+  45% {
+    transform: translateX(calc(var(--dir) * 16px));
+  }
+}
+
+@keyframes fx-settle {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes trick-name {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.8);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(1);
+  }
+}
+
+@keyframes lead-flash {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lead-streak {
+  from {
+    transform: translateX(-110%) skewX(-24deg);
+  }
+  to {
+    transform: translateX(0) skewX(-24deg);
+  }
+}
+
+@keyframes lead-word {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes meter-flash {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes lead-lurch {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(calc(var(--dir) * -5px));
+  }
+  55% {
+    transform: translateX(calc(var(--dir) * 12px));
+  }
+}
+
+@keyframes trick-hop {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.06, 0.88);
+  }
+  45% {
+    transform: translateY(-18px);
+  }
+  75% {
+    transform: translateY(0) scale(1.05, 0.92);
+  }
+}
+
+@keyframes trick-backflip {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.06, 0.88);
+  }
+  50% {
+    transform: translateY(-24px) rotate(calc(var(--dir) * -180deg));
+  }
+  85%,
+  100% {
+    transform: translateY(0) rotate(calc(var(--dir) * -360deg));
+  }
+}
+
+@keyframes trick-frontflip {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.06, 0.88);
+  }
+  50% {
+    transform: translateY(-24px) rotate(calc(var(--dir) * 180deg));
+  }
+  85%,
+  100% {
+    transform: translateY(0) rotate(calc(var(--dir) * 360deg));
+  }
+}
+
+@keyframes trick-barrel-roll {
+  0% {
+    transform: perspective(200px);
+  }
+  50% {
+    transform: perspective(200px) translateY(-20px) rotateX(180deg);
+  }
+  85%,
+  100% {
+    transform: perspective(200px) translateY(0) rotateX(360deg);
+  }
+}
+
+@keyframes trick-wheelie {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(calc(var(--dir) * -22deg));
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * 10px)) rotate(calc(var(--dir) * -17deg));
+  }
+  85% {
+    transform: translateX(calc(var(--dir) * 4px)) rotate(0);
+  }
+}
+
+@keyframes trick-nose-stand {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(calc(var(--dir) * 20deg));
+  }
+  65% {
+    transform: rotate(calc(var(--dir) * 16deg));
+  }
+  85% {
+    transform: rotate(calc(var(--dir) * -3deg));
+  }
+}
+
+@keyframes trick-spin-around {
+  0% {
+    transform: perspective(220px);
+  }
+  50% {
+    transform: perspective(220px) translateY(-8px) rotateY(180deg);
+  }
+  100% {
+    transform: perspective(220px) rotateY(360deg);
+  }
+}
+
+@keyframes trick-dash {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(calc(var(--dir) * -5px));
+  }
+  40% {
+    transform: translateX(calc(var(--dir) * 22px)) skewX(calc(var(--dir) * -12deg));
+  }
+  70% {
+    transform: translateX(calc(var(--dir) * -3px));
+  }
+}
+
+@keyframes trick-bounce {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.1, 0.84);
+  }
+  30% {
+    transform: translateY(-12px) scale(0.92, 1.1);
+  }
+  45% {
+    transform: scale(1.08, 0.88);
+  }
+  60% {
+    transform: translateY(-7px) scale(0.96, 1.05);
+  }
+  75% {
+    transform: scale(1.04, 0.94);
+  }
+}
+
+@keyframes trick-rev {
+  0%,
+  8%,
+  16%,
+  24%,
+  32%,
+  40% {
+    transform: translate(-1.5px, 0.5px);
+  }
+  4%,
+  12%,
+  20%,
+  28%,
+  36%,
+  44% {
+    transform: translate(1.5px, -0.5px);
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * 14px));
+  }
+  80% {
+    transform: translateX(calc(var(--dir) * -2px));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes trick-bunny-hops {
+  0%,
+  33%,
+  66%,
+  100% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(-9px);
+  }
+  50% {
+    transform: translateY(-11px);
+  }
+  83% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes trick-lowrider {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateY(-5px) rotate(calc(var(--dir) * -12deg));
+  }
+  32% {
+    transform: translateY(-4px) rotate(calc(var(--dir) * 10deg));
+  }
+  50% {
+    transform: translateY(-5px) rotate(calc(var(--dir) * -10deg));
+  }
+  68% {
+    transform: translateY(-3px) rotate(calc(var(--dir) * 7deg));
+  }
+  85% {
+    transform: none;
+  }
+}
+
+@keyframes trick-double-jump {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-12px);
+  }
+  38% {
+    transform: translateY(-8px);
+  }
+  65% {
+    transform: translateY(-28px) rotate(calc(var(--dir) * -14deg));
+  }
+  90% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes trick-corkscrew {
+  0% {
+    transform: perspective(220px);
+  }
+  50% {
+    transform: perspective(220px) translateY(-22px) rotate(calc(var(--dir) * -180deg)) rotateX(180deg);
+  }
+  90%,
+  100% {
+    transform: perspective(220px) translateY(0) rotate(calc(var(--dir) * -360deg)) rotateX(360deg);
+  }
+}
+
+@keyframes trick-moonwalk {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateX(calc(var(--dir) * -5px)) translateY(-1px);
+  }
+  30% {
+    transform: translateX(calc(var(--dir) * -10px));
+  }
+  45% {
+    transform: translateX(calc(var(--dir) * -15px)) translateY(-1px);
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * -20px));
+  }
+  80% {
+    transform: translateX(calc(var(--dir) * -8px));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes trick-air-spin {
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-20px);
+  }
+  75% {
+    transform: translateY(-20px) rotate(calc(var(--dir) * -720deg));
+  }
+  100% {
+    transform: translateY(0) rotate(calc(var(--dir) * -720deg));
+  }
+}
+
+@keyframes trick-drift {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(calc(var(--dir) * 12px)) skewX(calc(var(--dir) * -14deg));
+  }
+  55% {
+    transform: translateX(calc(var(--dir) * -6px)) skewX(calc(var(--dir) * 10deg));
+  }
+  80% {
+    transform: skewX(calc(var(--dir) * -4deg));
+  }
+}
+
+@keyframes trick-rock {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(-9deg);
+  }
+  35% {
+    transform: rotate(8deg);
+  }
+  55% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes trick-pancake {
+  0% {
+    transform: none;
+  }
+  18%,
+  42% {
+    transform: scale(1.22, 0.42);
+  }
+  62% {
+    transform: translateY(-14px) scale(0.9, 1.15);
+  }
+  82% {
+    transform: scale(1.05, 0.94);
+  }
+}
+
+@keyframes trick-blink {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  18% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  19% {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 22px)) scale(0.6);
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(calc(var(--dir) * 22px)) scale(1);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(calc(var(--dir) * 22px));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes trick-hover {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-16px);
+  }
+  45% {
+    transform: translateY(-12px) rotate(calc(var(--dir) * 3deg));
+  }
+  65% {
+    transform: translateY(-16px) rotate(calc(var(--dir) * -3deg));
+  }
+  90% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes trick-kickflip {
+  0% {
+    transform: perspective(200px);
+  }
+  45% {
+    transform: perspective(200px) translateY(-12px) rotateX(-200deg);
+  }
+  80%,
+  100% {
+    transform: perspective(200px) translateY(0) rotateX(-360deg);
+  }
+}
+
+@keyframes trick-jelly {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.18, 0.84);
+  }
+  26% {
+    transform: scale(0.86, 1.14);
+  }
+  42% {
+    transform: scale(1.1, 0.9);
+  }
+  58% {
+    transform: scale(0.95, 1.05);
+  }
+  74% {
+    transform: scale(1.02, 0.98);
+  }
+}
+
+@keyframes trick-pop-up {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.12, 0.8);
+  }
+  42% {
+    transform: translateY(-26px) rotate(calc(var(--dir) * 10deg)) scale(0.94, 1.08);
+  }
+  70% {
+    transform: translateY(0) scale(1.14, 0.84);
+  }
+  85% {
+    transform: scale(0.97, 1.04);
+  }
+}

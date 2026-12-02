@@ -38,9 +38,11 @@ import { ReceiptsDue } from './ReceiptsDue.tsx';
 import { DropShotFloors } from './GroupBoard.tsx';
 import { GroupBoardFor, HouseScoreboard, MatchExtras, OpponentDay } from './Match.tsx';
 import { useMatchup } from './useMatchup.ts';
-import { Scoreboard, boostOf } from './Scoreboard.tsx';
+import { Scoreboard, boostOf, type CarTrick } from './Scoreboard.tsx';
 import { usePicksDue } from './usePicksDue.ts';
 import { WeekRecap } from './WeekRecap.tsx';
+import { carEffects } from '../today/carfx.ts';
+import { trickFor } from '../today/tricks.ts';
 import './picks.css';
 import type { Draw } from './Wheel.tsx';
 import './wheel.css';
@@ -165,6 +167,8 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   const lastSaved = useRef<{ date: string; entry: DayEntry } | null>(null);
   // A tap that gets all three goals in plays your goal explosion.
   const [burst, setBurst] = useState(0);
+  // Each quarter the dial gains plays a trick on your car, a different one each day (the commish's request, 2026-12-02).
+  const [trick, setTrick] = useState<CarTrick | null>(null);
   // Your opponent's day, opened from their car on the scoreboard.
   const [theirDayOpen, setTheirDayOpen] = useState(false);
 
@@ -367,8 +371,15 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   const allIn = (logged: DayEntry) => !restDay && LANES.every((lane) => GOAL_IN.has(scoreOf(logged).goals[lane]));
   /** The dial is full: all three goals in and screen time logged. Filling it plays your goal explosion. */
   const dialFull = (logged: DayEntry) => allIn(logged) && logged.screenMinutes !== null;
+  /** The quarters of the dial a day fills: each goal in (none on a rest day) and screen time logged. */
+  const quarters = (logged: DayEntry) => (restDay ? 0 : LANES.filter((lane) => GOAL_IN.has(scoreOf(logged).goals[lane])).length) + (logged.screenMinutes !== null ? 1 : 0);
   const celebrate = (from: DayEntry, next: DayEntry) => {
-    if (editable && !dialFull(from) && dialFull(next)) setBurst((count) => count + 1);
+    if (!editable) return;
+    if (!dialFull(from) && dialFull(next)) setBurst((count) => count + 1);
+    if (date && quarters(next) > quarters(from)) {
+      const pick = trickFor(me, date, quarters(next));
+      setTrick((last) => ({ id: pick.id, name: pick.name, n: (last?.n ?? 0) + 1 }));
+    }
   };
 
   /** What the next save starts from: this phone's last save for the day, if the screen hasn't caught up with it yet. */
@@ -420,6 +431,14 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
         )
       : null;
 
+  // Today's power-ups on the scoreboard's cars, each played once on this phone (the commish's request, 2026-12-02).
+  const rumbleItem = (player: string | null) => (mode === 'rumble' && player ? (match.rumbleItems[`${dates.today}_${player}`] ?? null) : null);
+  const myPlays = [...(aerial.data ? [{ item: 'aerial', date: aerial.data.date }] : []), ...(fullBoost.data ? [{ item: 'fullBoost', date: fullBoost.data.date }] : []), ...ruleOnes.map((play) => ({ item: 'ruleOne', date: play.date }))];
+  const effects = carEffects({ today: dates.today, mine: { kit: myPlays, item: rumbleItem(me) }, theirs: opponent ? { kit: opponent.kit, item: rumbleItem(opponentId) } : null });
+  const fxKey = `tcl.fx.${props.me.league}.${me}.${seasonId}.${dates.today}`;
+  // Who led, kept on this phone for the lead-change flash, once every score is in.
+  const leadKey = match.ready && period ? `tcl.lead.${props.me.league}.${me}.${seasonId}.${period}` : null;
+
   return (
     <div class="today" data-window={dayWindow}>
       {fast && (
@@ -461,6 +480,9 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
             record={practice ? "Practice: this one doesn't count." : `All-time against ${opponent?.name ?? 'your opponent'}: ${recordText(myProfile.data?.rivals?.[opponentId])}`}
             cells={myWeek.cells}
             onOpponent={() => setTheirDayOpen(true)}
+            fx={{ ...effects, key: fxKey }}
+            trick={trick}
+            leadKey={leadKey}
           />
           {mode === 'rumble' && todayCal.data && dates && (
             <RumblePanel
@@ -501,6 +523,9 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
             mine={{ name: 'You', car: myProfile.data?.car, stickers: myProfile.data?.stickers, points: myWeek.totals.points, beers: myWeek.totals.beers, boost: boostOf(myWeek.cells) }}
             myAverage={recentDailyAverage(myProfile.data?.rankHistory) ?? paceSoFar(myWeek.cells)}
             cells={myWeek.cells}
+            fx={{ mine: effects.mine, theirs: [], key: fxKey }}
+            trick={trick}
+            leadKey={leadKey}
           />
         ) : (
           <WeekStrip week={todayCal.data.week} cells={myWeek.cells} me={myWeek.totals} />

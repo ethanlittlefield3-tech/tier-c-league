@@ -15,7 +15,8 @@ import type { useMatchup } from './useMatchup.ts';
 import { GroupBoard } from './GroupBoard.tsx';
 import { useWeekBoard } from './useWeekBoard.ts';
 import { ReceiptAsk } from './ReceiptAsk.tsx';
-import { Scoreboard, type BoardSide } from './Scoreboard.tsx';
+import { Scoreboard, type BoardSide, type CarTrick } from './Scoreboard.tsx';
+import type { CarFx } from '../today/carfx.ts';
 import './match.css';
 import './sheet.css';
 
@@ -226,6 +227,9 @@ export function HouseScoreboard(props: {
   /** Your recent daily average, for the win meter. */
   myAverage: number | null;
   cells: DayCell[];
+  fx?: { mine: readonly CarFx[]; theirs: readonly CarFx[]; key: string | null } | null;
+  trick?: CarTrick | null;
+  leadKey?: string | null;
 }) {
   const { match, now } = props;
   const board = useWeekBoard({
@@ -254,6 +258,9 @@ export function HouseScoreboard(props: {
       meter={meter}
       record="The House scores the league's average this week."
       cells={props.cells}
+      fx={props.fx}
+      trick={props.trick}
+      leadKey={board.loading ? null : props.leadKey}
     />
   );
 }

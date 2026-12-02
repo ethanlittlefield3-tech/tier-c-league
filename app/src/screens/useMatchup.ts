@@ -141,8 +141,11 @@ export function useMatchup(me: Me, now: number) {
   const myWeek = stood(me.player, rumbled?.a ?? (myInput ? playerWeek(myInput) : null));
   const theirWeek = stood(opponentId, rumbled?.b ?? (theirInput ? playerWeek(theirInput) : null));
 
+  // Everything the two scores are worked out from has loaded: the lead-change flash waits for this, so a slow load never fakes one.
+  const ready = !loading && ![myDays, myKit, myChanges, theirDays, theirKit, theirChanges, myReceipts, theirReceipts, mySealed].some((each) => each.loading) && !profile.loading && (!standingIn || !board.loading);
   return {
     loading,
+    ready,
     seasonId,
     seasonPath,
     season: season.data,

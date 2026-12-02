@@ -111,7 +111,7 @@ export function Loading(props: { label?: string; compact?: boolean; class?: stri
 }
 
 /** The phone asks for reduced motion. */
-const stillMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const stillMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * A number that rolls when it changes (the commish's request, 2026-12-01):
