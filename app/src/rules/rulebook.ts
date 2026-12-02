@@ -547,7 +547,7 @@ export const RULEBOOK: readonly RuleGroup[] = [
   {
     "title": "Ranks",
     "rules": [
-      "The most a week can score is 39 at par 3: six goal days of +6 and a rest day of +3",
+      "The most a week can score is 41 at par 3: six goal days of +6, a rest day of +3 and the weekly goal's +2",
       "Rank is the average of the last 4 weeks, as a share of that most, in the tiers SCOPE.md lists",
       "Only the last 4 weeks count, and until 4 exist the average uses the weeks there are",
       "A player with no final week yet is unranked",
@@ -748,6 +748,19 @@ export const RULEBOOK: readonly RuleGroup[] = [
       "Screen Time King is the lowest average over the days logged, among players who logged at least half the days",
       "Iron Streak, Demolition Derby, Brewmaster and MVP of the Season go to the most of each, at least one, ties shared",
       "A trophy nobody qualifies for stays empty: no beers means no Brewmaster"
+    ]
+  },
+  {
+    "title": "The weekly goal",
+    "rules": [
+      "A weekly goal ticked done adds +2 to the week; not done, or none set, adds nothing",
+      "No power-up touches it: an Aerial doubles its day, never the weekly goal; Rule One zeroes its day, not the +2",
+      "It counts in a Rumble week too, for each side",
+      "A newcomer's stand-in days don't take the +2 away",
+      "It is written from Monday until Monday locks at noon on Tuesday, and ticked done any time until Sunday locks at noon on Monday",
+      "Receipts apply: anyone can ask for proof once it is ticked, until Sunday locks; failing voids the +2 and costs 1 more, backing down voids it free",
+      "The House's points take in the league's average weekly goal, like any point",
+      "The most a week can score takes in the weekly goal: 41 at par 3"
     ]
   },
   {

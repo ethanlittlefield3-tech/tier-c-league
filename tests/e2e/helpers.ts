@@ -53,6 +53,27 @@ async function closePicksCards(page: Page): Promise<void> {
   });
 }
 
+/** The weekly goal's one-time pop-up (ruling R64), the first time a Monday window is open. */
+export const weeklyIntro = (page: Page): Locator => page.getByRole('dialog', { name: 'Your weekly goal' });
+
+const closingIntro = new WeakMap<Page, Locator>();
+
+/** A test about something else closes the weekly goal's pop-up whenever it shows, as it does the picks card. */
+async function closeWeeklyIntro(page: Page): Promise<void> {
+  if (closingIntro.has(page)) return;
+  const intro = weeklyIntro(page);
+  closingIntro.set(page, intro);
+  await page.addLocatorHandler(intro, async (found) => {
+    await found.getByRole('button', { name: 'Later', exact: true }).click();
+  });
+}
+
+/** For the weekly goal's own tests: its pop-up stays up until the test closes it. */
+export async function keepWeeklyIntro(page: Page): Promise<void> {
+  const intro = closingIntro.get(page);
+  if (intro) await page.removeLocatorHandler(intro);
+}
+
 /** For the picks tests themselves: the picks card stays up until the test closes it. */
 export async function keepPicksCards(page: Page): Promise<void> {
   const card = closingPicks.get(page);
@@ -62,6 +83,7 @@ export async function keepPicksCards(page: Page): Promise<void> {
 /** Open the app from the Home Screen and tap past the title, to whatever comes after it. */
 export async function enter(page: Page): Promise<void> {
   await closePicksCards(page);
+  await closeWeeklyIntro(page);
   await fromHomeScreen(page);
   // With Reduce Motion on, the title is up at once: these tests are about what comes after it.
   await page.emulateMedia({ reducedMotion: 'reduce' });

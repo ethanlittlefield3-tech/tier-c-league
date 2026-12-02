@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { RANK_NAMES, maxWeekPoints, rankFor, rankFromWeeks, rankMove } from '../src/ranks.ts';
 
 describe('Ranks', () => {
-  it('The most a week can score is 39 at par 3: six goal days of +6 and a rest day of +3', () => {
-    expect(maxWeekPoints(3)).toBe(39);
-    expect([1, 2, 4, 5, 6].map(maxWeekPoints)).toEqual([25, 32, 46, 53, 60]);
+  it("The most a week can score is 41 at par 3: six goal days of +6, a rest day of +3 and the weekly goal's +2 (ruling R64)", () => {
+    expect(maxWeekPoints(3)).toBe(41);
+    expect([1, 2, 4, 5, 6].map(maxWeekPoints)).toEqual([27, 34, 48, 55, 62]);
   });
 
   it('Rank is the average of the last 4 weeks, as a share of that most, in the tiers SCOPE.md lists', () => {
-    // At par 3: Grand Champ from 31.2, Champion from 25.35, Diamond from 19.5, Platinum from 13.65, Gold from 7.8.
+    // At par 3: Grand Champ from 32.8, Champion from 26.65, Diamond from 20.5, Platinum from 14.35, Gold from 8.2.
     const at = (points: number) => rankFor([points], 3)?.rank;
-    expect([31.2, 31.1, 25.4, 25.3, 19.5, 19.4, 13.7, 13.6, 7.8, 7.7, 0, -1].map(at)).toEqual(['grandChamp', 'champion', 'champion', 'diamond', 'diamond', 'platinum', 'platinum', 'gold', 'gold', 'silver', 'silver', 'bronze']);
+    expect([32.8, 32.7, 26.7, 26.6, 20.5, 20.4, 14.4, 14.3, 8.2, 8.1, 0, -1].map(at)).toEqual(['grandChamp', 'champion', 'champion', 'diamond', 'diamond', 'platinum', 'platinum', 'gold', 'gold', 'silver', 'silver', 'bronze']);
     expect(RANK_NAMES.grandChamp).toBe('Grand Champ');
   });
 

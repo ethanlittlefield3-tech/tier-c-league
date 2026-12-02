@@ -9,6 +9,7 @@
  * - A new player is unranked until their first week is final.
  * - Rank history carries across seasons.
  */
+import { WEEKLY_GOAL_POINTS } from './weekly.ts';
 import { scoreDay } from './scoring.ts';
 
 export const RANKS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'champion', 'grandChamp'] as const;
@@ -37,12 +38,12 @@ export const RANK_FLOORS: readonly [Rank, number][] = [
   ['silver', 0],
 ];
 
-/** The most a week can score at a par: six perfect goal days and a perfect rest day, by the scoring rules themselves. */
+/** The most a week can score at a par: six perfect goal days, a perfect rest day and the weekly goal (ruling R64), by the scoring rules themselves. */
 export function maxWeekPoints(par: number): number {
   const best = { goals: { mind: true, body: true, wildcard: true }, screenMinutes: 0, beers: 0 };
   const goalDay = scoreDay({ par, log: best }).total;
   const restDay = scoreDay({ par, restDay: true, log: best }).total;
-  return 6 * goalDay + restDay;
+  return 6 * goalDay + restDay + WEEKLY_GOAL_POINTS;
 }
 
 /** The rank for a share of the most a week can score. */

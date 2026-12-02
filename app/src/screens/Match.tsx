@@ -1,4 +1,5 @@
 import { scoreline } from '../ui/score.ts';
+import { TheirWeekly } from './WeeklyGoal.tsx';
 import { BeerMug, ScreenClock } from '../art/dayIcons.tsx';
 import { ItemIcon } from '../art/itemIcons.tsx';
 import { HOUSE, LANES, REMATCH_LAST_DAY, RUMBLE_NAMES, daysLeft, houseSide, isPairedMode, paceSoFar, rematchFor, weekPeriod, winMeter, type GroupMode, type Lane } from '@tcl/engine';
@@ -381,6 +382,21 @@ export function OpponentDay(props: { me: Me; match: Matchup; onClose: () => void
                 )}
               </li>
             </ul>
+            {/* Their weekly goal (ruling R64), with receipts on it once ticked. */}
+            {match.seasonId && (
+              <TheirWeekly
+                me={props.me}
+                seasonId={match.seasonId}
+                them={{ id: them.id, name }}
+                goal={match.theirGoal}
+                asked={match.theirReceipts.some((found) => found.data.square === 'weekly' && found.data.date === match.theirGoal?.sunday)}
+                slotsUsed={match.myRequests
+                  .map((found) => found.data.slot ?? '')
+                  .filter((slot) => slot.startsWith(`${match.theirGoal?.period ?? ''}_${props.me.player}_`))
+                  .map((slot) => Number(slot.slice(slot.lastIndexOf('_') + 1)))}
+                now={Date.now()}
+              />
+            )}
             {match.theirWeek && (
               <div class="match-their-week">
                 <div class="match-letters" aria-hidden="true">

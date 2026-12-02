@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { receiptStatus, type Square, type StoredReceipt } from '@tcl/engine';
+import { receiptStatus, type ReceiptSquare, type StoredReceipt } from '@tcl/engine';
 import { useDoc } from '../data/hooks.ts';
 import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
@@ -9,7 +9,7 @@ import { shrinkPhoto } from '../receipts/photo.ts';
 import { timeLeft } from '../ui/when.ts';
 import './receipts.css';
 
-const WHAT: Record<Square, string> = { screen: 'your screen time', mind: 'your Mind goal', body: 'your Body goal', wildcard: 'your Wildcard goal' };
+const WHAT: Record<ReceiptSquare, string> = { screen: 'your screen time', mind: 'your Mind goal', body: 'your Body goal', wildcard: 'your Wildcard goal', weekly: 'your weekly goal' };
 
 const TROUBLE: Record<Trouble, string> = {
   'not-open': 'The league is not open yet.',
@@ -71,7 +71,8 @@ function DueCard(props: { me: Me; seasonId: string; now: number; id: string; rec
   return (
     <div class="receipt-due" role="group" aria-label={`Receipts on ${WHAT[receipt.square]}`}>
       <p class="receipt-due-text">
-        <strong>{asker.data?.displayName ?? 'Someone'}</strong> wants proof of {WHAT[receipt.square]} for {weekday(receipt.date)}. Due in <strong>{timeLeft(receipt.deadline - props.now)}</strong>.
+        <strong>{asker.data?.displayName ?? 'Someone'}</strong> wants proof of {WHAT[receipt.square]}
+        {receipt.square === 'weekly' ? ' this week' : ` for ${weekday(receipt.date)}`}. Due in <strong>{timeLeft(receipt.deadline - props.now)}</strong>.
       </p>
       {receipt.square === 'screen' && <p class="receipt-due-hint">If the number is off, fix it first: tap Screen time.</p>}
       {confirm ? (

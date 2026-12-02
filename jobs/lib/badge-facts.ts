@@ -8,9 +8,10 @@ import { earnedBadges, groupFeats, type BadgeDay, type BadgeFacts, type BadgeWee
 import type { LeagueClock } from '../../engine/src/clock.ts';
 import { playerWeek, rumbleWeek, type CalendarTimes, type KitPlay } from '../../engine/src/days.ts';
 import { holidayOf } from '../../engine/src/scoring.ts';
+import type { ReceiptSquare } from '../../engine/src/receipts.ts';
 import type { RumbleItem } from '../../engine/src/rumble.ts';
 import { againstPlayer } from '../../engine/src/schedule.ts';
-import type { DayLog, Lane, Square } from '../../engine/src/scoring.ts';
+import type { DayLog, Lane } from '../../engine/src/scoring.ts';
 import { streakMark } from '../../engine/src/streaks.ts';
 import type { MatchResult } from '../../engine/src/week.ts';
 
@@ -39,7 +40,7 @@ export interface SeasonForBadges {
     {
       logs: Record<string, DayLog & { firstAt?: number }>;
       kit: KitPlay[];
-      adjustments: { date: string; amount: number; void: Square | null }[];
+      adjustments: { date: string; amount: number; void: ReceiptSquare | null }[];
       demolitionsOn: { date: string; lane: Lane }[];
     }
   >;

@@ -8,6 +8,8 @@ import { localDate, type DateStr, type Instant } from './calendar.ts';
 import { rumbleDay, type RumbleItem } from './rumble.ts';
 import { holidayOf, scoreDay, type DayInput, type DayLog, type DayScore, type Lane, type Square } from './scoring.ts';
 import { totalWeek, type WeekTotals } from './week.ts';
+import type { ReceiptSquare } from './receipts.ts';
+import { WEEKLY_GOAL_POINTS, type WeeklyGoal } from './weekly.ts';
 
 /** What a day needs from its calendar entry. */
 export interface CalendarTimes {
@@ -53,11 +55,14 @@ export interface WeekInput {
   kit: readonly KitPlay[];
   /** Demolitions aimed at the player. */
   demolitionsOn: readonly { date: DateStr; lane: Lane }[];
-  adjustments: readonly { date: DateStr; amount: number; void: Square | null }[];
+  /** Fixes to the player's days: a void is a square of that day, or `weekly` for the weekly goal (ruling R64). */
+  adjustments: readonly { date: DateStr; amount: number; void: ReceiptSquare | null }[];
   now: Instant;
   timeZone?: string;
   /** Today's date, when the caller knows it better than the time zone does: a fast test league. */
   today?: DateStr;
+  /** The player's weekly goal (ruling R64), or `null` with none set: done, it adds +2 to the week. */
+  weekly?: WeeklyGoal | null;
 }
 
 /** Each day of a week, with what it is scored from: `input` is `null` for a day that hasn't started. */
@@ -84,7 +89,7 @@ function weekDays(input: WeekInput): { cell: Omit<DayCell, 'score'>; input: DayI
         fullBoost: input.kit.filter((play) => (play.item === 'fullBoost' || play.item === 'fullBoost2') && play.date === day.date && play.period === day.period && play.lane).map((play) => play.lane!),
         ruleOne: on('ruleOne') !== undefined,
         demolitions: state === 'locked' ? input.demolitionsOn.filter((hit) => hit.date === day.date).map((hit) => hit.lane) : [],
-        voided: fixes.flatMap((change) => (change.void ? [change.void] : [])),
+        voided: fixes.flatMap((change) => (change.void && change.void !== 'weekly' ? [change.void as Square] : [])),
         adjustments: fixes.map((change) => change.amount).filter((amount) => amount !== 0),
         event: holidayOf(day.event),
       },
@@ -92,8 +97,20 @@ function weekDays(input: WeekInput): { cell: Omit<DayCell, 'score'>; input: DayI
   });
 }
 
-function weekOf(cells: DayCell[]): { cells: DayCell[]; totals: WeekTotals } {
-  return { cells, totals: totalWeek(cells.flatMap((cell) => (cell.score ? [cell.score] : []))) };
+/** The weekly goal's points: +2 once ticked done, unless a receipt or the commish voided it. No power-up touches it. */
+function weeklyOf(input: WeekInput): number {
+  // Only a void from this week's own days: a receipt from another week stays there.
+  const voided = input.adjustments.some((change) => change.void === 'weekly' && input.days.some((day) => day.date === change.date));
+  return input.weekly?.done && !voided ? WEEKLY_GOAL_POINTS : 0;
+}
+
+/** A week's totals from its days, with the weekly goal's points on top. */
+export function withWeekly(totals: WeekTotals, weekly: number): WeekTotals {
+  return { ...totals, points: totals.points + weekly, weekly };
+}
+
+function weekOf(cells: DayCell[], weekly = 0): { cells: DayCell[]; totals: WeekTotals } {
+  return { cells, totals: withWeekly(totalWeek(cells.flatMap((cell) => (cell.score ? [cell.score] : []))), weekly) };
 }
 
 /**
@@ -102,7 +119,10 @@ function weekOf(cells: DayCell[]): { cells: DayCell[]; totals: WeekTotals } {
  * - A Demolition counts only once its day locks, when it is revealed.
  */
 export function playerWeek(input: WeekInput): { cells: DayCell[]; totals: WeekTotals } {
-  return weekOf(weekDays(input).map(({ cell, input: day }) => ({ ...cell, score: day ? scoreDay(day, { open: cell.state === 'open' }) : null })));
+  return weekOf(
+    weekDays(input).map(({ cell, input: day }) => ({ ...cell, score: day ? scoreDay(day, { open: cell.state === 'open' }) : null })),
+    weeklyOf(input),
+  );
 }
 
 /** A Rumble week's draws: each day's items, by side, and each side's Boots, by date. */
@@ -143,5 +163,5 @@ export function rumbleWeek(a: WeekInput, b: WeekInput, draws: RumbleDraws): { a:
     cellsA.push({ ...dayA.cell, score: scored.a });
     cellsB.push({ ...dayB.cell, score: scored.b });
   });
-  return { a: weekOf(cellsA), b: weekOf(cellsB) };
+  return { a: weekOf(cellsA, weeklyOf(a)), b: weekOf(cellsB, weeklyOf(b)) };
 }

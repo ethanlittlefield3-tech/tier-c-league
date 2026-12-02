@@ -4,7 +4,7 @@
  * takes one of the asker's 3 slots for that week, in the same save.
  */
 import { collection, doc, serverTimestamp, Timestamp, updateDoc, writeBatch, type Firestore } from 'firebase/firestore';
-import type { Square } from '@tcl/engine';
+import type { ReceiptSquare } from '@tcl/engine';
 import { connect } from './firebase.ts';
 import { trouble, type Me } from './identity.ts';
 
@@ -18,13 +18,13 @@ async function attempt<T>(work: (db: Firestore) => Promise<T>): Promise<T> {
 }
 
 /** A receipt's name: whose day, which day, which square. */
-export const receiptId = (target: string, date: string, square: Square) => `${target}_${date}_${square}`;
+export const receiptId = (target: string, date: string, square: ReceiptSquare) => `${target}_${date}_${square}`;
 
 /**
  * Asks for receipts. `slot` is the number (1 to 3) of a free request slot for
  * the target day's week; `deadline` comes from that day's calendar.
  */
-export const askForReceipts = (me: Me, season: string, input: { target: string; date: string; square: Square; period: string; slot: number; deadline: number }) =>
+export const askForReceipts = (me: Me, season: string, input: { target: string; date: string; square: ReceiptSquare; period: string; slot: number; deadline: number }) =>
   attempt(async (db) => {
     const seasonRef = doc(db, 'leagues', me.league, 'seasons', season);
     const id = receiptId(input.target, input.date, input.square);

@@ -63,7 +63,8 @@ describe('Telemetry: your form, the one number', () => {
   });
 
   it("This week's pace: your points so far, as a week at that rate, out of 100", () => {
-    expect(paceScore(12, 3, PAR)).toBe(72);
+    // 28 a week, out of the 41 a week can score at par 3.
+    expect(paceScore(12, 3, PAR)).toBe(68);
     expect(paceScore(0, 0, PAR)).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
 # Checkpoint B: what the security rules block
 
-Generated 2026-12-01 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
+Generated 2026-12-02 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 368 of 368 passing.
+- **Tests:** 375 of 375 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 

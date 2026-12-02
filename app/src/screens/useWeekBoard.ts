@@ -5,7 +5,7 @@
  * weekly job will settle them. A Demolition counts once the job has revealed
  * it, within the hour after its day locks.
  */
-import { playerWeek, receiptFixes, standInsFor, weekPlayers, withStandIns, type DayCell, type DuoMatch, type KitPlay, type Lane, type Square, type StoredReceipt, type WeekMode } from '@tcl/engine';
+import { playerWeek, receiptFixes, standInsFor, weekPlayers, withStandIns, type DayCell, type DuoMatch, type KitPlay, type Lane, type ReceiptSquare, type StoredReceipt, type WeekMode } from '@tcl/engine';
 import type { CarParts } from '../art/car/draw.ts';
 import { useAll, useBetween, useWhere } from '../data/hooks.ts';
 import type { CalDay } from '../today/kit.ts';
@@ -27,7 +27,7 @@ export interface BoardWeekDoc {
   joined?: Record<string, number> | null;
 }
 
-type Change = { player: string; date: string; amount: number; void: Square | null };
+type Change = { player: string; date: string; amount: number; void: ReceiptSquare | null };
 
 export interface BoardPlayer {
   id: string;
@@ -44,6 +44,8 @@ export function useWeekBoard(input: { seasonPath: string | null; leaguePath: str
   const changes = useAll<Change>(input.seasonPath ? `${input.seasonPath}/adjustments` : null);
   const receipts = useAll<StoredReceipt & { target: string }>(input.seasonPath ? `${input.seasonPath}/receipts` : null);
   const profiles = useAll<{ displayName?: string; car?: Partial<CarParts> }>(input.seasonPath ? `${input.leaguePath}/players` : null);
+  // Everyone's weekly goal this week (ruling R64).
+  const goals = useWhere<{ player: string; done?: boolean }>(input.seasonPath ? `${input.seasonPath}/weekly` : null, 'period', period);
 
   const ids = input.week ? weekPlayers({ ...input.week, mode: input.week.mode ?? 'regular' }) : [];
   const weeks: Record<string, DayCell[]> = {};
@@ -67,6 +69,10 @@ export function useWeekBoard(input: { seasonPath: string | null; leaguePath: str
         now: input.now,
         timeZone: input.timeZone,
         today: input.today,
+        weekly: (() => {
+          const goal = goals.docs.find((found) => found.data.player === player)?.data;
+          return goal ? { done: goal.done === true } : null;
+        })(),
       });
       weeks[player] = week.cells;
       totals[player] = { points: week.totals.points, beers: week.totals.beers };
@@ -86,7 +92,7 @@ export function useWeekBoard(input: { seasonPath: string | null; leaguePath: str
   }
   const players: Record<string, BoardPlayer> = Object.fromEntries(profiles.docs.map((found) => [found.id, { id: found.id, name: found.data.displayName ?? 'Player', car: found.data.car ?? null }]));
   return {
-    loading: days.loading || kit.loading || ruleOnes.loading || changes.loading || receipts.loading || profiles.loading,
+    loading: days.loading || kit.loading || ruleOnes.loading || changes.loading || receipts.loading || profiles.loading || goals.loading,
     ids,
     weeks,
     totals,

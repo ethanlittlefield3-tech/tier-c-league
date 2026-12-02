@@ -6,6 +6,9 @@ import { addDays, dayEnd, dayLock, dayStart, toLocal, type DateStr, type Instant
 import type { Verdict } from './kit.ts';
 import { RULES, type Square } from './scoring.ts';
 
+/** What a receipt can be asked on: a day's square, or the week's weekly goal (ruling R64), asked on the week's Sunday. */
+export type ReceiptSquare = Square | 'weekly';
+
 /** A request made at or after this hour gets until the end of the next day. */
 export const LATE_REQUEST_HOUR = 18;
 
@@ -22,9 +25,9 @@ export function proofDeadline(requestedAt: Instant, timeZone: string): Instant {
 }
 
 export interface ReceiptRequest {
-  /** The day being challenged. */
+  /** The day being challenged: the week's Sunday for its weekly goal. */
   target: DateStr;
-  square: Square;
+  square: ReceiptSquare;
   timeZone: string;
   now: Instant;
   /** The requester is asking about their own day. */
@@ -49,7 +52,7 @@ export function canRequestReceipt(request: ReceiptRequest): Verdict {
   const lock = request.window?.lock ?? dayLock(request.target, request.timeZone);
   if (request.now < start) return no("That day hasn't started yet.");
   if (request.now >= lock) return no('That day locked at 12:00 pm.');
-  if (request.restDay && request.square !== 'screen') {
+  if (request.restDay && request.square !== 'screen' && request.square !== 'weekly') {
     return no('On a rest day, receipts cover screen time only.');
   }
   if (!request.claimed) return no('Nothing is logged on that square to prove.');
@@ -98,7 +101,7 @@ export function receiptEffect(status: ReceiptStatus): { voided: boolean; adjustm
 /** A receipt as it is stored: the day and square asked about, and what happened. */
 export interface StoredReceipt {
   date: DateStr;
-  square: Square;
+  square: ReceiptSquare;
   deadline: Instant;
   proofAt: Instant | null;
   backedDownAt: Instant | null;
@@ -109,7 +112,7 @@ export interface StoredReceipt {
  * the commish's fixes, so every score adds them the same way: a square backed
  * down from is voided for free, and a failed one is voided and costs 1 more.
  */
-export function receiptFixes(receipts: readonly StoredReceipt[], now: Instant): { date: DateStr; amount: number; void: Square | null }[] {
+export function receiptFixes(receipts: readonly StoredReceipt[], now: Instant): { date: DateStr; amount: number; void: ReceiptSquare | null }[] {
   return receipts.flatMap((receipt) => {
     const effect = receiptEffect(receiptStatus({ deadline: receipt.deadline, now, proofAt: receipt.proofAt, backedDownAt: receipt.backedDownAt }));
     return effect.voided ? [{ date: receipt.date, amount: effect.adjustment, void: receipt.square }] : [];

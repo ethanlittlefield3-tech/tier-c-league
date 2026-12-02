@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { localDate, type Square } from '@tcl/engine';
+import { localDate, type ReceiptSquare } from '@tcl/engine';
 import { useAll } from '../data/hooks.ts';
 import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
@@ -12,11 +12,13 @@ const TROUBLE: Record<Trouble, string> = {
 };
 
 type Kind = 'dock' | 'void' | 'correct';
-const SQUARES: { id: Square; name: string }[] = [
+const SQUARES: { id: ReceiptSquare; name: string }[] = [
   { id: 'screen', name: 'Screen time' },
   { id: 'mind', name: 'Mind' },
   { id: 'body', name: 'Body' },
   { id: 'wildcard', name: 'Wildcard' },
+  // The weekly goal (ruling R64): voided for the week the date is in.
+  { id: 'weekly', name: 'Weekly goal' },
 ];
 
 /**
@@ -31,7 +33,7 @@ export function CommishScores(props: { me: Me; seasonId: string; timeZone: strin
   const [player, setPlayer] = useState('');
   const [date, setDate] = useState(() => localDate(Date.now(), props.timeZone));
   const [kind, setKind] = useState<Kind>('dock');
-  const [square, setSquare] = useState<Square>('screen');
+  const [square, setSquare] = useState<ReceiptSquare>('screen');
   const [amount, setAmount] = useState(1);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);

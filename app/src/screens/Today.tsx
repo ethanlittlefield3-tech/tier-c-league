@@ -20,7 +20,7 @@ import {
   winMeter,
   type BountyTarget,
   type Lane,
-  type Square,
+  type ReceiptSquare,
   type StoredReceipt,
   type WeekMode,
 } from '@tcl/engine';
@@ -41,6 +41,7 @@ import { useMatchup } from './useMatchup.ts';
 import { Scoreboard, boostOf, type CarTrick } from './Scoreboard.tsx';
 import { usePicksDue } from './usePicksDue.ts';
 import { WeekRecap } from './WeekRecap.tsx';
+import { WeeklyGoalRow } from './WeeklyGoal.tsx';
 import { carEffects } from '../today/carfx.ts';
 import { trickFor } from '../today/tricks.ts';
 import './picks.css';
@@ -245,7 +246,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
   const myDraw = Object.values(prevWeek.data?.wheel ?? {}).find((draw) => draw.player === me && now < draw.dueAt && !mySpins.docs.some((spin) => spin.id === draw.id)) ?? null;
 
   // Your docks, corrections and failed receipts, for the day shown.
-  type Change = { date: string; amount: number; void: Square | null; receipt?: boolean };
+  type Change = { date: string; amount: number; void: ReceiptSquare | null; receipt?: boolean };
   const myChanges = useWhere<Change>(seasonPath ? `${seasonPath}/adjustments` : null, 'player', me);
   const myFixes: Change[] = [
     ...myChanges.docs.map((found) => found.data),
@@ -363,7 +364,7 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
       fullBoost: boostLanes,
       event: holiday,
       ruleOne: ruleOneHere,
-      voided: fixes.flatMap((change) => (change.void ? [change.void] : [])),
+      voided: fixes.flatMap((change) => (change.void && change.void !== 'weekly' ? [change.void] : [])),
       adjustments: fixes.map((change) => change.amount).filter((amount) => amount !== 0),
     });
   const score = scoreOf(entry);
@@ -647,6 +648,8 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
               </button>
             </div>
           </section>
+          {/* The weekly goal, under Beers (ruling R64). */}
+          {period && week.docs.length === 7 && <WeeklyGoalRow me={props.me} seasonId={seasonId} week={week.docs.map((found) => found.data as never)} goal={match.myGoal} loading={!match.ready} now={now} intro={!practice} />}
         </div>
         <div class="today-total">
           <p class="today-line">
@@ -669,13 +672,13 @@ export function Today(props: { me: Me; onDraft?: () => void; onWheel?: () => voi
           {fixes.map((change) =>
             change.receipt ? (
               <p class="today-fix">
-                {change.amount < 0 ? 'Receipts: no proof in time' : 'Receipts: backed down'}, {change.void === 'screen' ? 'screen time' : change.void} voided
+                {change.amount < 0 ? 'Receipts: no proof in time' : 'Receipts: backed down'}, {change.void === 'screen' ? 'screen time' : change.void === 'weekly' ? 'weekly goal' : change.void} voided
                 {change.amount < 0 ? `, \u2212${-change.amount}` : ''}
               </p>
             ) : (
               <p class="today-fix">
                 Commish: {change.amount > 0 ? `+${change.amount}` : `\u2212${-change.amount}`}
-                {change.void ? `, ${change.void === 'screen' ? 'screen time' : change.void} voided` : ''}
+                {change.void ? `, ${change.void === 'screen' ? 'screen time' : change.void === 'weekly' ? 'weekly goal' : change.void} voided` : ''}
               </p>
             ),
           )}

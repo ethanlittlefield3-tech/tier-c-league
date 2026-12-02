@@ -157,7 +157,10 @@ for (const league of leagues) {
       const fixes = await seasonRef.collection('adjustments').where('player', '==', player).get();
       // Receipts count like the commish's fixes: backed down, or failed once the deadline passes.
       const asked = await seasonRef.collection('receipts').where('target', '==', player).get();
+      // The weekly goal (ruling R64) only counts once the week settles.
+      const goal = reads.settle ? await seasonRef.collection('weekly').doc(`${player}_${period}`).get() : null;
       players[player] = {
+        weekly: goal?.exists ? { done: goal.get('done') === true } : null,
         logs: Object.fromEntries(logs.filter((log) => log.exists).map((log) => [log.get('date'), plain(log.data()!) as unknown as PlayerWeekData['logs'][string]])),
         kit: kit.docs.map((play) => plain(play.data()) as unknown as PlayerWeekData['kit'][number]),
         adjustments: [
@@ -602,11 +605,12 @@ async function roundTotals(seasonRef: FirebaseFirestore.DocumentReference, par: 
   const sealed = await seasonRef.collection('sealed').where('period', '==', period).get();
   const demolitions = sealed.docs.filter((item) => item.get('kind') === 'demolition').map((item) => ({ target: String(item.get('target')), date: String(item.get('date')), lane: item.get('lane') as Lane }));
   for (const player of players) {
-    const [logs, kit, fixes, asked] = await Promise.all([
+    const [logs, kit, fixes, asked, goal] = await Promise.all([
       db.getAll(...days.map((day) => seasonRef.collection('days').doc(`${player}_${day.date}`))),
       seasonRef.collection('kit').where('player', '==', player).where('period', '==', period).get(),
       seasonRef.collection('adjustments').where('player', '==', player).get(),
       seasonRef.collection('receipts').where('target', '==', player).get(),
+      seasonRef.collection('weekly').doc(`${player}_${period}`).get(),
     ]);
     const week = playerWeek({
       par,
@@ -622,6 +626,7 @@ async function roundTotals(seasonRef: FirebaseFirestore.DocumentReference, par: 
         ),
       ],
       now,
+      weekly: goal.exists ? { done: goal.get('done') === true } : null,
     });
     // Sudden death: the first to miss any goal loses; a no-show missed them all.
     const missed = week.cells.some((cell) => cell.score !== null && (cell.score.kind === 'noShow' || LANES.some((lane) => !['hit', 'boosted', 'swappedIn'].includes(cell.score!.goals[lane]))));

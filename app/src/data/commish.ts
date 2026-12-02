@@ -15,7 +15,7 @@ import {
   type Lane,
   type RumbleItem,
   type PlayerWeekData,
-  type Square,
+  type ReceiptSquare,
   type StoredReceipt,
   type WeekLineStored,
   type WeekMode,
@@ -96,7 +96,7 @@ export const removePlayer = (me: Me, player: string, reason: string, season: str
   });
 
 /** Docks points, voids a square, or enters a correction on a player's day. A reason is required. */
-export const adjustScore = (me: Me, season: string, input: { player: string; date: string; amount: number; void: Square | null; reason: string }) =>
+export const adjustScore = (me: Me, season: string, input: { player: string; date: string; amount: number; void: ReceiptSquare | null; reason: string }) =>
   attempt(async (db) => {
     const league = doc(db, 'leagues', me.league);
     const adjustment = doc(collection(league, 'seasons', season, 'adjustments'));

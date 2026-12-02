@@ -12,6 +12,8 @@ export interface Side {
 }
 
 export interface WeekTotals extends Side {
+  /** The weekly goal's points, in `points` too (ruling R64): 2 done, 0 otherwise. */
+  weekly?: number;
   perfectDays: number;
   /** Goal days with nothing logged. A blank rest day is not a no-show. */
   noShows: number;

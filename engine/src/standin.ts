@@ -61,7 +61,10 @@ export function withStandIns(week: { cells: DayCell[]; totals: WeekTotals }, sta
       },
     };
   });
-  return { cells, totals: totalWeek(cells.flatMap((cell) => (cell.score ? [cell.score] : []))) };
+  // The weekly goal isn't a day's: it stays as it was (ruling R64).
+  const weekly = week.totals.weekly ?? 0;
+  const totals = totalWeek(cells.flatMap((cell) => (cell.score ? [cell.score] : [])));
+  return { cells, totals: { ...totals, points: totals.points + weekly, weekly } };
 }
 
 /**

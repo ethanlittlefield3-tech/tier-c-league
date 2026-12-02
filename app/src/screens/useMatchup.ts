@@ -5,7 +5,7 @@
  * screen (the commish's request, 2026-11-28).
  */
 import type { CarParts } from '../art/car/draw.ts';
-import { isPairedMode, receiptFixes, rumbleWeek, standInsFor, withStandIns, type Lane, type Square, type StoredReceipt, type WeekInput } from '@tcl/engine';
+import { isPairedMode, receiptFixes, rumbleWeek, standInsFor, withStandIns, type Lane, type ReceiptSquare, type StoredReceipt, type WeekInput } from '@tcl/engine';
 import { rumbleDraws, useRumble } from './useRumble.ts';
 import { useWeekBoard, type BoardWeekDoc } from './useWeekBoard.ts';
 import { useDoc, usePeek, useWhere } from '../data/hooks.ts';
@@ -15,13 +15,23 @@ import { seasonDates, type DayEntry } from '../today/model.ts';
 import { playerWeek, type KitPlay } from '../today/week.ts';
 import { playSeasonOf } from '../practice/play.ts';
 
+/** A weekly goal as it is saved (ruling R64). */
+export interface WeeklyGoalDoc {
+  player: string;
+  period: string;
+  monday: string;
+  sunday: string;
+  text: string;
+  done: boolean;
+}
+
 interface SeasonDoc {
   par: number;
   timeZone: string;
   kickoff: string;
 }
 
-type Change = { date: string; amount: number; void: Square | null };
+type Change = { date: string; amount: number; void: ReceiptSquare | null };
 
 /** A calendar day with the times a receipt's deadline is worked out from. */
 export type ReceiptDay = CalDay & { sixPm: number; end: number; nextEnd: number };
@@ -58,6 +68,9 @@ export function useMatchup(me: Me, now: number) {
   const theirReceipts = useWhere<StoredReceipt>(seasonPath ? `${seasonPath}/receipts` : null, 'target', opponentId);
   const myRequests = useWhere<StoredReceipt & { slot: string; target: string }>(seasonPath ? `${seasonPath}/receipts` : null, 'by', me.player);
   const mySealed = useWhere<{ period: string; target: string; date: string; lane: Lane; kind?: string }>(seasonPath ? `${seasonPath}/sealed` : null, 'player', me.player);
+  // Each side's weekly goal (ruling R64): ticked done, +2 to the week.
+  const myGoal = useDoc<WeeklyGoalDoc>(seasonPath && period ? `${seasonPath}/weekly/${me.player}_${period}` : null);
+  const theirGoal = useDoc<WeeklyGoalDoc>(seasonPath && period && opponentId ? `${seasonPath}/weekly/${opponentId}_${period}` : null);
   // Rumble: each day's items, and the Boots revealed so far.
   const rumble = useRumble({ seasonPath, active: mode === 'rumble', days: week.docs.map((found) => found.data), me: me.player, opponent: opponentId, now });
   const lockedSoFar = week.docs.filter((found) => now >= found.data.lock).length;
@@ -91,6 +104,7 @@ export function useMatchup(me: Me, now: number) {
           now,
           timeZone: season.data.timeZone,
           today: dates?.today,
+          weekly: myGoal.data ? { done: myGoal.data.done === true } : null,
         }
       : null;
   const theirInput: WeekInput | null =
@@ -111,6 +125,7 @@ export function useMatchup(me: Me, now: number) {
           now,
           timeZone: season.data.timeZone,
           today: dates?.today,
+          weekly: theirGoal.data ? { done: theirGoal.data.done === true } : null,
         }
       : null;
   // In Rumble both weeks are scored together, with the items played.
@@ -142,7 +157,8 @@ export function useMatchup(me: Me, now: number) {
   const theirWeek = stood(opponentId, rumbled?.b ?? (theirInput ? playerWeek(theirInput) : null));
 
   // Everything the two scores are worked out from has loaded: the lead-change flash waits for this, so a slow load never fakes one.
-  const ready = !loading && ![myDays, myKit, myChanges, theirDays, theirKit, theirChanges, myReceipts, theirReceipts, mySealed].some((each) => each.loading) && !profile.loading && (!standingIn || !board.loading);
+  const ready =
+    !loading && ![myDays, myKit, myChanges, theirDays, theirKit, theirChanges, myReceipts, theirReceipts, mySealed].some((each) => each.loading) && !profile.loading && !myGoal.loading && !theirGoal.loading && (!standingIn || !board.loading);
   return {
     loading,
     ready,
@@ -181,6 +197,9 @@ export function useMatchup(me: Me, now: number) {
     rumbled: rumbled !== null,
     /** Your own sealed Demolition on them this week, which only you can see. */
     myDemolition: mine,
+    /** Each side's weekly goal this week (ruling R64), as saved. */
+    myGoal: myGoal.data,
+    theirGoal: theirGoal.data,
     /** Days still open to receipts: today, and yesterday until it locks at noon. */
     receiptDays: [todayCal.data, yesterdayCal.data].filter((day): day is ReceiptDay => day !== null && now >= day.start && now < day.lock),
     theirLogs: logsOf(theirDays.docs),

@@ -10,15 +10,19 @@ import { type CalendarTimes, type DayCell, type KitPlay, type WeekInput, playerW
 import type { RumbleItem } from './rumble.ts';
 import { alleyBonus, alleyRace, bountyProgress, bountySpinners, defaultBounty, duoMatches, randomDuos, settleDropShot, settleSides, weekPlayers, type BountyTarget, type DuoMatch, type GroupSummary } from './group.ts';
 import { GROUP, HOUSE, againstPlayer, type WeekMode } from './schedule.ts';
-import { RULES, type DayLog, type Lane, type Square } from './scoring.ts';
+import { RULES, type DayLog, type Lane } from './scoring.ts';
 import { standInsFor, withStandIns } from './standin.ts';
 import { type Game, type RankedRow, rankStandings } from './standings.ts';
 import { type MatchResult, type Side, settleWeek } from './week.ts';
+import type { ReceiptSquare } from './receipts.ts';
+import type { WeeklyGoal } from './weekly.ts';
 
 export interface PlayerWeekData {
   logs: Record<string, DayLog>;
   kit: KitPlay[];
-  adjustments: { date: string; amount: number; void: Square | null }[];
+  adjustments: { date: string; amount: number; void: ReceiptSquare | null }[];
+  /** The player's weekly goal (ruling R64): done, +2 to the week. */
+  weekly?: WeeklyGoal | null;
 }
 
 export interface WeekLineStored {
@@ -26,6 +30,8 @@ export interface WeekLineStored {
   points: number;
   beers: number;
   perfectDays: number;
+  /** The weekly goal's points, in `points` too (ruling R64). */
+  weekly?: number;
 }
 
 export interface Settled {
@@ -101,6 +107,7 @@ export function settleDue(
       demolitionsOn: input.demolitions.filter((hit) => hit.target === player).map((hit) => ({ date: hit.date, lane: hit.lane })),
       adjustments: data.adjustments,
       now: input.now,
+      weekly: data.weekly ?? null,
     };
   };
   // Rumble: each 1v1's two weeks are scored together, with their items. The player facing The House plays none.
@@ -136,7 +143,7 @@ export function settleDue(
   for (const player of players) {
     const week = scored[player]!;
     totals[player] = { points: week.totals.points, beers: week.totals.beers };
-    lines.push({ player, points: week.totals.points, beers: week.totals.beers, perfectDays: week.totals.perfectDays });
+    lines.push({ player, points: week.totals.points, beers: week.totals.beers, perfectDays: week.totals.perfectDays, weekly: week.totals.weekly ?? 0 });
   }
 
   const settled = settleMode(mode, input, players, totals, weeks);

@@ -39,7 +39,7 @@ describe('Telemetry, as your phone works it out', () => {
   it("This week's pace is from this week's finished days", () => {
     // Today is Thursday of Week 2: Monday to Wednesday are finished, each +3 (three goals, screen time at par).
     const logs = Object.fromEntries([7, 8, 9].map((offset) => [date(offset), { goals: all, screenMinutes: 200, beers: 0 }]));
-    expect(telemetryModel(input({ logs })).pace).toBe(Math.round((3 * 7 * 100) / 39));
+    expect(telemetryModel(input({ logs })).pace).toBe(Math.round((3 * 7 * 100) / 41));
   });
 
   it('Goal hit rates by lane are out of the goal days you logged, with the window before for the trend', () => {

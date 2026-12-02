@@ -32,11 +32,11 @@ test.describe('Ranks', () => {
     }
     await runWeekly(league);
 
-    // Six perfect goal days and a blank Sunday: 36 − 3 = 33 of 39, Grand Champ.
+    // Six perfect goal days and a blank Sunday: 36 − 3 = 33 of 41 (the weekly goal's +2 in the most a week can score), Grand Champ.
     const profile = await readDoc(request, `leagues/${league.id}/players/${league.commish}`);
     expect(profile?.rank).toBe('grandChamp');
     const against = ((await readDoc(request, `${season.path}/weeks/w01`))?.results as Record<string, { opponentPoints: number }>)[league.commish]!.opponentPoints;
-    expect(profile?.rankHistory).toEqual([{ season: 's1', period: 'w01', points: 33, max: 39, rank: 'grandChamp', outcome: 'win', against }]);
+    expect(profile?.rankHistory).toEqual([{ season: 's1', period: 'w01', points: 33, max: 41, rank: 'grandChamp', outcome: 'win', against }]);
     expect((await readDoc(request, `leagues/${league.id}/players/riley`))?.rank).toBe('bronze');
 
     // A phone's first rank arrives quietly, in Profile.
@@ -44,7 +44,7 @@ test.describe('Ranks', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const panel = await openRank(page);
     await expect(panel.locator('.rank-name')).toHaveText('Grand Champ');
-    await expect(panel.getByRole('list', { name: 'Recent weeks' })).toContainText('Week 1: 33 of 39');
+    await expect(panel.getByRole('list', { name: 'Recent weeks' })).toContainText('Week 1: 33 of 41');
     await expect(panel.getByRole('list', { name: 'Every rank' }).getByRole('listitem')).toHaveCount(7);
     await expect(panel.getByRole('list', { name: 'Every rank' })).toContainText('Grand Champ80%+');
     await button(page, 'Your profile, Alex').click();

@@ -3,18 +3,19 @@ import { matchupOf, withWeek, type RankEntry } from '../lib/ranks.ts';
 
 describe('Ranks after a final week', () => {
   it("A final week joins the player's rank history, and their rank is worked out again", () => {
-    const first = withWeek([], { season: 's1', period: 'w01', points: 20, par: 3 });
+    // The most a week can score at par 3 is 41, the weekly goal included (ruling R64).
+    const first = withWeek([], { season: 's1', period: 'w01', points: 21, par: 3 });
     expect(first.rank).toBe('diamond');
-    expect(first.history).toEqual([{ season: 's1', period: 'w01', points: 20, max: 39, rank: 'diamond' }]);
+    expect(first.history).toEqual([{ season: 's1', period: 'w01', points: 21, max: 41, rank: 'diamond' }]);
     const second = withWeek(first.history, { season: 's1', period: 'w02', points: 4, par: 3 });
-    // (20 + 4) / 2 = 12 of 39: Gold.
+    // (21 + 4) / 2 = 12.5 of 41: Gold.
     expect(second.rank).toBe('gold');
     expect(second.history.map((entry) => entry.rank)).toEqual(['diamond', 'gold']);
   });
 
   it("Each week keeps how the matchup ended and the other side's points, so a phone can celebrate a win", () => {
-    const won = withWeek([], { season: 's1', period: 'w01', points: 20, par: 3, outcome: 'win', against: 14 });
-    expect(won.history).toEqual([{ season: 's1', period: 'w01', points: 20, max: 39, rank: 'diamond', outcome: 'win', against: 14 }]);
+    const won = withWeek([], { season: 's1', period: 'w01', points: 21, par: 3, outcome: 'win', against: 14 });
+    expect(won.history).toEqual([{ season: 's1', period: 'w01', points: 21, max: 41, rank: 'diamond', outcome: 'win', against: 14 }]);
     // Counted again after an unlock: the new result replaces the old.
     const again = withWeek(won.history, { season: 's1', period: 'w01', points: 12, par: 3, outcome: 'loss', against: 14 });
     expect(again.history[0]).toMatchObject({ points: 12, outcome: 'loss', against: 14 });
@@ -31,7 +32,7 @@ describe('Ranks after a final week', () => {
 
   it('A week counted again after the commish unlocks it replaces its old entry', () => {
     const history: RankEntry[] = [{ season: 's1', period: 'w01', points: 20, max: 39, rank: 'diamond' }];
-    const again = withWeek(history, { season: 's1', period: 'w01', points: 32, par: 3 });
+    const again = withWeek(history, { season: 's1', period: 'w01', points: 33, par: 3 });
     expect(again.history).toHaveLength(1);
     expect(again.rank).toBe('grandChamp');
   });

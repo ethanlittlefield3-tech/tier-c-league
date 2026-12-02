@@ -1197,23 +1197,40 @@ service cloud.firestore {
 
         function validReceipt(id, asked) {
           let day = cal(asked.date);
-          let log = get(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/days/$(asked.target + '_' + asked.date));
           return asked.keys().hasOnly(['target', 'date', 'square', 'by', 'slot', 'requestedAt', 'deadline', 'proofAt', 'backedDownAt'])
             && isPlayer(L, asked.by)
             && asked.target != asked.by
-            && asked.square in ['screen', 'mind', 'body', 'wildcard']
+            && asked.square in ['screen', 'mind', 'body', 'wildcard', 'weekly']
             && id == asked.target + '_' + asked.date + '_' + asked.square
             && asked.requestedAt == request.time
             && asked.proofAt == null
             && asked.backedDownAt == null
-            && request.time >= day.start && request.time < day.lock
             // In the playoffs, proof is due by 6 pm the day after, when the day has locked.
             && asked.deadline == (day.get('phase', 'regular') == 'playoff' ? day.lock + duration.value(6, 'h') : (request.time < day.sixPm ? day.end : day.nextEnd))
-            && log != null
-            && (asked.square == 'screen' ? log.data.screenMinutes != null : log.data.goals[asked.square] == true)
-            && (asked.square == 'screen' || !isRestDay(day.period, asked.target, asked.date, day))
+            && (asked.square == 'weekly' ? weeklyClaim(asked, day) : dayClaim(asked, day))
             && asked.slot in [day.period + '_' + asked.by + '_1', day.period + '_' + asked.by + '_2', day.period + '_' + asked.by + '_3']
             && getAfter(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/receiptSlots/$(asked.slot)).data.receipt == id;
+        }
+
+        // A day's square: claimed on the day's log, asked about until that day locks.
+        function dayClaim(asked, day) {
+          let log = get(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/days/$(asked.target + '_' + asked.date));
+          return request.time >= day.start && request.time < day.lock
+            && log != null
+            && (asked.square == 'screen' ? log.data.screenMinutes != null : log.data.goals[asked.square] == true)
+            && (asked.square == 'screen' || !isRestDay(day.period, asked.target, asked.date, day));
+        }
+
+        // The weekly goal (ruling R64): asked about on the week's Sunday, once
+        // ticked done, any time from Monday until Sunday locks.
+        function weeklyClaim(asked, day) {
+          let goal = get(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/weekly/$(asked.target + '_' + day.period));
+          return day.dayIndex == 6
+            && goal != null
+            && goal.data.done == true
+            && goal.data.sunday == asked.date
+            && request.time >= cal(goal.data.monday).start
+            && request.time < day.lock;
         }
 
         // A slot is one of a player's 3 requests for a week. It is taken in the
@@ -1223,6 +1240,43 @@ service cloud.firestore {
           allow create: if request.resource.data.keys().hasOnly(['receipt'])
             && !exists(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/receipts/$(request.resource.data.receipt))
             && getAfter(/databases/$(database)/documents/leagues/$(L)/seasons/$(S)/receipts/$(request.resource.data.receipt)).data.slot == slotId;
+        }
+
+        // ---- The weekly goal (ruling R64) ---------------------------------------
+        // Each player writes one goal of their own for the week, from Monday
+        // until Monday's day locks at noon on Tuesday, and ticks it done (or
+        // back) any time until Sunday's day locks. Done, it adds +2 to the week.
+        match /weekly/{goalId} {
+          allow read: if isMember(L);
+          allow create: if isPlayer(L, request.resource.data.player)
+            && goalId == request.resource.data.player + '_' + request.resource.data.period
+            && validWeekly(request.resource.data)
+            && request.resource.data.setAt == request.time
+            && request.resource.data.updatedAt == request.time
+            && weeklyWritable(request.resource.data);
+          allow update: if isPlayer(L, resource.data.player)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'done', 'updatedAt'])
+            && validWeekly(request.resource.data)
+            && request.resource.data.updatedAt == request.time
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['text']) || weeklyWritable(resource.data))
+            && request.time >= cal(resource.data.monday).start
+            && request.time < cal(resource.data.sunday).lock;
+        }
+
+        function validWeekly(goal) {
+          let monday = cal(goal.monday);
+          let sunday = cal(goal.sunday);
+          return goal.keys().hasOnly(['player', 'period', 'monday', 'sunday', 'text', 'done', 'setAt', 'updatedAt'])
+            && goal.text is string && goal.text.size() >= 1 && goal.text.size() <= 80
+            && goal.done is bool
+            && monday.dayIndex == 0 && monday.period == goal.period
+            && sunday.dayIndex == 6 && sunday.period == goal.period;
+        }
+
+        // The words go in, or change, only while Monday is open.
+        function weeklyWritable(goal) {
+          let monday = cal(goal.monday);
+          return request.time >= monday.start && request.time < monday.lock;
         }
 
         // Proof: a photo of up to 300 KB, saved by the player who owes it,
@@ -1434,7 +1488,7 @@ service cloud.firestore {
             && request.resource.data.amount is int
             && request.resource.data.amount >= -20 && request.resource.data.amount <= 20
             && (request.resource.data.void == null
-                || request.resource.data.void in ['screen', 'mind', 'body', 'wildcard'])
+                || request.resource.data.void in ['screen', 'mind', 'body', 'wildcard', 'weekly'])
             && request.resource.data.reason is string
             && request.resource.data.reason.size() >= 1 && request.resource.data.reason.size() <= 300
             && request.resource.data.by == claim(L).player
