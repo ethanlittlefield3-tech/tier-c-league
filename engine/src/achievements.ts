@@ -5,7 +5,7 @@
  * earned what.
  */
 
-export type BadgeGroup = 'streaks' | 'lanes' | 'screen' | 'beers' | 'matchups' | 'powerups' | 'group' | 'social' | 'career';
+export type BadgeGroup = 'streaks' | 'lanes' | 'screen' | 'beers' | 'matchups' | 'powerups' | 'group' | 'social' | 'career' | 'holidays';
 /** `paint2` is the accent color, `finish` the paint's finish, `trail` the boost trail's style, `backdrop` what your car stands in front of. */
 export type PartSlot = 'body' | 'paint' | 'paint2' | 'finish' | 'decal' | 'wheels' | 'boost' | 'trail' | 'explosion' | 'topper' | 'backdrop';
 
@@ -124,6 +124,10 @@ export const BADGES: readonly Badge[] = [
   { id: 'wheelSurvivor', name: 'Wheel Survivor', group: 'career', how: 'Completed 3 dares', unlocks: [part('paint', 'clown', 'Clown paint'), part('decal', 'copium', 'Copium decal')] },
   { id: 'grandChamp', name: 'Grand Champ', group: 'career', how: 'Reached the Grand Champ rank', unlocks: [part('paint', 'galaxy', 'Galaxy paint')] },
   { id: 'commish', name: 'Commish', group: 'career', how: 'Ran a season as commish', unlocks: [part('topper', 'whistle', 'Whistle topper')] },
+  // Holiday events (the commish's ruling, 2026-12-02): only on a day the commish made an event, by playing it.
+  { id: 'doubleTrouble', name: 'Double Trouble', group: 'holidays', how: 'All three goals in on a Double Points day', unlocks: [part('decal', 'confetti', 'Confetti decal')] },
+  { id: 'boneDry', name: 'Bone Dry', group: 'holidays', how: '0 beers logged on a Dry Day', unlocks: [part('topper', 'cactus', 'Cactus topper')] },
+  { id: 'clockedIn', name: 'Clocked In', group: 'holidays', how: 'Logged your day on a Holiday Pass anyway', unlocks: [part('topper', 'beachUmbrella', 'Beach Umbrella topper')] },
 ];
 
 export const BADGE_GROUPS: Record<BadgeGroup, string> = {
@@ -136,6 +140,7 @@ export const BADGE_GROUPS: Record<BadgeGroup, string> = {
   group: 'Group play',
   social: 'Social',
   career: 'Season and career',
+  holidays: 'Holiday events',
 };
 
 const STARTER_PAINTS = [

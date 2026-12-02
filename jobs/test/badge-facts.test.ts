@@ -34,6 +34,13 @@ describe("A season's badge history", () => {
     expect(alex!.days[6]).toMatchObject({ rest: true, logged: false, mark: 'skip' });
   });
 
+  it('Each day carries the holiday event the commish put on it, for the holiday badges', () => {
+    const withEvent = calendar.map((day, index) => (index === 1 ? { ...day, event: 'dry' } : day));
+    const { alex } = seasonBadgeData(season({ calendar: withEvent }));
+    expect(alex!.days[1]).toMatchObject({ date: '2027-01-05', event: 'dry' });
+    expect(alex!.days[0]!.event).toBeNull();
+  });
+
   it("Each week's result, with who led on Thursday, the MVP and the Demolitions that landed", () => {
     const { alex, maya } = seasonBadgeData(season());
     expect(alex!.weeks[0]).toMatchObject({ opponent: 'maya', outcome: 'win', margin: 20, trailedThursday: false, mvp: true, demolitionsLanded: 1, beatLeader: false });

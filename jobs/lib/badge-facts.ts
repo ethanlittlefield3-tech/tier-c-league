@@ -7,6 +7,7 @@
 import { earnedBadges, groupFeats, type BadgeDay, type BadgeFacts, type BadgeWeek } from '../../engine/src/badges.ts';
 import type { LeagueClock } from '../../engine/src/clock.ts';
 import { playerWeek, rumbleWeek, type CalendarTimes, type KitPlay } from '../../engine/src/days.ts';
+import { holidayOf } from '../../engine/src/scoring.ts';
 import type { RumbleItem } from '../../engine/src/rumble.ts';
 import { againstPlayer } from '../../engine/src/schedule.ts';
 import type { DayLog, Lane, Square } from '../../engine/src/scoring.ts';
@@ -103,6 +104,7 @@ export function seasonBadgeData(input: SeasonForBadges): Record<string, { days: 
           aerial: score.aerial === 'doubled',
           blocked: score.demolitions.filter((hit) => hit.outcome === 'blocked').length,
           early: typeof firstAt === 'number' && input.clock.dateOf(firstAt) === cell.date && input.clock.hourOf(firstAt) < 9,
+          event: holidayOf(days.find((day) => day.date === cell.date)?.event),
         });
       }
       // A 1v1 against a player; not The House, and not group play with no single opponent.

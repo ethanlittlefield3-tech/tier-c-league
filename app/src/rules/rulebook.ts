@@ -364,6 +364,14 @@ export const RULEBOOK: readonly RuleGroup[] = [
     ]
   },
   {
+    "title": "Badges: holiday events",
+    "rules": [
+      "Double Trouble: all three goals in on a Double Points day; it unlocks the Confetti decal",
+      "Bone Dry: 0 beers logged on a Dry Day; a Dry Day with nothing logged doesn't count. It unlocks the Cactus topper",
+      "Clocked In: logged your day on a Holiday Pass anyway; it unlocks the Beach Umbrella topper"
+    ]
+  },
+  {
     "title": "Badges: lanes and screen time",
     "rules": [
       "Scholar, Gym Rat and Wild One: that lane hit on all 6 goal days of a week",
@@ -647,7 +655,7 @@ export const RULEBOOK: readonly RuleGroup[] = [
   {
     "title": "The badge catalog",
     "rules": [
-      "There are 51 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints",
+      "There are 54 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints",
       "A badge adds its parts to the ones a player can use; Champion unlocks four, the gold finish and the podium backdrop among them",
       "The starter kit also has an accent in any of the 15 paints (or none), 4 finishes, 4 boost trail styles and 7 backdrops",
       "An accent can go on any of 5 places, alone or together",

@@ -50,7 +50,7 @@ test.describe('Badges', () => {
     await page.getByRole('tab', { name: 'Badges', exact: true }).click();
     const panel = page.getByRole('tabpanel', { name: 'Badges' });
     await expect(panel.getByRole('list', { name: 'Earned' })).toContainText('First Blood');
-    await expect(panel).toContainText(`${badges.length} of 51 earned`);
+    await expect(panel).toContainText(`${badges.length} of 54 earned`);
     // A badge still to earn shows how far along you are, in a hairline.
     await panel.getByText(/^Still to earn/).click();
     await expect(panel.getByRole('img', { name: '6 of 30' })).toBeVisible();

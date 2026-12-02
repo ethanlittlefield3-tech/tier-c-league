@@ -486,6 +486,11 @@ function topper(kind: string, [x, y]: [number, number]): string {
       return `<path d="M${x - 10} ${y}L${x} ${y - 30}L${x + 10} ${y}Z" fill="#f4f6fa" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><text x="${x}" y="${y - 6}" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="8" fill="${INK}">D</text>`;
     case 'whistle':
       return `<path d="M${x - 10} ${y}Q${x - 14} ${y - 10} ${x - 4} ${y - 12}" fill="none" stroke="#ff3f5a" stroke-width="1.6"/><path d="M${x - 6} ${y - 12}H${x + 10}V${y - 6}H${x + 2}A5 5 0 1 1 ${x - 6} ${y - 12}Z" fill="#e9eef5" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    // The holiday parts (ruling R63): a cactus in its pot for a Dry Day, a beach umbrella for a Holiday Pass.
+    case 'cactus':
+      return `<path d="M${x - 3} ${y - 12}H${x - 7}Q${x - 8.5} ${y - 12} ${x - 8.5} ${y - 14}V${y - 19}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 3} ${y - 12}H${x - 7}Q${x - 8.5} ${y - 12} ${x - 8.5} ${y - 14}V${y - 19}" fill="none" stroke="#3fa34d" stroke-width="3" stroke-linecap="round"/><path d="M${x + 3} ${y - 15}H${x + 6.5}Q${x + 8} ${y - 15} ${x + 8} ${y - 17}V${y - 22}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${x + 3} ${y - 15}H${x + 6.5}Q${x + 8} ${y - 15} ${x + 8} ${y - 17}V${y - 22}" fill="none" stroke="#3fa34d" stroke-width="3" stroke-linecap="round"/><rect x="${x - 3.6}" y="${y - 27}" width="7.2" height="22" rx="3.6" fill="#3fa34d" stroke="${INK}" stroke-width="1.4"/><path d="M${x} ${y - 24}V${y - 8}" stroke="#2c7a38" stroke-width="1"/><path d="M${x - 2} ${y - 22}h-1.4M${x + 2} ${y - 18}h1.4M${x - 2} ${y - 13}h-1.4M${x + 2} ${y - 10}h1.4" stroke="#f4f6fa" stroke-width="0.9"/><path d="M${x - 7} ${y - 6}H${x + 7}L${x + 5.5} ${y}H${x - 5.5}Z" fill="#c8643a" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${x - 7.5} ${y - 6}H${x + 7.5}" stroke="${INK}" stroke-width="1.3"/>`;
+    case 'beachUmbrella':
+      return `<path d="M${x} ${y}V${y - 27}" stroke="#e8dcc0" stroke-width="2" stroke-linecap="round"/><path d="M${x} ${y}V${y - 27}" stroke="${INK}" stroke-width="0.6"/><path d="M${x - 15} ${y - 19}Q${x - 13} ${y - 31} ${x} ${y - 31}Q${x + 13} ${y - 31} ${x + 15} ${y - 19}Q${x + 11.2} ${y - 22} ${x + 7.5} ${y - 19}Q${x + 3.7} ${y - 22} ${x} ${y - 19}Q${x - 3.7} ${y - 22} ${x - 7.5} ${y - 19}Q${x - 11.2} ${y - 22} ${x - 15} ${y - 19}Z" fill="#ff5a66" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x} ${y - 31}Q${x - 4} ${y - 26} ${x - 3.8} ${y - 20.2}Q${x - 2} ${y - 21.6} ${x} ${y - 19}Q${x + 2} ${y - 21.6} ${x + 3.8} ${y - 20.2}Q${x + 4} ${y - 26} ${x} ${y - 31}Z" fill="#fff6e0"/><path d="M${x - 13.6} ${y - 24}Q${x - 11} ${y - 30} ${x - 7.6} ${y - 30.4}Q${x - 9.6} ${y - 25} ${x - 9.4} ${y - 20.2}Z" fill="#fff6e0" opacity="0.9"/><path d="M${x + 13.6} ${y - 24}Q${x + 11} ${y - 30} ${x + 7.6} ${y - 30.4}Q${x + 9.6} ${y - 25} ${x + 9.4} ${y - 20.2}Z" fill="#fff6e0" opacity="0.9"/><circle cx="${x}" cy="${y - 31.5}" r="1.4" fill="#ffe27a" stroke="${INK}" stroke-width="0.8"/>`;
     default:
       return '';
   }
@@ -558,6 +563,18 @@ function decal(kind: string, { x1, x2, y1, y2 }: Body['band']): string {
       return `<path d="M${door - 10} ${mid + 8}q-2 -5 3 -6q-2 -5 4 -6q-1 -5 3 -6q4 1 3 6q6 1 4 6q5 1 3 6z" fill="#7a4a1a" stroke="${INK}" stroke-width="1.1"/><circle cx="${door - 2}" cy="${mid + 1}" r="1.5" fill="#ffffff"/><circle cx="${door + 3}" cy="${mid + 1}" r="1.5" fill="#ffffff"/><circle cx="${door - 2}" cy="${mid + 1.3}" r="0.7" fill="${INK}"/><circle cx="${door + 3}" cy="${mid + 1.3}" r="0.7" fill="${INK}"/><path d="M${door - 2} ${mid + 4.5}q2.5 2 5 0" fill="none" stroke="${INK}" stroke-width="0.8"/>`;
     case 'dumpsterFire':
       return `<path d="M${door - 9} ${mid - 1}H${door + 9}L${door + 7} ${mid + 9}H${door - 7}Z" fill="#2f8a4a" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M${door - 6} ${mid - 1}Q${door - 7} ${mid - 8} ${door - 2} ${mid - 11}Q${door - 1} ${mid - 6} ${door + 2} ${mid - 9}Q${door + 7} ${mid - 5} ${door + 5} ${mid - 1}Z" fill="#ff8a1e" stroke="#ffe27a" stroke-width="0.8"/>`;
+    // A Double Points day's party (ruling R63): confetti scattered down the side, in bits and twists.
+    case 'confetti': {
+      const colours = ['#ff3fa4', '#ffe27a', '#5ee0ff', '#4ee08a', '#ff8a1e', '#b57bff'];
+      return Array.from({ length: 18 }, (_, i) => {
+        const cx = n(x1 + 6 + ((x2 - x1 - 12) * ((i * 37 + 11) % 100)) / 100);
+        const cy = n(y1 + 2 + ((h - 4) * ((i * 53 + 23) % 100)) / 100);
+        const colour = colours[i % colours.length];
+        return i % 3 === 0
+          ? `<circle cx="${cx}" cy="${cy}" r="1.5" fill="${colour}"/>`
+          : `<rect x="${n(Number(cx) - 2)}" y="${n(Number(cy) - 0.9)}" width="4" height="1.8" rx="0.5" fill="${colour}" transform="rotate(${(i * 47) % 180} ${cx} ${cy})"/>`;
+      }).join('');
+    }
     default:
       return '';
   }

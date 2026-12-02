@@ -34,6 +34,8 @@ export interface BadgeDay {
   blocked: number;
   /** First logged before 9 am that same day. */
   early: boolean;
+  /** The holiday event the commish put on the day, if any: double, dry or pass. */
+  event?: string | null;
 }
 
 /** One finished week of a player's, in order. */
@@ -300,6 +302,20 @@ export function earnedBadges(facts: BadgeFacts): string[] {
   earn('finalist', facts.reachedFinal === true);
   earn('champion', facts.wonSeason === true);
   earn('commish', facts.commishSeasons > 0);
+
+  // Holiday events: played on the day the commish made one.
+  earn(
+    'doubleTrouble',
+    days.some((day) => day.event === 'double' && LANES.every((lane) => day.hit[lane])),
+  );
+  earn(
+    'boneDry',
+    days.some((day) => day.event === 'dry' && day.logged && day.beers === 0),
+  );
+  earn(
+    'clockedIn',
+    days.some((day) => day.event === 'pass' && day.logged),
+  );
 
   return [...earned].sort();
 }

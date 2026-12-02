@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `npm run checkpoint:a`. Do not edit by hand: the rule list comes from the test results and the worked weeks are run through the engine.
 
-- **Tests:** 467 of 467 passing.
+- **Tests:** 470 of 470 passing.
 - **Rulings and calls behind these rules:** `docs/DECISIONS.md`.
 
 ## Worked example weeks
@@ -480,6 +480,12 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 - Floor Breaker: the most tiles broken in a Drop Shot week, at least one; Alley Cat: 1st in the Alley
 - A week's group-play feats earn their badges
 
+### Badges: holiday events (the commish's ruling, 2026-12-02)
+
+- Double Trouble: all three goals in on a Double Points day; it unlocks the Confetti decal
+- Bone Dry: 0 beers logged on a Dry Day; a Dry Day with nothing logged doesn't count. It unlocks the Cactus topper
+- Clocked In: logged your day on a Holiday Pass anyway; it unlocks the Beach Umbrella topper
+
 ### Badges: lanes and screen time
 
 - Scholar, Gym Rat and Wild One: that lane hit on all 6 goal days of a week
@@ -736,7 +742,7 @@ Week 5, par 3. A draw worth +2 each, a Demolition that misses, one that fizzles 
 
 ### The badge catalog
 
-- There are 51 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints
+- There are 54 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints
 - A badge adds its parts to the ones a player can use; Champion unlocks four, the gold finish and the podium backdrop among them
 - The starter kit also has an accent in any of the 15 paints (or none), 4 finishes, 4 boost trail styles and 7 backdrops (ruling R27)
 - An accent can go on any of 5 places, alone or together

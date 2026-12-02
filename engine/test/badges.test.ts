@@ -45,9 +45,9 @@ const facts = (extra: Partial<BadgeFacts> = {}): BadgeFacts => ({ days: [], week
 const has = (input: Partial<BadgeFacts>, badge: string) => earnedBadges(facts(input)).includes(badge);
 
 describe('The badge catalog', () => {
-  it('There are 51 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints', () => {
-    expect(BADGES).toHaveLength(51);
-    expect(new Set(BADGES.map((badge) => badge.id)).size).toBe(51);
+  it('There are 54 badges, each unlocking a part, and the starter kit has 3 bodies and 15 paints', () => {
+    expect(BADGES).toHaveLength(54);
+    expect(new Set(BADGES.map((badge) => badge.id)).size).toBe(54);
     expect(BADGES.every((badge) => badge.unlocks.length > 0)).toBe(true);
     expect(STARTER_PARTS.filter((part) => part.slot === 'body')).toHaveLength(3);
     expect(STARTER_PARTS.filter((part) => part.slot === 'paint')).toHaveLength(15);
@@ -313,5 +313,27 @@ describe('Badge progress: how close a player is to a badge they have yet to earn
     expect(got.hatTrick).toBeUndefined();
     expect(got.photoFinish).toBeUndefined();
     expect(got.touchGrass).toBeUndefined();
+  });
+});
+
+describe("Badges: holiday events (the commish's ruling, 2026-12-02)", () => {
+  it('Double Trouble: all three goals in on a Double Points day; it unlocks the Confetti decal', () => {
+    expect(has({ days: [day(0, { event: 'double' })] }, 'doubleTrouble')).toBe(true);
+    expect(has({ days: [day(0, { event: 'double', hit: { mind: true, body: true, wildcard: false } })] }, 'doubleTrouble')).toBe(false);
+    expect(has({ days: [day(0)] }, 'doubleTrouble')).toBe(false);
+    expect(BADGES.find((badge) => badge.id === 'doubleTrouble')?.unlocks.map((part) => part.name)).toEqual(['Confetti decal']);
+  });
+
+  it("Bone Dry: 0 beers logged on a Dry Day; a Dry Day with nothing logged doesn't count. It unlocks the Cactus topper", () => {
+    expect(has({ days: [day(0, { event: 'dry', beers: 0 })] }, 'boneDry')).toBe(true);
+    expect(has({ days: [day(0, { event: 'dry', beers: 1 })] }, 'boneDry')).toBe(false);
+    expect(has({ days: [day(0, { event: 'dry', logged: false })] }, 'boneDry')).toBe(false);
+    expect(BADGES.find((badge) => badge.id === 'boneDry')?.unlocks.map((part) => part.name)).toEqual(['Cactus topper']);
+  });
+
+  it('Clocked In: logged your day on a Holiday Pass anyway; it unlocks the Beach Umbrella topper', () => {
+    expect(has({ days: [day(0, { event: 'pass' })] }, 'clockedIn')).toBe(true);
+    expect(has({ days: [day(0, { event: 'pass', logged: false })] }, 'clockedIn')).toBe(false);
+    expect(BADGES.find((badge) => badge.id === 'clockedIn')?.unlocks.map((part) => part.name)).toEqual(['Beach Umbrella topper']);
   });
 });
