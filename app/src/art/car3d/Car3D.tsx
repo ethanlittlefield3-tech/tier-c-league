@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CarParts } from '../car/draw.ts';
 import { stillMotion } from '../../ui/parts.tsx';
 import type { Car3d } from './stage.ts';
+import type { Style } from './style.ts';
+import { recall } from '../../storage.ts';
 
 /**
  * The car in 3D, for the Garage's 3D view (beta). It fetches the 3D code
@@ -22,7 +24,7 @@ export function Car3D(props: { parts: CarParts; swap: { kind: string; n: number 
     import('./stage.ts')
       .then(({ mountCar3d }) => {
         if (gone || !host.current) return;
-        car.current = mountCar3d(host.current, latest.current, { still: stillMotion() });
+        car.current = mountCar3d(host.current, latest.current, { still: stillMotion(), style: (recall('tcl.garage.3d.style') as Style | null) ?? 'showroom' });
         setReady(true);
         props.onReady();
       })

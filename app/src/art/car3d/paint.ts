@@ -6,7 +6,7 @@
  * where each point sits on the car. So nothing is loaded, and every paint and
  * accent the Garage has works on the 3D car the moment it's picked.
  */
-import { Color, MeshPhysicalMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { Color, MeshPhysicalMaterial, MeshToonMaterial, Vector2, Vector3, Vector4, type Texture } from 'three';
 import type { Look } from './look.ts';
 
 /** Where the accent's places start, in the car's own space. */
@@ -110,7 +110,7 @@ vec4 diffuseColor = vec4( tclCol * diffuse, opacity );
 `;
 
 export interface Paint {
-  material: MeshPhysicalMaterial;
+  material: MeshPhysicalMaterial | MeshToonMaterial;
   /** Puts a look on the paint. */
   set(look: Look): void;
   /** Where the shine is: off the car is off. */
@@ -118,7 +118,7 @@ export interface Paint {
 }
 
 /** The body's paint, for a car whose accent places are `zones`. */
-export function makePaint(zones: Zones): Paint {
+export function makePaint(zones: Zones, toon: Texture | null = null): Paint {
   const uniforms = {
     uTop: { value: new Color() },
     uMid: { value: new Color() },
@@ -142,13 +142,13 @@ export function makePaint(zones: Zones): Paint {
     uStripe: { value: new Vector3(...zones.stripes) },
     uSideZ: { value: zones.sideZ },
   };
-  const material = new MeshPhysicalMaterial({ color: '#ffffff', flatShading: true });
+  const material = toon ? new MeshToonMaterial({ color: '#ffffff', gradientMap: toon }) : new MeshPhysicalMaterial({ color: '#ffffff', flatShading: true });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTclPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTclPos = position;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${DECLARATIONS}`).replace('vec4 diffuseColor = vec4( diffuse, opacity );', COLOR);
   };
-  material.customProgramCacheKey = () => 'tcl-paint';
+  material.customProgramCacheKey = () => (toon ? 'tcl-paint-toon' : 'tcl-paint');
   return {
     material,
     set(look) {
@@ -165,11 +165,13 @@ export function makePaint(zones: Zones): Paint {
       uniforms.uStripes.value = Number(look.zones.stripes);
       uniforms.uPattern.value = look.pattern;
       uniforms.uGold.value = look.gold;
-      material.metalness = look.metalness;
-      material.roughness = look.roughness;
-      material.clearcoat = look.clearcoat;
-      material.clearcoatRoughness = look.clearcoatRoughness;
-      material.iridescence = look.iridescence;
+      if (material instanceof MeshPhysicalMaterial) {
+        material.metalness = look.metalness;
+        material.roughness = look.roughness;
+        material.clearcoat = look.clearcoat;
+        material.clearcoatRoughness = look.clearcoatRoughness;
+        material.iridescence = look.iridescence;
+      }
     },
     flash(x) {
       uniforms.uFlash.value = x;

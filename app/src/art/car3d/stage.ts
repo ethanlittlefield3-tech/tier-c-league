@@ -36,6 +36,7 @@ import type { CarParts } from '../car/draw.ts';
 import { buildDart, WHEEL, ZONES } from './dart.ts';
 import { lookOf } from './look.ts';
 import { makePaint } from './paint.ts';
+import { makeStyler, toonRamp, type Style } from './style.ts';
 import { buildTopper } from './toppers.ts';
 import { buildWheel } from './wheels.ts';
 
@@ -115,9 +116,13 @@ function release(root: Object3D) {
  * Puts the 3D car into `host`, filling it. Throws when the phone can't draw
  * in 3D, so the Garage can stay 2D.
  */
-export function mountCar3d(host: HTMLElement, first: CarParts, options: { still: boolean }): Car3d {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+export function mountCar3d(host: HTMLElement, first: CarParts, options: { still: boolean; style?: Style }): Car3d {
+  const style = options.style ?? 'showroom';
+  const ramp = style === 'toon' ? toonRamp() : null;
+  const styler = makeStyler(style, ramp);
+  const renderer = new WebGLRenderer({ antialias: style !== 'pixel', alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  if (style === 'pixel') renderer.domElement.style.imageRendering = 'pixelated';
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -130,12 +135,12 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
   room.dispose();
   pmrem.dispose();
   scene.environment = environment;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = style === 'showroom' ? 1 : style === 'neon' ? 0.7 : 0.55;
 
-  scene.add(new HemisphereLight('#cfe6ff', '#1a2238', 1.3));
-  const key = new DirectionalLight('#ffffff', 2.1);
+  scene.add(new HemisphereLight('#cfe6ff', '#1a2238', style === 'neon' ? 0.5 : style === 'toon' ? 0.9 : 1.3));
+  const key = new DirectionalLight('#ffffff', style === 'neon' ? 1.1 : style === 'toon' ? 2.6 : 2.1);
   key.position.set(3, 6, 5);
-  const rim = new DirectionalLight('#6fb7ff', 1.6);
+  const rim = new DirectionalLight('#6fb7ff', style === 'toon' ? 0.9 : 1.6);
   rim.position.set(-5, 3, -4);
   scene.add(key, rim);
 
@@ -158,8 +163,9 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
   shadow.position.y = 0.006;
   turntable.add(deck, top, glow, shadow);
 
-  const paint = makePaint(ZONES);
+  const paint = makePaint(ZONES, ramp);
   const dart = buildDart(paint.material);
+  styler.apply(dart.group, paint.material);
   turntable.add(dart.group);
 
   let parts: CarParts | null = null;
@@ -178,6 +184,7 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
     }
     wheels = dart.mounts.map((mount) => {
       const wheel = buildWheel(kind, WHEEL.radius, WHEEL.width);
+      styler.apply(wheel, paint.material);
       mount.add(wheel);
       return wheel;
     });
@@ -188,7 +195,10 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
       release(topper);
     }
     topper = buildTopper(kind);
-    if (topper) dart.roof.add(topper);
+    if (topper) {
+      styler.apply(topper, paint.material);
+      dart.roof.add(topper);
+    }
   };
 
   // Spinning by hand.
@@ -248,8 +258,11 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
   const fit = () => {
     const width = host.clientWidth || 1;
     const height = host.clientHeight || 1;
+    // The pixel style draws about 150 pixels across, whatever the phone.
+    if (style === 'pixel') renderer.setPixelRatio(150 / width);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    styler.resize(camera.aspect);
     // Far enough back that the car fits from any side, topper and all.
     const half = Math.tan((camera.fov * Math.PI) / 360);
     distance = Math.max(1.8 / half, 3.5 / (half * camera.aspect));
@@ -325,7 +338,17 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
         putOnTopper(next.topper);
         if (parts && motion && swap === 'topper') topperDrop = performance.now();
       }
-      paint.set(lookOf(next));
+      const look = lookOf(next);
+      if (style === 'showroom' && next.finish !== 'matte') {
+        look.clearcoat = 1;
+        look.clearcoatRoughness = 0.04;
+        look.roughness = Math.min(look.roughness, 0.3);
+      }
+      paint.set(look);
+      if (style === 'neon') {
+        paint.material.color.set('#262c3c');
+        styler.recolor(look.paint.mid, look.accent?.mid ?? '#5ff0ff');
+      }
       if (parts && motion && swap === 'wipe') shine = performance.now();
       parts = next;
       host.dataset.wheels = next.wheels;
@@ -339,6 +362,7 @@ export function mountCar3d(host: HTMLElement, first: CarParts, options: { still:
       host.removeEventListener('keydown', onKey);
       release(scene);
       environment.dispose();
+      ramp?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
