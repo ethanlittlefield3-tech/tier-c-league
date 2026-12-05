@@ -1,15 +1,17 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACCENT_ZONES, BADGES, RANK_DECAL, STARTER_PARTS, seasonDecals, type Badge, type Part, type PartSlot } from '@tcl/engine';
 import { BackdropArt } from '../art/car/BackdropArt.tsx';
 import { backdropOf } from '../art/car/backdrops.ts';
 import { CarArt } from '../art/car/CarArt.tsx';
 import { BurstIcon, GoalExplosion } from '../art/car/GoalExplosion.tsx';
+import { Car3D } from '../art/car3d/Car3D.tsx';
 import { STARTER_CAR, type CarParts } from '../art/car/draw.ts';
 import { Swatch } from '../art/car/Swatch.tsx';
 import { useDoc } from '../data/hooks.ts';
 import type { Me, Trouble } from '../data/identity.ts';
 import { loadData } from '../data/load.ts';
 import { whyOf } from '../data/why.ts';
+import { recall, remember } from '../storage.ts';
 import { isNew, lastSeen } from '../ui/seen.ts';
 import { nextUnlock } from '../garage/next.ts';
 import { TIER_NAMES, tierOf } from '../garage/rarity.ts';
@@ -130,6 +132,9 @@ function angleOf(element: Element | null): number {
 /** The slot after (or before) one, round the row. */
 const stepSlot = (slot: PartSlot, by: 1 | -1): PartSlot => SLOTS[(SLOTS.findIndex((each) => each.slot === slot) + by + SLOTS.length) % SLOTS.length]!.slot;
 
+/** This phone's choice of the 3D view. */
+const SOLID_KEY = 'tcl.garage.3d';
+
 /** How a part changing shows on the car: wheels spin on, a topper drops on, paint wipes across, a decal stamps on, a new body drops in. */
 const SWAPS: Partial<Record<PartSlot, string>> = { body: 'body', paint: 'wipe', paint2: 'wipe', finish: 'wipe', decal: 'decal', wheels: 'wheels', topper: 'topper', boost: 'boost', trail: 'boost', backdrop: 'backdrop' };
 
@@ -220,6 +225,22 @@ export function Garage(props: { me: Me }) {
     setAngle(settle(angle ?? angleOf(turning.current)) + 180);
   };
   const side = angle === null ? undefined : (settle(angle) / 180) % 2 === 0 ? 'right' : 'left';
+
+  // The 3D view (beta, the commish's request, 2026-12-04): this phone's choice,
+  // kept. Only the Dart is built in 3D so far; any other body stays 2D.
+  const [solid, setSolid] = useState(() => recall(SOLID_KEY) === '1');
+  const [solidState, setSolidState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const solidOn = solid && solidState !== 'failed' && car.body === 'dart';
+  // Each time the 3D car comes back (the Dart picked again), the 2D one shows until it's drawn.
+  useEffect(() => {
+    if (solidOn) setSolidState((state) => (state === 'failed' ? state : 'loading'));
+  }, [solidOn]);
+  const toggleSolid = () => {
+    const next = !solid;
+    setSolid(next);
+    setSolidState('loading');
+    remember(SOLID_KEY, next ? '1' : '0');
+  };
 
   const showSwap = (kind: string | undefined) => setSwap((last) => ({ kind: kind ?? 'none', n: last.n + 1 }));
 
@@ -321,7 +342,14 @@ export function Garage(props: { me: Me }) {
     <div class="garage">
       {/* The car stays in view at the top, with the slots under it, while you change it. */}
       <div class="garage-dock">
-        <section class="garage-stage backdrop" data-backdrop={backdropOf(car.backdrop)} data-swap={swap.kind === 'backdrop' ? 'backdrop' : undefined} key={swap.kind === 'backdrop' ? `stage-${swap.n}` : 'stage'} aria-label="Your car">
+        <section
+          class="garage-stage backdrop"
+          data-backdrop={backdropOf(car.backdrop)}
+          data-swap={swap.kind === 'backdrop' ? 'backdrop' : undefined}
+          data-solid={solidOn ? solidState : undefined}
+          key={swap.kind === 'backdrop' ? `stage-${swap.n}` : 'stage'}
+          aria-label="Your car"
+        >
           <BackdropArt kind={backdropOf(car.backdrop)} />
           <button
             type="button"
@@ -346,7 +374,16 @@ export function Garage(props: { me: Me }) {
               </span>
             </span>
           </button>
+          {solidOn && <Car3D parts={car} swap={swap} onReady={() => setSolidState('ready')} onFail={() => setSolidState('failed')} />}
           {boom > 0 && <GoalExplosion key={boom} kind={car.explosion} class="garage-boom" />}
+          <button type="button" class="garage-view" aria-pressed={solid} aria-label="3D view (beta)" onClick={toggleSolid}>
+            3D <span>beta</span>
+          </button>
+          {solid && (solidState === 'failed' || car.body !== 'dart') && (
+            <p class="garage-view-note" role="status">
+              {solidState === 'failed' ? "3D isn't available on this phone." : 'Only the Dart is in 3D so far.'}
+            </p>
+          )}
           <button type="button" class="garage-dice" aria-label="Surprise me: a car from your parts" onClick={rollSurprise}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
