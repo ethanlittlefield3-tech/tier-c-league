@@ -1,8 +1,8 @@
 # Checkpoint B: what the security rules block
 
-Generated 2026-12-02 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
+Generated 2026-12-25 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 375 of 375 passing.
+- **Tests:** 376 of 376 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 
@@ -241,6 +241,7 @@ Every commish change has to arrive with an audit entry, or it is refused.
 - The player can recover on a new phone with the reissued key, and the old key finds nothing
 - A reissue that does not file the new key, or leaves the old one on file, is refused
 - Blanking a key to remove a player takes it off file, so it can never be used to get back in
+- A removed player cannot give themselves a new key: a blank key proves nothing, so only the commish can bring them back
 - Handing over the commish role lands in the audit log
 - A player cannot make themselves commish
 - The commish can close the league to new players, and remove a player, with an audit entry each time

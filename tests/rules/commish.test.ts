@@ -322,6 +322,19 @@ describe('Commish powers over players', () => {
     await assertFails(dev3().doc(league).get());
   });
 
+  it('A removed player cannot give themselves a new key: a blank key proves nothing, so only the commish can bring them back', async () => {
+    await assertSucceeds(reissue(dev1(), 'p3', KEYS.p3, ''));
+    for (const prev of ['', KEYS.p3]) {
+      const db = dev3();
+      const batch = db.batch();
+      batch.update(db.doc(`${league}/keys/p3`), { key: NEW_KEY, prev, rotatedAt: now() });
+      batch.set(db.doc(`${league}/lookup/${NEW_KEY}`), { player: 'p3' });
+      batch.set(db.doc(`${league}/claims/dev3`), { player: 'p3', key: NEW_KEY, at: now() });
+      await assertFails(batch.commit());
+    }
+    await assertFails(dev3().doc(league).get());
+  });
+
   it('Handing over the commish role lands in the audit log', async () => {
     await assertSucceeds(withAudit(dev1(), league, 'update', { commish: 'p2', coCommish: 'p1' }, 'a-role', 'league.settings', 'league'));
   });

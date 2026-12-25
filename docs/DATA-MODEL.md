@@ -100,7 +100,7 @@ Where everything lives in Firestore, who can write it and who can read it. It co
 2. **The member list is a map on the league document.** That is how "12 players at most" is enforced in one atomic save when someone joins.
 3. **Sealed items sit under the season,** not the league as SCOPE.md sketched, so their names stay short and each season's are separate.
 4. **A Demolition unseals by time.** Its `revealAt` is copied from the calendar's lock when it is set, and the rules check that the copy is honest. The jobs still post the "Landed, Missed or Blocked" feed event, but if a job runs late nothing stays hidden past the lock, and the commish can settle the week from the app.
-5. **Removing a player blanks their key** and takes them off the member list. No claim can match a blank key, so they are out at once.
+5. **Removing a player blanks their key** and takes them off the member list. No claim can match a blank key, so they are out at once. A blank key can't be rotated either, so only the commish can give them a new one.
 6. **Proof photos are in their own collection,** so listing receipts never downloads photos.
 7. **Goal votes are filed under the version of the goal they are about.** New words make a new version, so old votes stop counting without anything being deleted, and the rules can check that a vote is for the current words.
 8. **The draft's votes close by the clock** (`votesCloseAt`), not by its step, because SCOPE.md keeps them open for 24 hours while the live draft moves on.
