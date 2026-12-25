@@ -6,7 +6,7 @@
  * whole, so a player can never be left half joined.
  */
 import { makeRecoveryKey } from '@tcl/engine';
-import { collection, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocFromServer, onSnapshot, serverTimestamp, setDoc, updateDoc, waitForPendingWrites, writeBatch } from 'firebase/firestore';
 import type { CarParts } from '../art/car/draw.ts';
 import { clearWaiting, saveWaiting, type Waiting } from '../join/waiting.ts';
 import { forget, recall, remember } from '../storage.ts';
@@ -119,11 +119,43 @@ export async function join(input: { league: string; leagueName: string; code: st
       save.set(doc(league, 'keys', player), { key, rotatedAt: serverTimestamp() });
       save.set(doc(league, 'lookup', key), { player });
       save.set(doc(league, 'claims', device), { player, key, code: input.code, at: serverTimestamp() });
+      // The commish letting you in counts once, so joining takes the request away. No request, nothing to take.
+      save.delete(doc(league, 'joinRequests', device));
       await save.commit();
 
       const me: Me = { league: input.league, leagueName: input.leagueName, code: input.code, player, displayName: input.displayName };
       saveMe(me);
+      clearWaiting();
       return { me, key };
+    })(),
+  );
+}
+
+/**
+ * A request that is gone may be the one this phone joined with, just before it
+ * was closed or lost its signal. Then its claim says who it is. Resolves to
+ * `null` if this phone is not in the league.
+ */
+export async function alreadyIn(input: Waiting): Promise<{ me: Me; key: string } | null> {
+  return patiently(
+    (async () => {
+      const { db, device } = await connect();
+      // A save that joins may still be on its way out of this phone.
+      await waitForPendingWrites(db);
+      const league = doc(db, 'leagues', input.league);
+      const claim = (await getDocFromServer(doc(league, 'claims', device))).data();
+      if (!claim) return null;
+      try {
+        await getDocFromServer(league);
+      } catch (error) {
+        // The key it holds no longer counts, so it was in once and is not any more.
+        if (trouble(error).why === 'refused') return null;
+        throw error;
+      }
+      const me: Me = { league: input.league, leagueName: input.leagueName, code: input.code, player: String(claim.player), displayName: input.displayName };
+      saveMe(me);
+      clearWaiting();
+      return { me, key: String(claim.key) };
     })(),
   );
 }
@@ -168,7 +200,7 @@ export function watchJoinRequest(league: string, onChange: (answer: JoinAnswer) 
   };
 }
 
-/** Takes your request back, or tidies it away once you are in. The phone stops waiting. */
+/** Takes your request back. The phone stops waiting. */
 export async function withdrawJoin(league: string): Promise<void> {
   clearWaiting();
   try {

@@ -284,6 +284,11 @@ test.describe("Joining with the commish's approval", () => {
     const league = await createLeague(request, { name: 'Sunday Squad', joining: 'approval' });
     await askToJoin(page, league, 'Riley');
     await expect(page.getByRole('status')).toContainText('Your commish lets new players in to Sunday Squad.');
+    // Joining takes the request away. The screen must not call it gone on the way in, not even for a moment.
+    await page.evaluate(() => {
+      const look = () => document.body.innerText.includes('This request is gone') && document.body.setAttribute('data-saw-gone', '');
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
     // Not in the league yet.
     expect(Object.keys((await readDoc(request, `leagues/${league.id}`))?.members as object)).toEqual([league.commish]);
 
@@ -294,6 +299,7 @@ test.describe("Joining with the commish's approval", () => {
 
     // Riley's phone notices on its own, joins, and shows the key.
     await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveAttribute('data-saw-gone');
     const key = (await page.locator('.join-key').textContent()) ?? '';
     expect(key).toMatch(KEY_SHAPE);
     const player = await playerOf(request, league, key);
@@ -308,6 +314,30 @@ test.describe("Joining with the commish's approval", () => {
     await expect(commish.getByRole('heading', { name: 'Waiting to join' })).toHaveCount(0);
     const log = await Promise.all((await listIds(request, `leagues/${league.id}/audit`)).map((id) => readDoc(request, `leagues/${league.id}/audit/${id}`)));
     expect(log.map((entry) => entry?.action)).toContain('join.approve');
+    await commish.context().close();
+  });
+
+  test('A phone that was closed at the very moment it joined gets in when it is opened again, with its recovery key, and is in the league once', async ({ page, request, browser }) => {
+    const league = await createLeague(request, { joining: 'approval' });
+    await askToJoin(page, league, 'Riley');
+    const waiting = await page.evaluate(() => localStorage.getItem('tcl.waiting'));
+    const commish = await commishTools(browser, league);
+    await button(commish, 'Let Riley in').click();
+    await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    const key = (await page.locator('.join-key').textContent()) ?? '';
+
+    // Closed before it could note who it is: it still says it is waiting, and the request it joined with is gone.
+    await page.evaluate((note) => {
+      localStorage.removeItem('tcl.me');
+      localStorage.setItem('tcl.waiting', String(note));
+    }, waiting);
+    await page.reload();
+    await tapToEnter(page);
+    await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    await expect(page.locator('.join-key')).toHaveText(key);
+    expect(Object.keys((await readDoc(request, `leagues/${league.id}`))?.members as object)).toHaveLength(2);
+    await button(page, "I've saved it").click();
+    await expectInApp(page, 'Riley', league.name);
     await commish.context().close();
   });
 

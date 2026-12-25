@@ -111,10 +111,12 @@ service cloud.firestore {
 
     match /leagues/{L} {
       allow get: if isMember(L);
-      allow update: if joins() || leaves() || commishEdits();
+      allow update: if joins() || commishEdits();
 
       // A new player adds exactly themselves to the member list, with the
-      // right league code, in the same save that creates their key and claim.
+      // right league code, in the same save that creates their profile, key and
+      // claim. That save also takes their request to join away, so the commish
+      // letting someone in counts once.
       function joins() {
         let before = resource.data;
         let after = request.resource.data;
@@ -132,24 +134,16 @@ service cloud.firestore {
               || (before.joining == 'approval'
                   && get(/databases/$(database)/documents/leagues/$(L)/joinRequests/$(request.auth.uid)).data.approved == true))
           && mine.code == before.code
-          && mine.key == getAfter(/databases/$(database)/documents/leagues/$(L)/keys/$(mine.player)).data.key;
+          // A plain id, as the app makes them: the commish can't remove a player with an odd one.
+          && mine.player.matches('^[A-Za-z0-9]{1,40}$')
+          && mine.key == getAfter(/databases/$(database)/documents/leagues/$(L)/keys/$(mine.player)).data.key
+          && existsAfter(/databases/$(database)/documents/leagues/$(L)/players/$(mine.player))
+          && !existsAfter(/databases/$(database)/documents/leagues/$(L)/joinRequests/$(request.auth.uid));
       }
 
-      // A player removes exactly themselves. The commish hands the role over first.
-      function leaves() {
-        let before = resource.data;
-        let after = request.resource.data;
-        let me = claim(L).player;
-        let change = after.members.diff(before.members);
-        return isPlayer(L, me)
-          && after.diff(before).affectedKeys().hasOnly(['members'])
-          && change.removedKeys().hasOnly([me])
-          && change.removedKeys().hasAll([me])
-          && change.addedKeys().size() == 0
-          && change.changedKeys().size() == 0
-          && before.commish != me;
-      }
-
+      // Of the phones, only the commish's takes a player off the member list.
+      // Being off the list doesn't sign anyone out by itself: blanking their key
+      // does (see reissues).
       function commishEdits() {
         let after = request.resource.data;
         return isCommish(L)

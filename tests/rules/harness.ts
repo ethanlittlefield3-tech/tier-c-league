@@ -28,6 +28,8 @@ export type Db = firebase.firestore.Firestore;
 
 export const now = () => firebase.firestore.FieldValue.serverTimestamp();
 export const remove = () => firebase.firestore.FieldValue.delete();
+/** A field by its exact name, dots and brackets included. */
+export const field = (...names: string[]) => new firebase.firestore.FieldPath(...names);
 
 const HOUR = 3_600_000;
 export const KICKOFF = '2027-01-04';
