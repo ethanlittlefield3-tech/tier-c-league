@@ -134,13 +134,16 @@ service cloud.firestore {
               || (before.joining == 'approval'
                   && get(/databases/$(database)/documents/leagues/$(L)/joinRequests/$(request.auth.uid)).data.approved == true))
           && mine.code == before.code
+          // A plain id, as the app makes them: the commish can't remove a player with an odd one.
+          && mine.player.matches('^[A-Za-z0-9]{1,40}$')
           && mine.key == getAfter(/databases/$(database)/documents/leagues/$(L)/keys/$(mine.player)).data.key
           && existsAfter(/databases/$(database)/documents/leagues/$(L)/players/$(mine.player))
           && !existsAfter(/databases/$(database)/documents/leagues/$(L)/joinRequests/$(request.auth.uid));
       }
 
-      // Only the commish takes a player off the member list. Being off the list
-      // doesn't sign anyone out by itself: blanking their key does (see reissues).
+      // Of the phones, only the commish's takes a player off the member list.
+      // Being off the list doesn't sign anyone out by itself: blanking their key
+      // does (see reissues).
       function commishEdits() {
         let after = request.resource.data;
         return isCommish(L)

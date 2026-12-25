@@ -317,6 +317,30 @@ test.describe("Joining with the commish's approval", () => {
     await commish.context().close();
   });
 
+  test('A phone that was closed at the very moment it joined gets in when it is opened again, with its recovery key, and is in the league once', async ({ page, request, browser }) => {
+    const league = await createLeague(request, { joining: 'approval' });
+    await askToJoin(page, league, 'Riley');
+    const waiting = await page.evaluate(() => localStorage.getItem('tcl.waiting'));
+    const commish = await commishTools(browser, league);
+    await button(commish, 'Let Riley in').click();
+    await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    const key = (await page.locator('.join-key').textContent()) ?? '';
+
+    // Closed before it could note who it is: it still says it is waiting, and the request it joined with is gone.
+    await page.evaluate((note) => {
+      localStorage.removeItem('tcl.me');
+      localStorage.setItem('tcl.waiting', String(note));
+    }, waiting);
+    await page.reload();
+    await tapToEnter(page);
+    await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    await expect(page.locator('.join-key')).toHaveText(key);
+    expect(Object.keys((await readDoc(request, `leagues/${league.id}`))?.members as object)).toHaveLength(2);
+    await button(page, "I've saved it").click();
+    await expectInApp(page, 'Riley', league.name);
+    await commish.context().close();
+  });
+
   test('The commish can turn a request away, and the phone says so', async ({ page, request, browser }) => {
     const league = await createLeague(request, { joining: 'approval' });
     await askToJoin(page, league, 'Jordan');

@@ -23,6 +23,7 @@ export interface JoinApi {
   askToJoin(input: Waiting): Promise<void>;
   watchJoinRequest(league: string, onChange: (answer: JoinAnswer) => void): () => void;
   withdrawJoin(league: string): Promise<void>;
+  alreadyIn(input: Waiting): Promise<{ me: Me; key: string } | null>;
   alertState(me: Me): Promise<{ state: AlertState; settings: AlertSettings }>;
   turnOnAlerts(me: Me, settings: AlertSettings): Promise<AlertState>;
 }
@@ -316,21 +317,31 @@ function WaitingToJoin(props: { api: JoinApi; waiting: Waiting; onJoined: (me: M
       api.watchJoinRequest(waiting.league, (next) => {
         // Joining takes the request away, so from here on only the save itself says how it went.
         if (joining.current) return;
+        if (next === 'gone') {
+          // It may be gone because this phone joined with it, and was closed before it knew.
+          api.alreadyIn(waiting).then(
+            (found) => {
+              if (found) onJoined(found.me, found.key);
+              else if (!joining.current) setAnswer('gone');
+            },
+            (failure: unknown) => setError(TROUBLE[whyOf(failure)]),
+          );
+          return;
+        }
         setAnswer(next);
         if (next !== 'approved') return;
         joining.current = true;
         void api
           .join(waiting)
-          .then(async (joined) => {
-            await api.withdrawJoin(waiting.league);
-            onJoined(joined.me, joined.key);
-          })
+          .then((joined) => onJoined(joined.me, joined.key))
           .catch((failure: unknown) => setError(TROUBLE[whyOf(failure)]));
       }),
     [waiting.league],
   );
 
   const startOver = () => {
+    // The request goes because of this tap, so there is nothing to look up.
+    joining.current = true;
     void api.withdrawJoin(waiting.league).then(props.onStartOver);
   };
 

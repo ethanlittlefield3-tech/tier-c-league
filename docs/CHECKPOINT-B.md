@@ -2,7 +2,7 @@
 
 Generated 2026-12-25 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 379 of 379 passing.
+- **Tests:** 380 of 380 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 
@@ -27,6 +27,7 @@ A device is in a league only while its claim holds the player's current recovery
 - A 13th player cannot join
 - A new player cannot take over a profile that already exists
 - Joining without a profile is refused, so everyone in the league shows in the player list
+- A new player gets a plain id, letters and numbers only, because the commish could not remove one with an odd id
 - Joining cannot slip in any other change to the league, like making yourself commish
 - Nobody can mint themselves a key and a claim without joining through the league code
 - Leagues cannot be created or deleted from a phone

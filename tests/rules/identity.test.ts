@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { CODE, KEYS, NEW_KEY, asJob, assertFails, assertSucceeds, dev1, dev2, dev3, device, league, now, season, seedLeague, startEmulator, stopEmulator, stranger, visitor, type Db } from './harness.ts';
+import { CODE, KEYS, NEW_KEY, asJob, assertFails, assertSucceeds, dev1, dev2, dev3, device, field, league, now, season, seedLeague, startEmulator, stopEmulator, stranger, visitor, type Db } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -8,7 +8,7 @@ beforeEach(seedLeague);
 /** Everything a new player's phone writes when it joins, as one batch. `skip` leaves one piece out. */
 function join(db: Db, uid: string, player: string, key: string, code = CODE, skip: 'nothing' | 'lookup' | 'profile' = 'nothing') {
   const batch = db.batch();
-  batch.update(db.doc(league), { [`members.${player}`]: true });
+  batch.update(db.doc(league), field('members', player), true);
   if (skip !== 'profile') batch.set(db.doc(`${league}/players/${player}`), { displayName: 'Riley', joinedAt: now() });
   batch.set(db.doc(`${league}/keys/${player}`), { key, rotatedAt: now() });
   if (skip !== 'lookup') batch.set(db.doc(`${league}/lookup/${key}`), { player });
@@ -99,6 +99,11 @@ describe('Joining', () => {
 
   it('Joining without a profile is refused, so everyone in the league shows in the player list', async () => {
     await assertFails(join(stranger(), 'dev9', 'p9', NEW_KEY, CODE, 'profile'));
+  });
+
+  it('A new player gets a plain id, letters and numbers only, because the commish could not remove one with an odd id', async () => {
+    for (const odd of ['a.b', 'a[b', 'a*b', '..a', 'x'.repeat(200)]) await assertFails(join(stranger(), 'dev9', odd, NEW_KEY));
+    await assertSucceeds(join(stranger(), 'dev9', 'Qw3rTy7uIoP1aSdF5gHj', NEW_KEY));
   });
 
   it('Joining cannot slip in any other change to the league, like making yourself commish', async () => {
