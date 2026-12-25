@@ -308,11 +308,13 @@ service cloud.firestore {
 
       // Rotation: whoever knows the current key may replace it. Writing the old
       // key into `prev` is the proof, because nobody else can read it. Every
-      // other device's claim stops matching, which signs it out.
+      // other device's claim stops matching, which signs it out. A blank key,
+      // which is what a removed player is left with, proves nothing.
       function rotates(P) {
         let after = request.resource.data;
         return signedIn()
           && after.diff(resource.data).affectedKeys().hasOnly(['key', 'prev', 'rotatedAt'])
+          && resource.data.key != ''
           && after.prev == resource.data.key
           && validKey(after.key)
           && after.key != resource.data.key
