@@ -6,10 +6,10 @@ afterAll(stopEmulator);
 beforeEach(seedLeague);
 
 /** Everything a new player's phone writes when it joins, as one batch. `skip` leaves one piece out. */
-function join(db: Db, uid: string, player: string, key: string, code = CODE, skip: 'nothing' | 'lookup' = 'nothing') {
+function join(db: Db, uid: string, player: string, key: string, code = CODE, skip: 'nothing' | 'lookup' | 'profile' = 'nothing') {
   const batch = db.batch();
   batch.update(db.doc(league), { [`members.${player}`]: true });
-  batch.set(db.doc(`${league}/players/${player}`), { displayName: 'Riley', joinedAt: now() });
+  if (skip !== 'profile') batch.set(db.doc(`${league}/players/${player}`), { displayName: 'Riley', joinedAt: now() });
   batch.set(db.doc(`${league}/keys/${player}`), { key, rotatedAt: now() });
   if (skip !== 'lookup') batch.set(db.doc(`${league}/lookup/${key}`), { player });
   batch.set(db.doc(`${league}/claims/${uid}`), { player, key, code, at: now() });
@@ -95,6 +95,10 @@ describe('Joining', () => {
 
   it('A new player cannot take over a profile that already exists', async () => {
     await assertFails(join(stranger(), 'dev9', 'p2', NEW_KEY));
+  });
+
+  it('Joining without a profile is refused, so everyone in the league shows in the player list', async () => {
+    await assertFails(join(stranger(), 'dev9', 'p9', NEW_KEY, CODE, 'profile'));
   });
 
   it('Joining cannot slip in any other change to the league, like making yourself commish', async () => {

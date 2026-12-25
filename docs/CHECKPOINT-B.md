@@ -2,7 +2,7 @@
 
 Generated 2026-12-25 by `npm run checkpoint:b`. Do not edit by hand: every line below is the title of an emulator test.
 
-- **Tests:** 376 of 376 passing.
+- **Tests:** 379 of 379 passing.
 - **Rules:** `firebase/firestore.rules`. **Data model:** `docs/DATA-MODEL.md`.
 - Each test signs in as a real device and tries the action against the Firestore emulator, with the same rules file that will be deployed.
 
@@ -26,6 +26,7 @@ A device is in a league only while its claim holds the player's current recovery
 - Joining is refused while the commish has the league closed
 - A 13th player cannot join
 - A new player cannot take over a profile that already exists
+- Joining without a profile is refused, so everyone in the league shows in the player list
 - Joining cannot slip in any other change to the league, like making yourself commish
 - Nobody can mint themselves a key and a claim without joining through the league code
 - Leagues cannot be created or deleted from a phone
@@ -81,6 +82,7 @@ With joining set to "with my approval", a new player asks first, and only the co
 - A new player can't just join: they ask first, with the league code, under their own sign-in
 - A request starts unanswered, and carries the server time and a name of 1 to 24 characters, and nothing else
 - Only the commish lets someone in, with an audit entry; then their phone joins as usual
+- The commish letting someone in counts once: joining uses it up, so a player who was removed has to ask again
 - The commish can turn someone away, with an audit entry, and then they cannot join
 - The player and the commish can see the request; nobody else can
 - The player can take their request back; nobody else can
@@ -242,6 +244,7 @@ Every commish change has to arrive with an audit entry, or it is refused.
 - A reissue that does not file the new key, or leaves the old one on file, is refused
 - Blanking a key to remove a player takes it off file, so it can never be used to get back in
 - A removed player cannot give themselves a new key: a blank key proves nothing, so only the commish can bring them back
+- A player cannot take themselves off the member list, where the commish would no longer see them: only the commish removes a player
 - Handing over the commish role lands in the audit log
 - A player cannot make themselves commish
 - The commish can close the league to new players, and remove a player, with an audit entry each time

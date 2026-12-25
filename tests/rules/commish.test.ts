@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { KEYS, NEW_KEY, WED2, asJob, assertFails, assertSucceeds, auditEntry, dev1, dev2, dev3, device, league, now, season, seedLeague, startEmulator, stopEmulator, stranger, type Db } from './harness.ts';
+import { KEYS, NEW_KEY, WED2, asJob, assertFails, assertSucceeds, auditEntry, dev1, dev2, dev3, device, league, now, remove, season, seedLeague, startEmulator, stopEmulator, stranger, type Db } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -333,6 +333,15 @@ describe('Commish powers over players', () => {
       await assertFails(batch.commit());
     }
     await assertFails(dev3().doc(league).get());
+  });
+
+  it('A player cannot take themselves off the member list, where the commish would no longer see them: only the commish removes a player', async () => {
+    await assertFails(dev2().doc(league).update({ 'members.p2': remove() }));
+    await assertFails(
+      dev2()
+        .doc(league)
+        .update({ members: { p1: true, p3: true } }),
+    );
   });
 
   it('Handing over the commish role lands in the audit log', async () => {

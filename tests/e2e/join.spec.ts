@@ -284,6 +284,11 @@ test.describe("Joining with the commish's approval", () => {
     const league = await createLeague(request, { name: 'Sunday Squad', joining: 'approval' });
     await askToJoin(page, league, 'Riley');
     await expect(page.getByRole('status')).toContainText('Your commish lets new players in to Sunday Squad.');
+    // Joining takes the request away. The screen must not call it gone on the way in, not even for a moment.
+    await page.evaluate(() => {
+      const look = () => document.body.innerText.includes('This request is gone') && document.body.setAttribute('data-saw-gone', '');
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
     // Not in the league yet.
     expect(Object.keys((await readDoc(request, `leagues/${league.id}`))?.members as object)).toEqual([league.commish]);
 
@@ -294,6 +299,7 @@ test.describe("Joining with the commish's approval", () => {
 
     // Riley's phone notices on its own, joins, and shows the key.
     await expect(heading(page, 'Save your recovery key')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveAttribute('data-saw-gone');
     const key = (await page.locator('.join-key').textContent()) ?? '';
     expect(key).toMatch(KEY_SHAPE);
     const player = await playerOf(request, league, key);

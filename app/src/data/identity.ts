@@ -119,6 +119,8 @@ export async function join(input: { league: string; leagueName: string; code: st
       save.set(doc(league, 'keys', player), { key, rotatedAt: serverTimestamp() });
       save.set(doc(league, 'lookup', key), { player });
       save.set(doc(league, 'claims', device), { player, key, code: input.code, at: serverTimestamp() });
+      // The commish letting you in counts once, so joining takes the request away. No request, nothing to take.
+      save.delete(doc(league, 'joinRequests', device));
       await save.commit();
 
       const me: Me = { league: input.league, leagueName: input.leagueName, code: input.code, player, displayName: input.displayName };
@@ -168,7 +170,7 @@ export function watchJoinRequest(league: string, onChange: (answer: JoinAnswer) 
   };
 }
 
-/** Takes your request back, or tidies it away once you are in. The phone stops waiting. */
+/** Takes your request back, if it is still there, and the phone stops waiting. */
 export async function withdrawJoin(league: string): Promise<void> {
   clearWaiting();
   try {

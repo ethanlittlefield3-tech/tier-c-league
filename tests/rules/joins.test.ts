@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { CODE, NEW_KEY, asJob, assertFails, assertSucceeds, auditEntry, dev1, dev2, device, league, now, seedLeague, startEmulator, stopEmulator, type Db } from './harness.ts';
+import { CODE, NEW_KEY, asJob, assertFails, assertSucceeds, auditEntry, dev1, dev2, device, league, now, remove, seedLeague, startEmulator, stopEmulator, type Db } from './harness.ts';
 
 beforeAll(startEmulator);
 afterAll(stopEmulator);
@@ -9,14 +9,15 @@ const newcomer = () => device('dev9');
 const request = (uid: string) => `${league}/joinRequests/${uid}`;
 const ask = (db: Db, uid = 'dev9', code = CODE) => db.doc(request(uid)).set({ displayName: 'Riley', code, at: now(), approved: false });
 
-/** Everything a new player's phone writes when it joins, as one batch. */
-function join(db: Db, uid = 'dev9', player = 'p9') {
+/** Everything a new player's phone writes when it joins, as one batch. Joining takes the request to join away, unless `keep` says not to. */
+function join(db: Db, uid = 'dev9', player = 'p9', key = NEW_KEY, keep = false) {
   const batch = db.batch();
   batch.update(db.doc(league), { [`members.${player}`]: true });
   batch.set(db.doc(`${league}/players/${player}`), { displayName: 'Riley', joinedAt: now() });
-  batch.set(db.doc(`${league}/keys/${player}`), { key: NEW_KEY, rotatedAt: now() });
-  batch.set(db.doc(`${league}/lookup/${NEW_KEY}`), { player });
-  batch.set(db.doc(`${league}/claims/${uid}`), { player, key: NEW_KEY, code: CODE, at: now() });
+  batch.set(db.doc(`${league}/keys/${player}`), { key, rotatedAt: now() });
+  batch.set(db.doc(`${league}/lookup/${key}`), { player });
+  batch.set(db.doc(`${league}/claims/${uid}`), { player, key, code: CODE, at: now() });
+  if (!keep) batch.delete(db.doc(request(uid)));
   return batch.commit();
 }
 
@@ -71,6 +72,23 @@ describe("Joining with the commish's approval", () => {
     await assertFails(decide(dev1(), 'dev9', { approved: true, displayName: 'Sam' }, 'join.approve'));
     await assertSucceeds(decide(dev1(), 'dev9', { approved: true }, 'join.approve'));
     await assertSucceeds(join(newcomer()));
+  });
+
+  it('The commish letting someone in counts once: joining uses it up, so a player who was removed has to ask again', async () => {
+    await ask(newcomer());
+    await decide(dev1(), 'dev9', { approved: true }, 'join.approve');
+    // A phone that would keep the answer for later is refused.
+    await assertFails(join(newcomer(), 'dev9', 'p9', NEW_KEY, true));
+    await assertSucceeds(join(newcomer()));
+    await asJob(async (db) => {
+      await db.doc(league).update({ 'members.p9': remove() });
+      await db.doc(`${league}/keys/p9`).update({ key: '', prev: NEW_KEY });
+      await db.doc(`${league}/lookup/${NEW_KEY}`).delete();
+    });
+    await assertFails(join(newcomer(), 'dev9', 'p10', 'TCL-EEEE-EEEE'));
+    await assertFails(newcomer().doc(league).get());
+    await assertSucceeds(ask(newcomer()));
+    await assertFails(join(newcomer(), 'dev9', 'p10', 'TCL-EEEE-EEEE'));
   });
 
   it('The commish can turn someone away, with an audit entry, and then they cannot join', async () => {

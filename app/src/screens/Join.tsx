@@ -314,8 +314,10 @@ function WaitingToJoin(props: { api: JoinApi; waiting: Waiting; onJoined: (me: M
   useEffect(
     () =>
       api.watchJoinRequest(waiting.league, (next) => {
+        // Joining takes the request away, so from here on only the save itself says how it went.
+        if (joining.current) return;
         setAnswer(next);
-        if (next !== 'approved' || joining.current) return;
+        if (next !== 'approved') return;
         joining.current = true;
         void api
           .join(waiting)
@@ -323,10 +325,7 @@ function WaitingToJoin(props: { api: JoinApi; waiting: Waiting; onJoined: (me: M
             await api.withdrawJoin(waiting.league);
             onJoined(joined.me, joined.key);
           })
-          .catch((failure: unknown) => {
-            joining.current = false;
-            setError(TROUBLE[whyOf(failure)]);
-          });
+          .catch((failure: unknown) => setError(TROUBLE[whyOf(failure)]));
       }),
     [waiting.league],
   );
